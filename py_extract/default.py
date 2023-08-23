@@ -1,0 +1,53 @@
+####################################default values ###########################################
+import numpy as np
+
+
+
+default_pw_control={'calculation': '\'scf\'','verbosity':'\'low\'', 
+   'restart_mode':'\'from_scratch\'','outdir': '\'./\'',
+   'pseudo_dir':'\'./\'','prefix':'\'si\''}
+
+default_pw_system={'ibrav':2,'celldm(1)':10.8,'nat':2,'ntyp': 1,
+   'ecutwfc':100,'ecutrho':1200}
+default_pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
+default_pw_ions={'ion_dynamics':'\'bfgs\''}
+default_pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
+#.default_PW_cell_parameters={'V1':'0.0 0.0 0.0'
+iondynamics=False
+celldynamics=False
+default_pw_atomic_species={'atomic_species':['si'],'mass':[28.08],'pseudo':['Si.UPF']}
+atomic_pos=np.zeros((default_pw_system['nat'],3),dtype=float)
+atomic_pos[0,:]=0.00
+atomic_pos[1,:]=0.25    
+kpoints=np.array([[6.0,6.0,6.0]])
+shift=np.array([[0.0,0.0,0.0]])
+atoms=np.array(['si','si'])
+
+default_pw_atomic_positions={'num':default_pw_system['nat'],
+   'atomic_pos':atomic_pos,'atoms':atoms,'type':'alat'} 
+
+default_pw_kpoints={'type':'automatic','shift':shift,'kpoints':kpoints}
+
+default_pw_cell_parameters={'type': 'alat', 'vec':[['0.000 0.000 0.000'],
+    ['0.000 0.000 0.00'],['0.000 0.000 0.000']]}
+
+default_pw_system['nat']=len(default_pw_atomic_positions['atomic_pos'][:,0])
+default_pw_system['ntyp']=len(default_pw_atomic_species['atomic_species'])
+default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': str(default_pw_control['prefix'])+'.dyn\'',
+                'ldisp': '.true.','fildvscf':'dvscf','nq1':2,'nq2':2,'nq3':2,'tr2_ph':'1.0d-14'}
+
+nk1=default_ph_input['nq1']
+nk2=default_ph_input['nq2']
+nk3=default_ph_input['nq3']
+nq1=default_ph_input['nq3']
+nq2=default_ph_input['nq3']
+nq3=default_ph_input['nq3']
+
+default_epw_input={'prefix':default_pw_control['prefix'],'mass':default_pw_atomic_species['mass'],
+        'outdir':default_pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'eig_read':'.true.','asr_typ':'crystal',
+        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
+        'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
+        'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
+
+
