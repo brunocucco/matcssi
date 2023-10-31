@@ -7,7 +7,7 @@ from default import *
 from pp import *
 import os
 
-class py_input:
+class EPW_Py:
     """This code builds input files for quantum espresso and EPW. The default values are provided. """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
         self.system=system
