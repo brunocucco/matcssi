@@ -58,7 +58,7 @@ class py_run:
 
 		nk=int(self.procs)
 		os.chdir(folder)
-		print("running ph with "+str(nk)+' k and ')
+		print("running epw with "+str(nk)+' k and ')
 		print(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input epw1.in > epw1.out | tail -f epw1.out')
 		sp.Popen(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input epw1.in > epw1.out | tail -f epw1.out',
                 shell=True)

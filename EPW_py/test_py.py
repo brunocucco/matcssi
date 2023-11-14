@@ -1,23 +1,27 @@
 import numpy as np
-from py_extract_main import *
+from EPW_py import *
 
 
 
 QE='$WORK/q-e/bin'
-silicon=py_input({'pseudo_dir':'\'/home1/05193/sabyadk/jupyter_nb_mod/pseudos\'',
+silicon=EPW_py({'pseudo_dir':'\'/home1/05193/sabyadk/jupyter_nb_mod/pseudos\'',
 		'nat':2,'calculation':'scf','atomic_species':['Si','Si'],
 		'pseudo':['Si.upf'],'mass':[28],'atoms':['Si','Ge'],'ntyp':2},
 		code=QE,env='ibrun')
 
+#silicon.ph()
 
-Ge=py_input({'nat':2,'calculation':'relax','atomic_species':['Si','Ge'],'pseudo':['Si.UPF','Ge.UPF'],'mass':[28,72],'atoms':['Si','Ge'],'ntyp':2},system='Ge')
+
+Ge=EPW_py({'nat':2,'calculation':'relax','atomic_species':['Si','Ge'],'pseudo':['Si.UPF','Ge.UPF'],'mass':[28,72],'atoms':['Si','Ge'],'ntyp':2},system='Ge')
 silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
-silicon.run(4)
+silicon.prepare_scf()
+#silicon.run(4)
 
 Ge.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
-
+Ge.prep_scf()
 silicon.ph()
-silicon.run(4,type_run='ph')
+
+#silicon.run(4,type_run='ph')
 
 silicon.write_q2r(q2r={'fildyn':'si.dyn','flfrc':'si.fc','zasr':'simple'},name='q2r')
 

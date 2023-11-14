@@ -1,0 +1,109 @@
+import numpy as np
+#import scipy
+import os
+from set_files import *
+from constants import *
+from utilities.kronig_penny import *
+
+class py_analysis:
+    "analysis routine for EPW_py"
+    def __init__(self,data):    
+        self.data=data
+
+
+    @property
+    def alpha(self):
+
+        self.set_work()
+
+        try:
+            T=self.temp#default_epw_input['temps']
+        except ValueError:
+
+            print('key not found')
+
+        if(self.type_run=='indabs'):
+
+            eps=np.loadtxt('epw/epsilon2_indabs_'+str(T)+'K.dat')
+
+        if(self.type_run=='qdabs'):
+
+            eps=np.loadtxt('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat')
+
+        if(self.type_run=='dirabs'):
+
+            eps=np.loadtxt('epw/epsilon2_dirabs_'+str(T)+'K.dat')
+ 
+        alpha=eps[:,0]*eps[:,1]/(hbar*c*self.nr)
+
+        self.set_home()
+
+        return(alpha)
+        
+    @property
+    def eps1(self):
+        self.set_work()    
+        T=self.temp
+
+        if(self.type_run=='indabs'):
+            _,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if(self.type_run=='qdabs'):
+            _,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        if(self.type_run=='dirabs'):                                                                                                
+            _,eps_real,_,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+        self.set_home()
+        return(eps_real)
+    @property
+    def nr(self,type_run='indabs'):
+
+        self.set_work()
+
+        T=self.temp#default_epw_input['temps']
+
+        if(self.type_run=='indabs'):
+            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if(self.type_run=='qdabs'):
+            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        if(self.type_run=='dirabs'):
+            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+        self.set_home()
+
+        return(nr)
+    @property
+    def eps2(self,type_run='indabs'):
+
+        self.set_work()
+
+        T=self.temp#default_epw_input['temps']
+
+        if(self.type_run=='indabs'):
+            _,_,eps2,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if(self.type_run=='qdabs'):
+            _,_,eps2,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        if(self.type_run=='dirabs'):
+            _,_,eps2,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+        self.set_home()
+
+        return(eps2)
+
+    @property
+    def omega(self,type_run='indabs'):
+
+        self.set_work()
+        T=self.temp#default_epw_input['temps']
+        if(self.type_run=='indabs'):
+            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if(self.type_run=='qdabs'):
+            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        if(self.type_run=='dirabs'):
+            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        self.set_home()
+
+        return(omega)
+
+    def set_home(self):
+        os.chdir(self.home)
+
+    def set_work(self):
+        os.chdir(self.home+'/'+self.system)
+ 

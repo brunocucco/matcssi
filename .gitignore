@@ -1,9 +1,9 @@
 *.txt
 *.in
 *.pyc
-/py_extract/*.pyc
-/py_extract/*.in
-/py_extract/*.txt
+/EPW_py/*.pyc
+/EPW_py/*.in
+/EPW_py/*.txt
 ipynb_checkpoints
 */.ipynb_checkpoints/*
 

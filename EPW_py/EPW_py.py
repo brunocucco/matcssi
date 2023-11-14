@@ -3,11 +3,14 @@ import numpy as np
 import argparse
 from py_run import *
 from py_prepare import *
+from py_analysis import *
+from set_files import *
 from default import *
+from write_files import *
 from pp import *
 import os
 
-class EPW_Py:
+class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
     """This code builds input files for quantum espresso and EPW. The default values are provided. """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
         self.system=system
@@ -73,165 +76,7 @@ class EPW_Py:
 
 	##############################################################################
 
-    def write_scf(self,control={},system={},electrons={},ions={},cell={},iondynamics=False,celldynamics=False,name='scf'):
-        self.iondynamics=iondynamics
-        self.celldynamics=celldynamics
 
-        with open(str(name)+'.in','w') as f:
-            f.write('&CONTROL\n')
-            for key in self.default_pw_control.keys():
-                if(key not in control.keys()):
-                    f.write(str(key)+' = '+str(self.default_pw_control[key]))
-                    f.write('\n')
-            for key in control.keys():
-                    f.write(str(key)+' = '+str(control[key]))
-                    f.write('\n')                        
-
-            f.write('/\n')
-            f.write('&SYSTEM\n')
-            for key in self.default_pw_system.keys():
-                if(key not in system.keys()):
-                    f.write(str(key)+' = '+str(self.default_pw_system[key]))
-                    f.write('\n')
-            for key in system.keys():
-                    f.write(str(key)+' = '+str(system[key]))
-                    f.write('\n')
-
-            f.write('/\n')
-
-            f.write('&ELECTRONS\n')
-            for key in self.default_pw_electrons.keys():
-                if(key not in electrons.keys()):
-                    f.write(str(key)+' = '+str(self.default_pw_electrons[key]))
-                    f.write('\n')
-            for key in electrons.keys():
-                    f.write(str(key)+' = '+str(electrons[key]))
-                    f.write('\n') 
-            f.write('/\n')
-
-            if(self.iondynamics==True):
-                f.write('&IONS\n') 
-                for key in self.default_pw_ions.keys():
-                    if(key not in ions.keys()):
-                        f.write(str(key)+' = '+str(self.default_pw_ions[key]))
-                        f.write('\n')
-                for key in ions.keys():
-                        f.write(str(key)+' = '+str(ions[key]))
-                        f.write('\n')
-                f.write('/\n')
-            if(self.celldynamics==True):
-                f.write('&CELL\n') 
-                for key in self.default_pw_cell.keys():
-                    if(key not in cell.keys()):
-                        f.write(str(key)+' = '+str(self.default_pw_cell[key]))
-                        f.write('\n')
-                for key in cell.keys():
-                        f.write(str(key)+' = '+str(cell[key]))
-                        f.write('\n')
-                f.write('/\n')
-            f.write('ATOMIC_SPECIES\n')
-            for i in range(len(self.default_pw_atomic_species['atomic_species'])):
-                for key in self.default_pw_atomic_species.keys():
-                    f.write(str(self.default_pw_atomic_species[key][i]))
-                    f.write(' ')
-                f.write('\n')
-
-            f.write('ATOMIC_POSITIONS ')
-            f.write(self.default_pw_atomic_positions['type'])
-            f.write('\n')
-
-            for i in range(self.default_pw_atomic_positions['num']):
-                f.write(self.default_pw_atomic_positions['atoms'][i])
-                f.write(' ')
-                for j in range(3):
-                    f.write(str((self.default_pw_atomic_positions['atomic_pos'][i,j])))
-                    f.write(' ')
-                f.write('\n')
-            f.write('\n')
-
-            f.write('K_POINTS ')
-            f.write(self.default_pw_kpoints['type'])
-            if(self.default_pw_kpoints['type']!='automatic'):
-                f.write('\n')
-                f.write(str(len(self.default_pw_kpoints['kpoints'])))
-
-            f.write('\n')
-            for i in range(len(self.default_pw_kpoints['kpoints'])):
-                for j in range(len(np.array(self.default_pw_kpoints['kpoints'])[i,:])):
-                    f.write(str(np.array(self.default_pw_kpoints['kpoints'])[i,j]))
-                    f.write(' ')
-                if(self.default_pw_kpoints['type']=='automatic'):
-                    for j in range(3):
-                        f.write(str(np.array(self.default_pw_kpoints['shift'])[i,j]))
-                        f.write(' ')
-
-                f.write('\n')
-            f.write('\n')
-            if(int(self.default_pw_system['ibrav'])==0):
-                f.write('CELL_PARAMETERS ')
-                f.write(self.default_pw_cell_parameters['type']+'\n')
-                for i in range(len(np.array(self.default_pw_cell_parameters['vec'])[:,0])):
-                    for j in range(len(np.array(self.default_pw_cell_parameters['vec'])[0,:])):
-
-                        f.write(str(np.array(self.default_pw_cell_parameters['vec'])[i,j])+'\n')
-        f.close()
-
-    def write_ph(self,phonons={},name='ph'):
-        with open(str(name)+'.in','w') as f:
-
-            f.write('&inputph\n')
-            for key in self.default_ph_input.keys():
-                if(key not in phonons.keys()):
-                    f.write(str(key)+' = '+str(self.default_ph_input[key]))
-                    f.write('\n')
-            for key in phonons.keys():
-                    f.write(str(key)+' = '+str(phonons[key]))
-                    f.write('\n')
-            f.write('/')
-            
-        f.close()
-
-    def write_q2r(self,q2r={},name='q2r'):
-        with open(str(name)+'.in','w') as f:
-
-            f.write('&input\n')
-            for key in q2r.keys():
-                    f.write(str(key)+' = '+str(q2r[key]))
-                    f.write('\n')
-            f.write('/')
-            
-        f.close()
-
-    def write_epw(self,epwin={},name='epw'):
-        with open(str(name)+'.in', 'w') as f:
-            f.write('&inputepw')
-            f.write('\n')
- 
-            for key in self.default_epw_input.keys():
-                if(key not in epwin):
-                    if(key=='mass'):
-                        for i in range(len(self.default_epw_input[key])):
-                            f.write('amass('+str(i+1)+') = '+str(self.default_epw_input[key][i]))
-                            f.write('\n')
-                    else:
-
-                        f.write(str(key)+' = '+str(self.default_epw_input[key]))
-                        f.write('\n')
-
-            for key in epwin.keys():
-                    if(key=='wdata'):
-                        for i in range(len(epwin[key])):
-                            f.write('wdata('+str(i+1)+') = '+epwin[key][i])
-                            f.write('\n')
-                    elif(key=='proj'):
-                        for i in range(len(epwin[key])):
-                            f.write('proj('+str(i+1)+') = '+epwin[key][i])
-                            f.write('\n')
-                    else:
-                        f.write(str(key)+' = '+str(epwin[key]))
-                        f.write('\n')
-            f.write('/\n')
- 
 
     def scf(self,control={},system={},electrons={},ions={},cell={},
             kpoints={},cell_parameters={},name='scf'):
@@ -300,16 +145,10 @@ class EPW_Py:
         os.chdir('./epw')
         print('current pwd',os.getcwd(),self.default_pw_control['prefix'])
         run_pp(self.default_pw_control['prefix'])
-#	self.set_home()
+        self.set_home()
 
 
 
-    def set_home(self):
-        os.chdir(self.home)
-
-    def set_work(self):
-        os.chdir(self.home+'/'+self.system)
- 
     def filkf(self,path=[[0.5,0.0,0.5],
         [0,0,0],[0.5,0.25,0.75],[0,0,0]],length=[10,10,10],name='LGX.txt'):
         
@@ -325,34 +164,32 @@ class EPW_Py:
         np.savetxt(name,K,fmt='%1.3f',header=str(sum(length)-1*len(length))+' crystal', comments='')
         self.set_home()
 
-
-
     def prepare(self,procs,type_run='scf'):
-        self.prepare=py_prepare(self.prefix,self.pseudo)
+        self.prep=py_prepare(self.prefix,self.pseudo)
         if(type_run=='scf'):
             self.set_work()
-            self.prepare.scf()
+            self.prep.prepare_scf()
             self.set_home()
         elif(type_run=='nscf'):
             self.set_work()
-            self.prepare.nscf()
+            self.prep.prepare_nscf()
             self.set_home()	
         elif(type_run=='bs'):
             self.set_work()
-            self.prepare.bs()
+            self.prep.prepare_bs()
             self.set_home()	
  
         elif(type_run=='ph'):
             self.set_work()
-            self.prepare.ph()
+            self.prep.prepare_ph()
             self.set_home()
         elif(type_run=='epw1'):
             self.set_work()
-            self.prepare.epw1()
+            self.prep.prepare_epw1()
             self.set_home()
         elif(type_run=='epw2'):
             self.set_work()
-            self.prepare.epw2()
+            self.prep.prepare_epw2()
             self.set_home()
 
 
@@ -379,9 +216,13 @@ class EPW_Py:
             self.set_home()
         elif(type_run=='epw1'):
             self.set_work()
+            os.chdir('./epw')
+            self.pp()
+            self.set_work()
             self.run_QE.run_epw1()
             self.set_home()
         elif(type_run=='epw2'):
             self.set_work()
             self.run_QE.run_epw2()
             self.set_home()
+
