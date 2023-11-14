@@ -100,6 +100,18 @@ class py_analysis:
         self.set_home()
 
         return(omega)
+    @property
+    def inv_tau(self):
+        self.set_work()
+        T=self.temp
+
+        inv_tau=np.loadtxt('epw/inv_tau.fmt')
+        inv_tau[:,3]=inv_tau[:,3]*13.6
+        inv_tau[:,4]=inv_tau[:,4]*20670.6944033
+
+        self.set_work()
+
+        return(inv_tau)
 
     def set_home(self):
         os.chdir(self.home)
