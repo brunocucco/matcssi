@@ -3,7 +3,7 @@ import numpy as np
 import os
 from set_files import *
 from constants import *
-from utilities.kronig_penny import *
+from utilities.kramers_kronig import *
 
 class py_analysis:
     "analysis routine for EPW_py"

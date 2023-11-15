@@ -69,16 +69,21 @@ class write_files:
                 f.write('/\n')
             f.write('ATOMIC_SPECIES\n')
             for i in range(len(self.default_pw_atomic_species['atomic_species'])):
-                for key in self.default_pw_atomic_species.keys():
-                    f.write(str(self.default_pw_atomic_species[key][i]))
-                    f.write(' ')
+                f.write(self.default_pw_atomic_species['atomic_species'][i])
+                f.write(' ')                
+                f.write(str(self.default_pw_atomic_species['mass'][i]))
+                f.write(' ')                
+                f.write(self.default_pw_atomic_species['pseudo'][i])
+                f.write(' ')                
                 f.write('\n')
+ 
+
 
             f.write('ATOMIC_POSITIONS ')
             f.write(self.default_pw_atomic_positions['type'])
             f.write('\n')
 
-            for i in range(self.default_pw_atomic_positions['num']):
+            for i in range(len(self.default_pw_atomic_positions['atoms'])):#self.default_pw_atomic_positions['num']):
                 f.write(self.default_pw_atomic_positions['atoms'][i])
                 f.write(' ')
                 for j in range(3):

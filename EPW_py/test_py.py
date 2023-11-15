@@ -5,19 +5,23 @@ from EPW_py import *
 
 QE='$WORK/q-e/bin'
 silicon=EPW_py({'pseudo_dir':'\'/home1/05193/sabyadk/jupyter_nb_mod/pseudos\'',
-		'nat':2,'calculation':'scf','atomic_species':['Si','Si'],
+		'nat':2,'calculation':'scf','atomic_species':['Si'],
 		'pseudo':['Si.upf'],'mass':[28],'atoms':['Si','Ge'],'ntyp':2},
 		code=QE,env='ibrun')
 
 #silicon.ph()
 
-
-Ge=EPW_py({'nat':2,'calculation':'relax','atomic_species':['Si','Ge'],'pseudo':['Si.UPF','Ge.UPF'],'mass':[28,72],'atoms':['Si','Ge'],'ntyp':2},system='Ge')
 silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
-silicon.prepare_scf()
+Pb=EPW_py({'nat':1,'calculation':'scf','atomic_species':['pb'],'pseudo':['pb_s.UPF'],'mass':[207.2],'atoms':['pb'],'ntyp':1,'ibrav':2,'celldm(1)':9.27,'ecutwfc':30.0,
+        'occupations':'smearing','smearing':'mp','degauss':0.025,'atomic_pos':np.array([[0.0,0.0,0.0]])},system='pb')
+
+
+
+#silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+#silicon.prepare_scf()
 #silicon.run(4)
 
-Ge.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+Pb.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
 Ge.prep_scf()
 silicon.ph()
 

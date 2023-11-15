@@ -15,7 +15,7 @@ default_pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
 #.default_PW_cell_parameters={'V1':'0.0 0.0 0.0'
 iondynamics=False
 celldynamics=False
-default_pw_atomic_species={'atomic_species':['si'],'mass':[28.08],'pseudo':['Si.UPF']}
+default_pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
 atomic_pos=np.zeros((default_pw_system['nat'],3),dtype=float)
 atomic_pos[0,:]=0.00
 atomic_pos[1,:]=0.25    
