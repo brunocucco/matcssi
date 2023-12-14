@@ -50,6 +50,11 @@ class py_prepare(set_dir):
         #print(os.getcwd())
         sp.Popen('cp epw2.in ./epw',shell=True)
  #       self.set_home()
+    def prepare_epw3(self, filename='epw3'):
+     #   self.set_work()
+        #print(os.getcwd())
+        sp.Popen('cp '+filename+'.in ./epw',shell=True)
+ #       self.set_home()
 #
     def pp(self):
         from pp import run_pp

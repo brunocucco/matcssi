@@ -66,13 +66,21 @@ class py_run:
 
 		nk=int(self.procs)
 		os.chdir(folder)
-		print("running ph with "+str(nk)+' k and ')
+		print("running epw with "+str(nk)+' k and ')
 		print(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input epw2.in > epw2.out | tail -f epw2.out')
 		sp.Popen(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input epw2.in > epw2.out | tail -f epw2.out',
                 shell=True)
-	
+	def run_epw3(self,folder='./epw',filename='epw3'):
+
+		nk=int(self.procs)
+		os.chdir(folder)
+		print("running epw with "+str(nk)+' k and ')
+		print(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input '+filename+'.in > '+filename+'.out | tail -f '+filename+'.out')
+		sp.Popen(self.env+' '+str(self.code)+'/epw.x -nk '+str(nk)+' -input '+filename+'.in > '+filename+'.out | tail -f '+filename+'.out',
+		shell=True)
 
 	
+
 	def set_processors(self,procs):
 
 		if(np.sqrt(procs)%2==0):
