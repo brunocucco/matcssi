@@ -164,7 +164,7 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         np.savetxt(name,K,fmt='%1.3f',header=str(sum(length)-1*len(length))+' crystal', comments='')
         self.set_home()
 
-    def prepare(self,procs,type_run='scf'):
+    def prepare(self,procs,type_run='scf',infile='epw3'):
         self.prep=py_prepare(self.prefix,self.pseudo)
         if(type_run=='scf'):
             self.set_work()
@@ -191,9 +191,14 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
             self.set_work()
             self.prep.prepare_epw2()
             self.set_home()
+        elif(type_run=='epw3'):
+            self.set_work()
+            self.prep.prepare_epw3(infile)
+            self.set_home()
 
 
-    def run(self,procs,type_run='scf'):
+
+    def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
 
         if(type_run=='scf'):
@@ -224,5 +229,9 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         elif(type_run=='epw2'):
             self.set_work()
             self.run_QE.run_epw2()
+            self.set_home()
+        elif(type_run=='epw3'):
+            self.set_work()
+            self.run_QE.run_epw3(filename=infile)
             self.set_home()
 
