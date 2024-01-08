@@ -11,7 +11,7 @@ from pp import *
 import os
 
 class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
-    """This code builds input files for quantum espresso and EPW. The default values are provided. """
+    """This code builds input files for quantum espresso and EPW. The default values are provided in default.py """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
         self.system=system
         self.code=code
