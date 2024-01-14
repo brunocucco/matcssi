@@ -34,6 +34,17 @@ class py_prepare(set_dir):
         os.system('cp ph.in ./ph')
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
        # self.srt_home()
+
+    def prepare_q2r(self):
+        os.system('cp q2r.in ./ph')
+    def prepare_zg(self):
+        self.makedir('zg')
+        os.system('cp zg.in ./zg')
+        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./zg')
+        os.system('cp -r ./ph/_ph0 ./zg')
+        os.system('cp ./ph/*.fc ./zg')
+        os.system('cp ./scf/scf.in ./zg')
+
     def prepare_epw1(self):
         #self.set_work()
         self.makedir('epw')
@@ -188,6 +199,10 @@ class py_prepare(set_dir):
         with open(str(name)+'.in','w') as f:
 
             f.write('&input\n')
+            for key in self.default_q2r_input.keys():
+                if(key not in phonons.keys()):
+                    f.write(str(key)+' = '+str(self.default_q2r_input[key]))
+                    f.write('\n')
             for key in q2r.keys():
                     f.write(str(key)+' = '+str(q2r[key]))
                     f.write('\n')
