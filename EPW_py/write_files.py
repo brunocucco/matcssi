@@ -93,8 +93,8 @@ class write_files:
             f.write('\n')
 
             f.write('K_POINTS ')
-            f.write(self.default_pw_kpoints['type'])
-            if(self.default_pw_kpoints['type']!='automatic'):
+            f.write(self.default_pw_kpoints['type2'])
+            if(self.default_pw_kpoints['type2']!='automatic'):
                 f.write('\n')
                 f.write(str(len(self.default_pw_kpoints['kpoints'])))
 
@@ -103,7 +103,7 @@ class write_files:
                 for j in range(len(np.array(self.default_pw_kpoints['kpoints'])[i,:])):
                     f.write(str(np.array(self.default_pw_kpoints['kpoints'])[i,j]))
                     f.write(' ')
-                if(self.default_pw_kpoints['type']=='automatic'):
+                if(self.default_pw_kpoints['type2']=='automatic'):
                     for j in range(3):
                         f.write(str(np.array(self.default_pw_kpoints['shift'])[i,j]))
                         f.write(' ')
@@ -138,12 +138,33 @@ class write_files:
         with open(str(name)+'.in','w') as f:
 
             f.write('&input\n')
+            for key in self.default_q2r_input.keys():
+                if(key not in q2r.keys()):
+                    f.write(str(key)+' = '+str(self.default_q2r_input[key]))
+                    f.write('\n')
             for key in q2r.keys():
                     f.write(str(key)+' = '+str(q2r[key]))
                     f.write('\n')
             f.write('/')
             
         f.close()
+
+    ### Bruno ###
+    def write_zg(self,zg={},name='zg'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&input\n')
+            for key in self.default_zg_input.keys():
+                if(key not in zg.keys()):
+                    f.write(str(key)+' = '+str(self.default_zg_input[key]))
+                    f.write('\n')
+            for key in zg.keys():
+                    f.write(str(key)+' = '+str(zg[key]))
+                    f.write('\n')
+            f.write('/')
+
+        f.close()
+    #############
 
     def write_epw(self,epwin={},name='epw'):
         with open(str(name)+'.in', 'w') as f:

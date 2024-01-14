@@ -43,6 +43,11 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         self.default_pw_system['nat']=len(default_pw_atomic_positions['atomic_pos'][:,0])
         self.default_pw_system['ntyp']=len(default_pw_atomic_species['atomic_species'])
         self.default_ph_input=default_ph_input
+	### Bruno ###
+        self.default_q2r_input=default_q2r_input
+        self.default_zg_input=default_zg_input
+	#############
+
     def set_values(self,type_input):
 
 	##############################################################################
@@ -70,7 +75,15 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         for key in type_input.keys():
             if key in self.default_epw_input:
                 self.default_epw_input[key]=type_input[key]
- 
+ 	### Bruno ###
+        for key in type_input.keys():
+            if key in self.default_q2r_input:
+                self.default_q2r_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_zg_input:
+                self.default_zg_input[key]=type_input[key]
+	#############
+
         self.prefix=self.default_pw_control['prefix']
         self.pseudo=self.default_pw_atomic_species['pseudo']
 
@@ -164,6 +177,18 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         np.savetxt(name,K,fmt='%1.3f',header=str(sum(length)-1*len(length))+' crystal', comments='')
         self.set_home()
 
+    ### Bruno ###
+    def q2r(self,q2r={},name='q2r'):
+        self.set_work()
+        self.write_q2r(q2r=q2r,name=name)
+        self.set_home()
+    def zg(self,zg={},name='zg'):
+        self.set_work()
+        self.write_zg(zg=zg,name=name)
+        self.set_home()
+    #############
+
+
     def prepare(self,procs,type_run='scf',infile='epw3'):
         self.prep=py_prepare(self.prefix,self.pseudo)
         if(type_run=='scf'):
@@ -195,8 +220,14 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
             self.set_work()
             self.prep.prepare_epw3(infile)
             self.set_home()
-
-
+        elif(type_run=='q2r'):
+            self.set_work()
+            self.prep.prepare_q2r()
+            self.set_home()
+        elif(type_run=='zg'):
+            self.set_work()
+            self.prep.prepare_zg()
+            self.set_home()
 
     def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
@@ -233,5 +264,14 @@ class EPW_py(set_dir,write_files,py_analysis):#(py_prepare,py_run,py_analysis):
         elif(type_run=='epw3'):
             self.set_work()
             self.run_QE.run_epw3(filename=infile)
+            self.set_home()
+
+        elif(type_run=='q2r'):
+            self.set_work()
+            self.run_QE.run_q2r()
+            self.set_home()
+        elif(type_run=='zg'):
+            self.set_work()
+            self.run_QE.run_zg()
             self.set_home()
 

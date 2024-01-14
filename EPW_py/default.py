@@ -26,14 +26,14 @@ atoms=np.array(['si','si'])
 default_pw_atomic_positions={'num':default_pw_system['nat'],
    'atomic_pos':atomic_pos,'atoms':atoms,'type':'alat'} 
 
-default_pw_kpoints={'type':'automatic','shift':shift,'kpoints':kpoints}
+default_pw_kpoints={'type2':'automatic','shift':shift,'kpoints':kpoints}
 
 default_pw_cell_parameters={'type': 'alat', 'vec':[['0.000 0.000 0.000'],
     ['0.000 0.000 0.00'],['0.000 0.000 0.000']]}
 
 default_pw_system['nat']=len(default_pw_atomic_positions['atomic_pos'][:,0])
 default_pw_system['ntyp']=len(default_pw_atomic_species['atomic_species'])
-default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': str(default_pw_control['prefix'])+'.dyn\'',
+default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': 'si.dyn',
                 'ldisp': '.true.','fildvscf':'dvscf','nq1':2,'nq2':2,'nq3':2,'tr2_ph':'1.0d-14'}
 
 nk1=default_ph_input['nq1']
@@ -50,4 +50,10 @@ default_epw_input={'prefix':default_pw_control['prefix'],'mass':default_pw_atomi
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
 
+## Bruno ##
+default_q2r_input={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 
+default_zg_input={'flfrc':'\'si.fc\'','asr':default_q2r_input['zasr'],'amass(1)':28.08,'atm_zg(1)':'\'Si\'',
+	'flscf':'\'scf.in\'','T':0.00,'dim1':4,'dim2':4,'dim3':4,'compute_error':'.true.','synch':'.true.','error_thresh':0.05,
+	'niters':15000,'incl_qA':'.false'}
+###########
