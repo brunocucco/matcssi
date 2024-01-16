@@ -10,9 +10,9 @@ def parse_data(filename):
 
     with open(filename, "r") as file:
         for line in file:
-            if "ATOMIC_POSITIONS (angstrom)" in line:
+            if "ATOMIC_POSITIONS " in line:
                 reading_positions = True
-            elif "CELL_PARAMETERS (angstrom)" in line:
+            elif "CELL_PARAMETERS " in line:
                 reading_cell_parameters = True
             elif reading_positions:
                 line = line.strip()
@@ -42,4 +42,8 @@ def parse_data(filename):
     add_param["ntyp"] = ntyp
     add_param["ecutwfc"] = ecutwfc
 
-    return atomic_labels, np.array(atomic_positions), np.array(cell_param), add_param
+    return(atomic_labels, np.array(atomic_positions), np.array(cell_param), add_param)
+if __name__=='__main__':
+
+    atomic_labels,atomic_positions,cell_param, add_param = parse_data('data.txt')
+    print(atomic_positions)

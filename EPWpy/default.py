@@ -7,7 +7,7 @@ default_pw_control={'calculation': '\'scf\'','verbosity':'\'low\'',
    'restart_mode':'\'from_scratch\'','outdir': '\'./\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
 
-default_pw_system={'ibrav':2,'celldm(1)':10.8,'nat':2,'ntyp': 1,
+default_pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2,'ntyp': 1,
    'ecutwfc':100,'ecutrho':1200}
 default_pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 default_pw_ions={'ion_dynamics':'\'bfgs\''}
@@ -24,16 +24,16 @@ shift=np.array([[0.0,0.0,0.0]])
 atoms=np.array(['si','si'])
 
 default_pw_atomic_positions={'num':default_pw_system['nat'],
-   'atomic_pos':atomic_pos,'atoms':atoms,'type':'alat'} 
+   'atomic_pos':atomic_pos,'atoms':atoms,'atomic_position_type':'alat'} 
 
-default_pw_kpoints={'type2':'automatic','shift':shift,'kpoints':kpoints}
+default_pw_kpoints={'kpoints_type':'automatic','shift':shift,'kpoints':kpoints}
 
-default_pw_cell_parameters={'type': 'alat', 'vec':[['0.000 0.000 0.000'],
-    ['0.000 0.000 0.00'],['0.000 0.000 0.000']]}
+default_pw_cell_parameters={'cell_type': 'alat', 'vec':np.array([['0.000 0.000 0.000'],
+    ['0.000 0.000 0.00'],['0.000 0.000 0.000']])}
 
 default_pw_system['nat']=len(default_pw_atomic_positions['atomic_pos'][:,0])
 default_pw_system['ntyp']=len(default_pw_atomic_species['atomic_species'])
-default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': 'si.dyn',
+default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': str(default_pw_control['prefix'])+'.dyn\'',
                 'ldisp': '.true.','fildvscf':'dvscf','nq1':2,'nq2':2,'nq3':2,'tr2_ph':'1.0d-14'}
 
 nk1=default_ph_input['nq1']
@@ -45,15 +45,16 @@ nq3=default_ph_input['nq3']
 
 default_epw_input={'prefix':default_pw_control['prefix'],'mass':default_pw_atomic_species['mass'],
         'outdir':default_pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
-        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'eig_read':'.true.','asr_typ':'crystal',
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'crystal',
         'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
-
 ## Bruno ##
 default_q2r_input={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 
 default_zg_input={'flfrc':'\'si.fc\'','asr':default_q2r_input['zasr'],'amass(1)':28.08,'atm_zg(1)':'\'Si\'',
-	'flscf':'\'scf.in\'','T':0.00,'dim1':4,'dim2':4,'dim3':4,'compute_error':'.true.','synch':'.true.','error_thresh':0.05,
-	'niters':15000,'incl_qA':'.false'}
+    'flscf':'\'scf.in\'','T':0.00,'dim1':4,'dim2':4,'dim3':4,'compute_error':'.true.','synch':'.true.','error_thresh':0.05,
+    'niters':15000,'incl_qA':'.false'}
 ###########
+default_wannier={'num_iter':100}
+default_pw2wann={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.true.'}

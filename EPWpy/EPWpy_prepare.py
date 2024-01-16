@@ -37,6 +37,7 @@ class py_prepare(set_dir):
 
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
+
     def prepare_zg(self):
         self.makedir('zg')
         os.system('cp zg.in ./zg')
@@ -67,6 +68,14 @@ class py_prepare(set_dir):
         sp.Popen('cp '+filename+'.in ./epw',shell=True)
  #       self.set_home()
 #
+    def prepare_wannier(self):
+        self.makedir('wannier')
+        print('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier')
+        sp.Popen('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier',shell=True)
+        sp.Popen('cp -r '+str(self.prefix)+'.win ./wannier',shell=True)
+        sp.Popen('cp -r '+str(self.prefix)+'.pw2wan ./wannier',shell=True)
+ 
+
     def pp(self):
         from pp import run_pp
         run_pp(self.default_pw_control['prefix'])
@@ -199,10 +208,6 @@ class py_prepare(set_dir):
         with open(str(name)+'.in','w') as f:
 
             f.write('&input\n')
-            for key in self.default_q2r_input.keys():
-                if(key not in phonons.keys()):
-                    f.write(str(key)+' = '+str(self.default_q2r_input[key]))
-                    f.write('\n')
             for key in q2r.keys():
                     f.write(str(key)+' = '+str(q2r[key]))
                     f.write('\n')
