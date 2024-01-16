@@ -49,6 +49,8 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         self.default_q2r_input=default_q2r_input
         self.default_zg_input=default_zg_input
 	#############
+	#### Shashi #######
+        self.default_PW_bands_input=default_PW_bands_input
 
     def set_values(self,type_input):
 	    #""" Fills default keys with values provided by user """
@@ -82,7 +84,10 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         for key in type_input.keys():
             if key in self.default_zg_input:
                 self.default_zg_input[key]=type_input[key]
-	#############
+	#### Shashi #######
+        for key in type_input.keys():
+            if key in self.default_PW_bands_input:
+                self.default_PW_bands_input[key]=type_input[key]
 
         self.prefix=self.default_pw_control['prefix']
         self.pseudo=self.default_pw_atomic_species['pseudo']
@@ -191,6 +196,10 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         self.write_zg(zg=zg,name=name)
         self.set_home()
     #############
+    ##### Shashi ####
+    def bands(self,bands={},name='bands'):
+        self.set_work()
+        self.write_bands(bands=bands,name=name)
     def wannier(self,win={},pw2wan={},name='win'):
         self.set_work()
         self.default_pw2wann=default_pw2wann
@@ -259,6 +268,12 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         self.set_home()
     #############
 
+    ###### Shashi #######
+    def bands(self,bands={},name='bands'):
+        self.set_work()
+        self.write_bands(bands=bands,name=name)
+        self.set_home()
+    #############
 
     def prepare(self,procs,type_run='scf',infile='epw3'):
         self.prep=py_prepare(self.prefix,self.pseudo)
@@ -345,6 +360,11 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         elif(type_run=='zg'):
             self.set_work()
             self.run_QE.run_zg()
+            self.set_home()
+         #### Shashi #####
+        elif(type_run=='bands'):
+            self.set_work()
+            self.run_QE.run_bands()
             self.set_home()
         elif(type_run=='wannier'):
             self.set_work()

@@ -8,11 +8,18 @@ default_pw_control={'calculation': '\'scf\'','verbosity':'\'low\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
 
 default_pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2,'ntyp': 1,
-   'ecutwfc':100,'ecutrho':1200}
+   'ecutwfc':100,'ecutrho':1200,
+                   'occupations':None, 'smearing':None, 'degauss':None}
 default_pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 default_pw_ions={'ion_dynamics':'\'bfgs\''}
 default_pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
 #.default_PW_cell_parameters={'V1':'0.0 0.0 0.0'
+## Shashi ####
+default_PW_bands_input={'prefix':'\'si\'',
+                  'outdir':default_pw_control['outdir'],
+                   'filband': '\'bands.dat\'',
+                   'lsym': '.false.'}
+###########
 iondynamics=False
 celldynamics=False
 default_pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}

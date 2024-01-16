@@ -82,6 +82,14 @@ class py_run:
         sp.Popen(self.env+' '+str(self.code)+'/q2r.x -in '+filename+'.in > '+filename+'.out',
         shell=True)
     ############
+    #### Shashi ######
+    def run_bands(self,folder='./bs',filename='bands'):
+        os.chdir(str(folder))
+        print("running post-proc bands")
+        print(self.env+' '+str(self.code)+'/bands.x -in '+filename+'.in > '+filename+'.out')
+        sp.Popen(str(self.code)+'/bands.x -in '+filename+'.in > '+filename+'.out',
+        shell=True)
+        #os.system('ibrun -np 4 '+str(QE)+'/bands.x -input bands.in > '+filename+'.out')
     def run_wannier(self,folder='./wannier',filename='win'):
         os.chdir(folder)
         print("running wannier90")
