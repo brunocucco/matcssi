@@ -5,5 +5,11 @@
 /EPW_py/*.in
 /EPW_py/*.txt
 ipynb_checkpoints
+notebooks_basic/*/.ipynb_checkpoints/*
+notebooks_basic/si.*
+examples/si.*
 */.ipynb_checkpoints/*
-
+examples/*.txt
+examples/*.pyc
+examples/*.dat
+examples/*.in

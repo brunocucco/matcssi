@@ -2,7 +2,7 @@ import numpy as np
 #import scipy
 import os
 from set_files import *
-from constants import *
+from utilities.constants import *
 from utilities.kramers_kronig import *
 
 class py_analysis:

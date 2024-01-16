@@ -29,8 +29,9 @@ class write_files:
             f.write('&SYSTEM\n')
             for key in self.default_pw_system.keys():
                 if(key not in system.keys()):
-                    f.write(str(key)+' = '+str(self.default_pw_system[key]))
-                    f.write('\n')
+                    if(self.default_pw_system[key] != None):
+                        f.write(str(key)+' = '+str(self.default_pw_system[key]))
+                        f.write('\n')
             for key in system.keys():
                     f.write(str(key)+' = '+str(system[key]))
                     f.write('\n')
@@ -80,7 +81,7 @@ class write_files:
 
 
             f.write('ATOMIC_POSITIONS ')
-            f.write(self.default_pw_atomic_positions['type'])
+            f.write(self.default_pw_atomic_positions['atomic_position_type'])
             f.write('\n')
 
             for i in range(len(self.default_pw_atomic_positions['atoms'])):#self.default_pw_atomic_positions['num']):
@@ -93,8 +94,8 @@ class write_files:
             f.write('\n')
 
             f.write('K_POINTS ')
-            f.write(self.default_pw_kpoints['type2'])
-            if(self.default_pw_kpoints['type2']!='automatic'):
+            f.write(self.default_pw_kpoints['kpoints_type'])
+            if(self.default_pw_kpoints['kpoints_type']!='automatic'):
                 f.write('\n')
                 f.write(str(len(self.default_pw_kpoints['kpoints'])))
 
@@ -103,7 +104,7 @@ class write_files:
                 for j in range(len(np.array(self.default_pw_kpoints['kpoints'])[i,:])):
                     f.write(str(np.array(self.default_pw_kpoints['kpoints'])[i,j]))
                     f.write(' ')
-                if(self.default_pw_kpoints['type2']=='automatic'):
+                if(self.default_pw_kpoints['kpoints_type']=='automatic'):
                     for j in range(3):
                         f.write(str(np.array(self.default_pw_kpoints['shift'])[i,j]))
                         f.write(' ')
@@ -112,11 +113,12 @@ class write_files:
             f.write('\n')
             if(int(self.default_pw_system['ibrav'])==0):
                 f.write('CELL_PARAMETERS ')
-                f.write(self.default_pw_cell_parameters['type']+'\n')
+                f.write(self.default_pw_cell_parameters['cell_type']+'\n')
                 for i in range(len(np.array(self.default_pw_cell_parameters['vec'])[:,0])):
                     for j in range(len(np.array(self.default_pw_cell_parameters['vec'])[0,:])):
 
-                        f.write(str(np.array(self.default_pw_cell_parameters['vec'])[i,j])+'\n')
+                        f.write(str(np.array(self.default_pw_cell_parameters['vec'])[i,j])+ '  ')
+                    f.write('\n')
         f.close()
 
     def write_ph(self,phonons={},name='ph'):
@@ -138,10 +140,6 @@ class write_files:
         with open(str(name)+'.in','w') as f:
 
             f.write('&input\n')
-            for key in self.default_q2r_input.keys():
-                if(key not in q2r.keys()):
-                    f.write(str(key)+' = '+str(self.default_q2r_input[key]))
-                    f.write('\n')
             for key in q2r.keys():
                     f.write(str(key)+' = '+str(q2r[key]))
                     f.write('\n')
@@ -195,4 +193,71 @@ class write_files:
                         f.write(str(key)+' = '+str(epwin[key]))
                         f.write('\n')
             f.write('/\n')
+        f.close()
+
+    def write_wann(self,win={},name='.win'):
+        prefix=self.prefix#default_pw_system['prefix']
+        with open(prefix+'.'+name,'w') as f:
+            for key in self.default_wannier.keys():
+                if(key == 'projections'):
+                    if(self.default_wannier['projections'] !='auto_projections'):
+                        f.write('begin projections\n')
+                        for proj in self.default_wannier['projections']:
+                            for data in (np.array(proj).astype(str)):
+                                f.write(str(data)+' ')
+                            f.write('\n')
+                        f.write('end projections\n')
+                    else:
+                        f.write('projections = auto_projections')    
+                        self.default_wannier['scdm_proj']='.true.'
+ 
+                elif(key == 'atomic_positions'):
+                    f.write('begin atoms_frac\n')
+                    for i in range(len(self.default_wannier['atomic_positions'][:,0])):
+                        f.write(self.default_pw_atomic_positions['atoms'][i]+' ')
+                        for j in range(3):
+                            f.write(str(self.default_wannier['atomic_positions'][i,j])+' ')
+                        f.write('\n')
+                    f.write('end atoms_frac\n\n')
+                elif(key == 'kpoints'):
+                    f.write('mp_grid : ')
+                
+                    for nk in self.grid:
+                        f.write(str(nk)+' ')
+                    f.write('\n')
+                    f.write('begin kpoints\n')
+                    self.k = np.array(self.k)
+                    for l in range(len(self.k[:,0])):
+                        for j in self.k[l,:]:
+                            f.write(str(j)+' ')
+                        f.write('\n')
+                    f.write('end kpoints\n')
+                elif(key == 'cell_parameters'):
+                    f.write('begin unit_cell_cart\n') 
+                    for i in range(len(self.default_wannier['cell_parameters'][:,0])):
+                        for j in (self.default_wannier['cell_parameters'][i,:]):           
+                            f.write(str(j) + ' ')
+                        f.write('\n')
+                    f.write('end unit_cell_cart\n')
+                else: 
+                    f.write(str(key)+' = '+str(self.default_wannier[key]))
+                f.write('\n')
+        f.close()
+        with open(prefix+'.pw2wan','w') as f:
+            f.write('&inputpp\n')
+            f.write('prefix = '+str(self.prefix))
+            f.write('\n') 
+            for key in self.default_pw2wann:
+                f.write(str(key)+' = '+str(self.default_pw2wann[key]))
+                f.write('\n')
+            f.write('/')
+
+    def write_epsilon(self,epsilonin={}):
+        with open('epsilon.inp', 'w') as f:
+            for key in self.default_epsilon_input.keys():
+                if(key not in epsilonin):
+                    f.write(str(key)+'\n')
+            for key in epsilonin.keys():
+                    f.write(str(key)+'\n')
+        f.close()
 
