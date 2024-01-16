@@ -37,6 +37,9 @@ class py_prepare(set_dir):
 
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
+    def prepare_bands(self):
+        os.system('cp bands.in ./bs')
+
 
     def prepare_zg(self):
         self.makedir('zg')
@@ -210,6 +213,21 @@ class py_prepare(set_dir):
             f.write('&input\n')
             for key in q2r.keys():
                     f.write(str(key)+' = '+str(q2r[key]))
+                    f.write('\n')
+            f.write('/')
+            
+        f.close()
+    ##### Shashi ####
+    def write_bands(self,bands={},name='bands'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&bands\n')
+            for key in self.default_PW_bands_input.keys():
+                if(key not in bands.keys()):
+                    f.write(str(key)+' = '+str(self.default_PW_bands_input[key]))
+                    f.write('\n')
+            for key in bands.keys():
+                    f.write(str(key)+' = '+str(bands[key]))
                     f.write('\n')
             f.write('/')
             

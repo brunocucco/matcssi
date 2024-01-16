@@ -147,6 +147,21 @@ class write_files:
             
         f.close()
 
+    ### Shashi #########
+    def write_bands(self,bands={},name='bands'):
+        #self.set_work()
+        #os.chdir('./bs')
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&BANDS\n')
+            for key in self.default_PW_bands_input.keys():
+                if(key not in bands.keys()):
+                    f.write(str(key)+' = '+str(self.default_PW_bands_input[key]))
+                    f.write('\n')
+            for key in bands.keys():
+                    f.write(str(key)+' = '+str(bands[key]))
+                    f.write('\n')
+            f.write('/')
     ### Bruno ###
     def write_zg(self,zg={},name='zg'):
         with open(str(name)+'.in','w') as f:
