@@ -34,13 +34,10 @@ class py_prepare(set_dir):
         os.system('cp ph.in ./ph')
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
        # self.srt_home()
-
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
     def prepare_bands(self):
         os.system('cp bands.in ./bs')
-
-
     def prepare_zg(self):
         self.makedir('zg')
         os.system('cp zg.in ./zg')
@@ -48,7 +45,11 @@ class py_prepare(set_dir):
         os.system('cp -r ./ph/_ph0 ./zg')
         os.system('cp ./ph/*.fc ./zg')
         os.system('cp ./scf/scf.in ./zg')
-
+    def prepare_eps(self):
+        self.makedir('eps')
+        os.system('cp eps.in ./eps')
+        os.system('cp -r ./nscf/'+str(self.prefix)+'.save ./eps')
+        os.system('cp -r ./nscf/*wfc* ./eps')
     def prepare_epw1(self):
         #self.set_work()
         self.makedir('epw')
@@ -217,6 +218,8 @@ class py_prepare(set_dir):
             f.write('/')
             
         f.close()
+
+
     ##### Shashi ####
     def write_bands(self,bands={},name='bands'):
         with open(str(name)+'.in','w') as f:

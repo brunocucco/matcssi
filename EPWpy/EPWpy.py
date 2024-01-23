@@ -48,6 +48,8 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
 	### Bruno ###
         self.default_q2r_input=default_q2r_input
         self.default_zg_input=default_zg_input
+        self.default_eps_inputpp=default_eps_inputpp
+        self.default_eps_energy_grid=default_eps_energy_grid
 	#############
 	#### Shashi #######
         self.default_PW_bands_input=default_PW_bands_input
@@ -84,6 +86,12 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         for key in type_input.keys():
             if key in self.default_zg_input:
                 self.default_zg_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_eps_inputpp:
+               self.default_eps_inputpp[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_eps_energy_grid:
+               self.default_eps_energy_grid[key]=type_input[key]
 	#### Shashi #######
         for key in type_input.keys():
             if key in self.default_PW_bands_input:
@@ -195,7 +203,12 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         self.set_work()
         self.write_zg(zg=zg,name=name)
         self.set_home()
+    def eps(self,inputpp={},energy_grid={},name='eps'):
+        self.set_work()
+        self.write_eps(inputpp=inputpp,energy_grid=energy_grid,name=name)
+        self.set_home()
     #############
+
     ##### Shashi ####
     def bands(self,bands={},name='bands'):
         self.set_work()
@@ -317,7 +330,10 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
             self.set_work()
             self.prep.prepare_wannier()
             self.set_home()
-
+        elif(type_run=='eps'):
+            self.set_work()
+            self.prep.prepare_eps()
+            self.set_home()
 
     def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
@@ -360,6 +376,10 @@ class EPWpy(set_dir, write_files, py_analysis, lattice):#(py_prepare,py_run,py_a
         elif(type_run=='zg'):
             self.set_work()
             self.run_QE.run_zg()
+            self.set_home()
+        elif(type_run=='eps'):
+            self.set_work()
+            self.run_QE.run_eps()
             self.set_home()
          #### Shashi #####
         elif(type_run=='bands'):
