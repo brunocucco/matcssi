@@ -81,6 +81,14 @@ class py_run:
         print(self.env+' '+str(self.code)+'/q2r.x -in '+filename+'.in > '+filename+'.out')
         sp.Popen(self.env+' '+str(self.code)+'/q2r.x -in '+filename+'.in > '+filename+'.out',
         shell=True)
+
+    def run_eps(self,folder='./eps'):
+        os.chdir(folder)
+        print("running dielectric function calculation")
+        print(self.env+' '+str(self.code)+'/epsilon.x -in eps.in > eps.out')
+        sp.Popen(self.env+' '+str(self.code)+'/epsilon.x -in eps.in > eps.out',
+        shell=True)
+        sp.Popen('tail -f eps.out',shell=True)
     ############
     #### Shashi ######
     def run_bands(self,folder='./bs',filename='bands'):

@@ -177,6 +177,31 @@ class write_files:
             f.write('/')
 
         f.close()
+
+    def write_eps(self,inputpp={},energy_grid={},name='eps'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&inputpp\n')
+            for key in self.default_eps_inputpp.keys():
+                if(key not in inputpp.keys()):
+                    f.write(str(key)+' = '+str(self.default_eps_inputpp[key]))
+                    f.write('\n')
+            for key in inputpp.keys():
+                    f.write(str(key)+' = '+str(inputpp[key]))
+                    f.write('\n')
+            f.write('/')
+            f.write('/\n')
+            f.write('&energy_grid\n')
+            for key in self.default_eps_energy_grid.keys():
+                if(key not in energy_grid.keys()):
+                    f.write(str(key)+' = '+str(self.default_eps_energy_grid[key]))
+                    f.write('\n')
+            for key in energy_grid.keys():
+                    f.write(str(key)+' = '+str(energy_grid[key]))
+                    f.write('\n')
+            f.write('/')
+
+        f.close()
     #############
 
     def write_epw(self,epwin={},name='epw'):

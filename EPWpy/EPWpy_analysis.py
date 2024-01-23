@@ -112,6 +112,29 @@ class py_analysis:
         self.set_work()
 
         return(inv_tau)
+    
+    @property
+    def abs_calc(self):
+        system=self.system
+        prefix=self.prefix
+
+        fileimag =str(os.getcwd())+'/'+f"{system}/eps/epsi_{prefix}.dat"
+        filereal =str(os.getcwd())+'/'+f"{system}/eps/epsr_{prefix}.dat"
+        Ei, xi, yi, zi = np.loadtxt(fileimag, usecols=[0, 1, 2, 3], unpack=True,skiprows=2)
+        Er, xr, yr, zr = np.loadtxt(filereal, usecols=[0, 1, 2, 3], unpack=True,skiprows=2)
+        Im = (xi+yi+zi)/3
+        Re = (xr+yr+zr)/3
+        def abs(Er,Im,Re):
+            h_cut = 6.58211915561E-16 # eV*s
+            c = 299792458 # m/s
+            delta = (np.sqrt(Re**2 + Im**2) - Re)#/2
+            abs = (np.sqrt(2)/(h_cut*c))*Er*np.sqrt(delta)
+            return abs
+        output = open(str(os.getcwd())+'/'+f"{system}/eps/abs.dat", 'w')
+        for i in range(0,len(Er),1):
+            coef = abs(Er[i],Im[i],Re[i])
+            print(Er[i],coef,file = output)
+        output.close()
 
     def set_home(self):
         os.chdir(self.home)
