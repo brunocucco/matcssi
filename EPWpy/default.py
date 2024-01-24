@@ -61,11 +61,11 @@ default_epw_input={'prefix':default_pw_control['prefix'],'mass':default_pw_atomi
 default_q2r_input={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 
 default_zg_input={'flfrc':'\'si.fc\'','asr':default_q2r_input['zasr'],'amass(1)':28.08,'atm_zg(1)':'\'Si\'',
-    'flscf':'\'scf.in\'','T':0.00,'dim1':4,'dim2':4,'dim3':4,'compute_error':'.true.','synch':'.true.','error_thresh':0.05,
-    'niters':15000,'incl_qA':'.false'}
+    'flscf':'\'scf.in\'','T':0.00,'dim1':3,'dim2':3,'dim3':3,'compute_error':'.true.','synch':'.true.','error_thresh':0.02,
+    'niters':30000,'incl_qA':'.false'}
 
 default_eps_inputpp={'prefix':default_pw_control['prefix'],'outdir':default_pw_control['outdir'],'calculation':'\'eps\''}
-default_eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.2','wmin':'0.0','wmax':'4.0','nw':'500'}
+default_eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.03','wmin':'0.2','wmax':'4.5','nw':'600','shift':'0.0'}
 ###########
 
 default_wannier={'num_iter':100}

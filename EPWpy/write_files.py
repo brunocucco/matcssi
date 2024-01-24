@@ -189,7 +189,6 @@ class write_files:
             for key in inputpp.keys():
                     f.write(str(key)+' = '+str(inputpp[key]))
                     f.write('\n')
-            f.write('/')
             f.write('/\n')
             f.write('&energy_grid\n')
             for key in self.default_eps_energy_grid.keys():
