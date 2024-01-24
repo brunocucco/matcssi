@@ -85,8 +85,8 @@ class py_run:
     def run_eps(self,folder='./eps'):
         os.chdir(folder)
         print("running dielectric function calculation")
-        print(self.env+' '+str(self.code)+'/epsilon.x -in eps.in > eps.out')
-        sp.Popen(self.env+' '+str(self.code)+'/epsilon.x -in eps.in > eps.out',
+        print(self.env+' '+str(self.code)+'/epsilon_Gaus.x -in eps.in > eps.out')
+        sp.Popen(self.env+' '+str(self.code)+'/epsilon_Gaus.x -in eps.in > eps.out',
         shell=True)
         sp.Popen('tail -f eps.out',shell=True)
     ############
