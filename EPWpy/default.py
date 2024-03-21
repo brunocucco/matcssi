@@ -27,7 +27,7 @@ atomic_pos=np.zeros((default_pw_system['nat'],3),dtype=float)
 atomic_pos[0,:]=0.00
 atomic_pos[1,:]=0.25    
 kpoints=np.array([[6.0,6.0,6.0]])
-shift=np.array([[0.0,0.0,0.0]])
+shift=np.array([[0 ,0 ,0]])
 atoms=np.array(['si','si'])
 
 default_pw_atomic_positions={'num':default_pw_system['nat'],
@@ -41,7 +41,7 @@ default_pw_cell_parameters={'cell_type': 'alat', 'vec':np.array([['0.000 0.000 0
 default_pw_system['nat']=len(default_pw_atomic_positions['atomic_pos'][:,0])
 default_pw_system['ntyp']=len(default_pw_atomic_species['atomic_species'])
 default_ph_input={'prefix':default_pw_control['prefix'],'fildyn': str(default_pw_control['prefix'])+'.dyn\'',
-                'ldisp': '.true.','fildvscf':'dvscf','nq1':2,'nq2':2,'nq3':2,'tr2_ph':'1.0d-14'}
+                'ldisp': '.true.','fildvscf':'\'dvscf\'','nq1':2,'nq2':2,'nq3':2,'tr2_ph':'1.0d-14'}
 
 nk1=default_ph_input['nq1']
 nk2=default_ph_input['nq2']
@@ -70,3 +70,14 @@ default_eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.03','wmin':'0.2
 
 default_wannier={'num_iter':100}
 default_pw2wann={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.true.'}
+default_BGW_init={'nbnd':100,'shift':[0.0,0.0,0.001],'grid_co':[6,6,6],'grid_fi':[6,6,6]}
+default_BGW_epsilon={'frequency_dependence': 0,'epsilon_cutoff':25}
+default_BGW_sigma={'screening_semiconductor': ' ', 'band_min':1,'band_max':14}
+default_BGW_kernel={}
+default_BGW_absorption={}
+default_BGW_sig2wan={'spin':1,'eqp':1}
+nbnd_BGW=default_BGW_init['nbnd']
+default_BGW_pw2bgw={'real_or_complex':2,'wfng_flag':'.true.','wfng_file':'wfn.cplx','wfng_kgrid':'.true.','rhog_flag':'.true.','rhog_file':'rho.cplx',
+                    'vxcg_flag':'.false.','vxcg_file':'vxc.cplx','vxc_flag':'.true.','vxc_file':'vxc.dat','vxc_diag_nmin': 1,'vxc_diag_nmax':nbnd_BGW,
+                    'vxc_offdiag_nmin':0,'vxc_offdiag_nmax':0,'wfng_dk1':0,'wfng_dk2':0,'wfng_dk3':0}
+

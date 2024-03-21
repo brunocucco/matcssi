@@ -7,24 +7,34 @@ from EPWpy import *
 
 
 
-QE='$WORK/q-e/bin'
+QE='/workspace/Sabya/codes/q-e_fix/bin'
+QE='/workspace/Sabya/codes/q-e_fix/bin'
 
 
-
-silicon=EPWpy({'structure':'silicon.poscar','pseudo_auto': True},
-        code=QE,env='ibrun')
+silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+        code=QE,env='mpirun')
 
 #silicon.ph()
 
-silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+#silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+#silicon.prepare(4,type_run='scf')
+#silicon.run(4,'scf')
+silicon.GW(GW={'nbnd':20})
+
+#silicon.epsilon(epsilon={'nbnd':20})
+#silicon.run(16,'GW')
+silicon.sigma(sigma={'band_index_min': 4,'band_index_max':12})
+
+silicon.code='/workspace/Sabya/codes/BGW/bin'
+silicon.run(16,'epsilon')
 
 #Pb=EPW_py({'nat':1,'calculation':'scf','atomic_species':['pb'],'pseudo':['pb_s.UPF'],'mass':[207.2],'atoms':['pb'],'ntyp':1,'ibrav':2,'celldm(1)':9.27,'ecutwfc':30.0,
  #       'occupations':'smearing','smearing':'mp','degauss':0.025,'atomic_pos':np.array([[0.0,0.0,0.0]])},system='pb')
 
 
 
-silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
-silicon.prepare_scf()
+#silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+#silicon.prepare_scf()
 #silicon.run(4)
 
 #Pb.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})

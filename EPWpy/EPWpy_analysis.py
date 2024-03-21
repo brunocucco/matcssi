@@ -1,7 +1,7 @@
 import numpy as np
 #import scipy
 import os
-from set_files import *
+from utilities.set_files import *
 from utilities.constants import *
 from utilities.kramers_kronig import *
 
