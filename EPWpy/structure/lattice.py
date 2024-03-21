@@ -1,7 +1,7 @@
 import numpy as np
-#import requests
+import requests
 import os
-from structure.position_atoms import *
+from .position_atoms import *
 
 class lattice:
     def __init__(self, data):

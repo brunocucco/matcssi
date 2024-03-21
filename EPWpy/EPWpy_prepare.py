@@ -1,39 +1,30 @@
 import numpy as np
 import os
 import subprocess as sp
-from set_files import*
+from utilities.set_files import*
 
 
 class py_prepare(set_dir):
 
     def __init__(self,prefix,pseudo):
-        #print('initialized')
+        """preparation init """
         self.prefix=prefix
         self.pseudo=pseudo  
     def prepare_scf(self):
-        print(self.prefix)		
-       # self.set_work()
         self.makedir('scf')
         os.system('cp scf.in ./scf')
-       # self.set_home()
     def prepare_nscf(self):
-        #self.set_work()
         self.makedir('nscf')
         os.system('cp nscf.in ./nscf')
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./nscf')
-        #self.set_home()
     def prepare_bs(self):
-       # self.set_work()
         self.makedir('bs')
         os.system('cp bs.in ./bs')
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./bs')
-        #self.set_home()
     def prepare_ph(self):
-      #  self.set_work()
         self.makedir('ph')
         os.system('cp ph.in ./ph')
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
-       # self.srt_home()
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
     def prepare_bands(self):
@@ -51,45 +42,37 @@ class py_prepare(set_dir):
         os.system('cp -r ./nscf/'+str(self.prefix)+'.save ./eps')
         os.system('cp -r ./nscf/*wfc* ./eps')
     def prepare_epw1(self):
-        #self.set_work()
         self.makedir('epw')
-
         sp.Popen('cp -r ./nscf/'+str(self.prefix)+'.save ./epw',shell=True)
         sp.Popen('cp -r epw1.in ./epw',shell=True)
         sp.Popen('cp -r ./ph/_ph0'+' ./epw/',shell=True)
         sp.Popen('cp -r ./ph/'+str(self.prefix)+'.dyn* ./epw',shell=True)
         sp.Popen('cp -r ./ph/'+str(self.prefix)+'.dvscf* ./epw',shell=True)
         sp.Popen('cp -r LGX.txt ./epw',shell=True).wait()
-        #self.set_home()
+
     def prepare_epw2(self): 
-     #   self.set_work()
-        #print(os.getcwd())
+
         sp.Popen('cp epw2.in ./epw',shell=True)
- #       self.set_home()
+
     def prepare_epw3(self, filename='epw3'):
-     #   self.set_work()
-        #print(os.getcwd())
+
         sp.Popen('cp '+filename+'.in ./epw',shell=True)
- #       self.set_home()
-#
+
     def prepare_wannier(self):
         self.makedir('wannier')
         print('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier')
         sp.Popen('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier',shell=True)
         sp.Popen('cp -r '+str(self.prefix)+'.win ./wannier',shell=True)
         sp.Popen('cp -r '+str(self.prefix)+'.pw2wan ./wannier',shell=True)
- 
 
     def pp(self):
         from pp import run_pp
         run_pp(self.default_pw_control['prefix'])
-
     def makedir(self,filein):
         try:
             os.mkdir(filein)
         except OSError:
             pass 
-
     def write_scf(self,control={},system={},electrons={},ions={},cell={},iondynamics=False,celldynamics=False,name='scf'):
         self.iondynamics=iondynamics
         self.celldynamics=celldynamics

@@ -10,4 +10,10 @@ class set_dir:
 
     def set_work(self):
         os.chdir(self.home+'/'+self.system)
- 
+    def makedir(self,filein):
+        try:
+            os.mkdir(filein)
+        except OSError:
+            pass 
+    def changedir(self,directory):
+        os.chdir(directory)

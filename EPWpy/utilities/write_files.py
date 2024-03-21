@@ -12,7 +12,7 @@ class write_files:
         self.iondynamics=iondynamics
         self.celldynamics=celldynamics
         print(name)        
-
+        #self.default_pw_control['calculation']='\''+self.default_pw_control['calculation']+'\''
         with open(str(name)+'.in','w') as f:
 
             f.write('&CONTROL\n')
@@ -97,6 +97,7 @@ class write_files:
             f.write(self.default_pw_kpoints['kpoints_type'])
             if(self.default_pw_kpoints['kpoints_type']!='automatic'):
                 f.write('\n')
+                f.write(' ')
                 f.write(str(len(self.default_pw_kpoints['kpoints'])))
 
             f.write('\n')
@@ -122,18 +123,20 @@ class write_files:
         f.close()
 
     def write_ph(self,phonons={},name='ph'):
+        prefix=self.prefix.replace('\'','')
+        self.default_ph_input['fildyn']='\''+str(prefix)+'.dyn\''
         with open(str(name)+'.in','w') as f:
-
             f.write('&inputph\n')
             for key in self.default_ph_input.keys():
                 if(key not in phonons.keys()):
                     f.write(str(key)+' = '+str(self.default_ph_input[key]))
                     f.write('\n')
             for key in phonons.keys():
-                    f.write(str(key)+' = '+str(phonons[key]))
-                    f.write('\n')
-            f.write('/')
-            
+                f.write(str(key)+' = '+str(phonons[key]))
+                f.write('\n')
+            f.write('\n')
+            f.write('/\n')
+        
         f.close()
 
     def write_q2r(self,q2r={},name='q2r'):
@@ -235,7 +238,7 @@ class write_files:
         f.close()
 
     def write_wann(self,win={},name='.win'):
-        prefix=self.prefix#default_pw_system['prefix']
+        prefix=self.prefix.replace('\'','')#default_pw_system['prefix']
         with open(prefix+'.'+name,'w') as f:
             for key in self.default_wannier.keys():
                 if(key == 'projections'):
@@ -293,10 +296,55 @@ class write_files:
 
     def write_epsilon(self,epsilonin={}):
         with open('epsilon.inp', 'w') as f:
-            for key in self.default_epsilon_input.keys():
+            for key in self.default_BGW_epsilon.keys():
                 if(key not in epsilonin):
-                    f.write(str(key)+'\n')
+                    f.write(str(key)+' '+str(self.default_BGW_epsilon[key])+'\n')
             for key in epsilonin.keys():
-                    f.write(str(key)+'\n')
+                    f.write(str(key)+' '+str(epsilonin[key])+'\n')
+            f.write('begin qpoints\n')
+            for j in range(len(self.GW_k[:,0])):
+                for l in range(3):
+                    f.write(' '+str(self.GW_k[j,l])+'  ')
+                if(j==0):
+                    f.write('1.0'+' '+'1.0\n')
+                else:
+                    f.write('1.0'+' '+'0.0\n')
+            f.write('end qpoints')
+        f.close()
+    def write_sigma(self,sigmain={}):
+        with open('sigma.inp', 'w') as f:
+            for key in self.default_BGW_sigma.keys():
+                if(key not in sigmain):
+                    f.write(str(key)+' '+str(self.default_BGW_sigma[key])+'\n')
+            for key in sigmain.keys():
+                    f.write(str(key)+' '+str(sigmain[key])+'\n')
+            f.write('begin qpoints\n')
+            for j in range(len(self.GW_k[:,0])):
+                for l in range(3):
+                    f.write(' '+str(self.GW_k[j,l])+'  ')
+                f.write('1.0'+'\n')
+            f.write('end qpoints')
+        f.close()
+    def write_pw2bgw(self,pw2bgw={}):
+        prefix=self.prefix.replace('\'','')
+        with open(str(prefix)+'.pw2bgw','w') as f:
+            f.write('&input_pw2bgw\n')
+            f.write('prefix = '+str(self.prefix))
+            f.write('\n') 
+            for key in self.default_BGW_pw2bgw:
+                f.write(str(key)+' = '+str(self.default_BGW_pw2bgw[key]))
+                f.write('\n')
+            f.write('/')
+        f.close()
+    def write_sig2wan(self,sig2wan={}):
+        prefix=self.prefix.replace('\'','')
+        with open(str(prefix)+'.sig2wan','w') as f:
+            f.write('sigma_hp.log\n') 
+            for key in self.default_BGW_sig2wan:
+                f.write(str(self.default_BGW_sig2wan[key]))
+                f.write('\n')
+            f.write(str(self.prefix)+'.nnkp\n')
+            f.write(str(self.prefix)+'.eig\n')
+ 
         f.close()
 

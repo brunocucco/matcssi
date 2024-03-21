@@ -1,0 +1,32 @@
+build:epwpy:
+  tags: [docker]
+  image: ubuntu:18.04
+  script:
+    - apt-get -qq update
+    - apt-get -qq install m4 make wget curl git gfortran gcc libopenblas-dev libfftw3-dev libopenmpi-dev tar
+    - apt-get -yq install python3.8 
+    - apt-get -yq install mpich python3-pip
+    - ln -sf /usr/bin/python3.8 /usr/bin/python3
+    - which python3
+    - pip3 install cython pytest requests
+    - python3 -m pip install numpy==1.18.5
+    - cd test-suite
+    - mkdir build 
+    - cd build
+    - wget https://gitlab.com/QEF/q-e/-/archive/qe-7.3/q-e-qe-7.3.tar.gz
+    - tar -xvzf q-e-qe-7.3.tar.gz
+    - mv q-e-qe-7.3 q-e
+    - cd q-e
+    - ./configure
+    - make epw -j 2
+    - cd ../../
+    - mkdir /tmp/save
+    - make test
+    - make clean 
+    #- #./configure
+    #- #make epw -j 2
+    #- #export OMP_NUM_THREADS=1
+    #- #cd test-suite
+    #- #mkdir /tmp/save
+    #- #make run-tests-epw
+    #- #rm -r /tmp/save
