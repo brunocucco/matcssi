@@ -302,14 +302,15 @@ class write_files:
             for key in epsilonin.keys():
                     f.write(str(key)+' '+str(epsilonin[key])+'\n')
             f.write('begin qpoints\n')
-            for j in range(len(self.GW_k[:,0])):
+            for j in range(len(self.GW_ks[:,0])):
                 for l in range(3):
-                    f.write(' '+str(self.GW_k[j,l])+'  ')
+                    f.write(' '+str(self.GW_ks[j,l])+'  ')
                 if(j==0):
                     f.write('1.0'+' '+'1.0\n')
                 else:
                     f.write('1.0'+' '+'0.0\n')
-            f.write('end qpoints')
+            f.write('end\n')
+            
         f.close()
     def write_sigma(self,sigmain={}):
         with open('sigma.inp', 'w') as f:
@@ -323,7 +324,7 @@ class write_files:
                 for l in range(3):
                     f.write(' '+str(self.GW_k[j,l])+'  ')
                 f.write('1.0'+'\n')
-            f.write('end qpoints')
+            f.write('end\n')
         f.close()
     def write_pw2bgw(self,pw2bgw={}):
         prefix=self.prefix.replace('\'','')
@@ -338,7 +339,7 @@ class write_files:
         f.close()
     def write_sig2wan(self,sig2wan={}):
         prefix=self.prefix.replace('\'','')
-        with open(str(prefix)+'.sig2wan','w') as f:
+        with open('sig2wan.inp','w') as f:
             f.write('sigma_hp.log\n') 
             for key in self.default_BGW_sig2wan:
                 f.write(str(self.default_BGW_sig2wan[key]))

@@ -7,7 +7,7 @@ from utilities.write_files import *
 from structure.lattice import *
 import os
 from utilities.k_gen import *
-
+from utilities.epw_pp import *
 class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
     """This code builds input files for quantum espresso and EPW. The default values are provided. """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
@@ -140,7 +140,7 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.set_work()
         os.chdir('./epw')
         print('current pwd',os.getcwd(),self.default_pw_control['prefix'])
-        run_pp(self.default_pw_control['prefix'])
+        run_pp(self.prefix)
         self.set_home()
 
 

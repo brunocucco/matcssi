@@ -1,9 +1,11 @@
 import numpy as np
 import subprocess as sp
+import os
 from utilities.set_files import *
 from utilities.write_files import *
 from default import *
 from utilities.k_gen import *
+from utilities.Band import *
 
 class py_BGW(set_dir, write_files):
     """This is the class that interacts with BerkeleyGW"""
@@ -21,6 +23,10 @@ class py_BGW(set_dir, write_files):
         self.default_BGW_sigma=default_BGW_sigma
         self.default_BGW_kernel=default_BGW_kernel
         self.default_BGW_absorption=default_BGW_absorption
+        self.default_BGW_epsilon['number_bands']=self.nbnd_co
+        if(self.nbnd_co == None):
+            print('Manually set the number of bands in epsilon')
+            self.default_BGW_epsilon['number_bands']=default_BGW_init['nbnd']
         self.default_pw_control['calculation']='\'bands\''
         self.prepare_link()
         for key in GW.keys():
@@ -32,28 +38,33 @@ class py_BGW(set_dir, write_files):
         """prepare epsilon calculation"""
         if (type_calc==1):
             print('Preparing ESPRESSO files, else use type_calc=2')
-            self.prepare_wfn(kpoints={'grid':self.default_BGW_init['grid_coarse']}) 
-            self.prepare_wfnq(kpoints={'grid':self.default_BGW_init['grid_coarse'],
+            self.prepare_wfn(kpoints={'grid':self.default_BGW_init['grid_co']}) 
+            self.prepare_wfnq(kpoints={'grid':self.default_BGW_init['grid_co'],
                                        'shift':self.default_BGW_init['shift']}) 
-            self.prepare_wfnfi(kpoints={'grid':self.default_BGW_init['grid_fine']}) 
+            self.prepare_wfnfi(kpoints={'grid':self.default_BGW_init['grid_fi']}) 
         self.set_work()
+        print('shifted grid',self.shift, self.GW_k[0,:3])
         for i in range(len(self.GW_k[:,0])):
             for l in range(3):
                 self.GW_k[i,l]="{:.8f}".format(self.GW_k[i,l])
                  
- 
-        self.write_epsilon()
+        self.GW_ks=self.GW_k
+        self.GW_ks[0,:3] +=self.shift 
+        self.write_epsilon(epsilonin=epsilon)
         sp.Popen('cp -r epsilon.inp GW/epsilon',shell=True)        
         self.set_home()    
     def sigma(self,sigma={}):
         """prepare sigma calculation"""
         self.set_work()
         (self.nk1,self.nk2,self.nk3)=self.default_BGW_init['grid_co']
+        self.default_BGW_sigma['band_index_min']=1
+        self.default_BGW_sigma['band_index_max']=self.default_BGW_epsilon['number_bands']
+
         for key in sigma.keys():    
             self.default_BGW_sigma[key]=sigma[key]
         self.write_sigma()
-        self.default_BGW_sig2wan['nbands']=self.default_BGW_sigma['band_max']-self.default_BGW_sigma['band_min']
-        self.default_BGW_sig2wan['ib_start']=self.default_BGW_sigma['band_min']
+        self.default_BGW_sig2wan['nbands']=self.default_BGW_sigma['band_index_max']-self.default_BGW_sigma['band_index_min']
+        self.default_BGW_sig2wan['ib_start']=self.default_BGW_sigma['band_index_min']
         self.write_sig2wan()
         sp.Popen('cp -r sigma.inp GW/sigma/',shell=True)
         sp.Popen('cp -r sig2wan.inp GW/sigma/',shell=True)
@@ -71,9 +82,9 @@ class py_BGW(set_dir, write_files):
             
         self.default_pw_kpoints['kpoints']=self.GW_k
         self.default_pw_kpoints['kpoints_type']='crystal'
-        self.default_BGW_pw2bgw['wfng_nk1']=nk1
-        self.default_BGW_pw2bgw['wfng_nk2']=nk2
-        self.default_BGW_pw2bgw['wfng_nk3']=nk3
+        self.default_BGW_pw2bgw['wfng_nk1']=self.nk1
+        self.default_BGW_pw2bgw['wfng_nk2']=self.nk2
+        self.default_BGW_pw2bgw['wfng_nk3']=self.nk3
                         
         self.default_pw_system['nbnd']=self.default_BGW_init['nbnd'] 
         if 'nbnd' in system.keys():
@@ -92,14 +103,14 @@ class py_BGW(set_dir, write_files):
         else:
             (self.nk1,self.nk2,self.nk3)=self.default_BGW_init['grid_co']
             kpoints['shift']=self.default_BGW_init['shift']
-        
+        self.shift=np.array(kpoints['shift'])
         self.GW_k[0,:3] += np.array(kpoints['shift'])
-        self.default_pw_kpoints['kpoints']=np.array(k)
+        self.default_pw_kpoints['kpoints']=self.GW_k
         self.default_pw_kpoints['kpoints'][:,:3] +=np.array(kpoints['shift'])
         self.default_pw_kpoints['kpoints_type']='crystal'
-        self.default_BGW_pw2bgw['wfng_nk1']=nk1
-        self.default_BGW_pw2bgw['wfng_nk2']=nk2
-        self.default_BGW_pw2bgw['wfng_nk3']=nk3
+        self.default_BGW_pw2bgw['wfng_nk1']=self.nk1
+        self.default_BGW_pw2bgw['wfng_nk2']=self.nk2
+        self.default_BGW_pw2bgw['wfng_nk3']=self.nk3
         self.default_BGW_pw2bgw['wfng_dk1']=kpoints['shift'][0]
         self.default_BGW_pw2bgw['wfng_dk2']=kpoints['shift'][1]
         self.default_BGW_pw2bgw['wfng_dk3']=kpoints['shift'][2]
@@ -124,9 +135,9 @@ class py_BGW(set_dir, write_files):
           
         self.default_pw_kpoints['kpoints']=self.GW_k
         self.default_pw_kpoints['kpoints_type']='crystal'
-        self.default_BGW_pw2bgw['wfng_nk1']=nk1
-        self.default_BGW_pw2bgw['wfng_nk2']=nk2
-        self.default_BGW_pw2bgw['wfng_nk3']=nk3
+        self.default_BGW_pw2bgw['wfng_nk1']=self.nk1
+        self.default_BGW_pw2bgw['wfng_nk2']=self.nk2
+        self.default_BGW_pw2bgw['wfng_nk3']=self.nk3
         self.default_BGW_pw2bgw['wfng_dk1']=0.0
         self.default_BGW_pw2bgw['wfng_dk2']=0.0
         self.default_BGW_pw2bgw['wfng_dk3']=0.0
@@ -163,31 +174,32 @@ class py_BGW(set_dir, write_files):
         self.set_home()
     def prepare_link(self):
         self.set_work()
-        sp.Popen('ln -s ./GW/wfn/wfn.cplx  ./GW/epsilon/WFN',shell=True)
-        sp.Popen('ln -s ./GW/wfnq/wfnq.cplx ./GW/epsilon/WFNq',shell=True)
-        sp.Popen('ln -s ./GW/wfn/vxc.dat  ./GW/sigma/vxc.dat',shell=True)
-        sp.Popen('ln -s ./GW/wfn/rho.cplx ./GW/sigma/RHO',shell=True)
-        sp.Popen('ln -s ./GW/wfn/wfn.cplx ./GW/sigma/WFN_inner',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat ./GW/sigma',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat ./GW/sigma',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat.h5 ./GW/sigma',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat.h5 ./GW/sigma',shell=True)
-        sp.Popen('ln -s ./GW/wfn/wfn.cplx ./GW/kernel/WFN_co',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat ./GW/kernel',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat ./GW/kernel',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat.h5 ./GW/kernel',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat.h5 ./GW/kernel',shell=True)
-        sp.Popen('ln -s ./GW/wfn/wfn.cplx ./GW/absorption/WFN_co',shell=True)
-        sp.Popen('ln -s ./GW/wfnfi/wfn.cplx ./GW/absorption/WFN_fi',shell=True)
-        sp.Popen('ln -s ./GW/wfnqfi/wfn.cplx ./GW/absorption/WFNq_fi',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/kernel/bsedmat ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/kernel/bsexmat ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/eps0mat.h5 ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/epsilon/epsmat.h5 ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/kernel/bsemat.h5 ./GW/absorption',shell=True)
-        sp.Popen('ln -s ./GW/sigma/sigma_hp.log ./GW/sig2wan',shell=True)
+        cwd=os.getcwd()
+        sp.Popen('ln -s '+cwd+'/GW/wfn/wfn.cplx    '+cwd+'/GW/epsilon/WFN',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfnq/wfn.cplx  '+cwd+'/GW/epsilon/WFNq',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfn/vxc.dat     '+cwd+'/GW/sigma/vxc.dat',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfn/rho.cplx    '+cwd+'/GW/sigma/RHO',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfn/wfn.cplx    '+cwd+'/GW/sigma/WFN_inner',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat '+cwd+'/GW/sigma',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat  '+cwd+'/GW/sigma',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat.h5 '+cwd+'/GW/sigma',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat.h5 '+cwd+'/GW/sigma',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfn/wfn.cplx '+cwd+'/GW/kernel/WFN_co',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat '+cwd+'/GW/kernel',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat '+cwd+'/GW/kernel',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat.h5 '+cwd+'/GW/kernel',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat.h5 '+cwd+'/GW/kernel',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfn/wfn.cplx '+cwd+'/GW/absorption/WFN_co',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfnfi/wfn.cplx '+cwd+'/GW/absorption/WFN_fi',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/wfnqfi/wfn.cplx '+cwd+'/GW/absorption/WFNq_fi',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/kernel/bsedmat '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/kernel/bsexmat '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/eps0mat.h5 '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/epsilon/epsmat.h5 '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/kernel/bsemat.h5 '+cwd+'/GW/absorption',shell=True)
+        sp.Popen('ln -s '+cwd+'/GW/sigma/sigma_hp.log '+cwd+'/GW/sig2wan',shell=True)
         self.set_home()
     @property
     def GW_k(self):
@@ -200,3 +212,12 @@ class py_BGW(set_dir, write_files):
         l=np.linspace(0.0,1,self.nk3,endpoint=False)
         k=k_mesh(h,k,l,kx,ky,kz)
         return(np.array(k))
+    @property
+    def nbnd_co(self):
+        self.set_work()
+        try:
+            Bands=extract_band_scf('GW/wfn/wfn.out')
+            return(len(Bands[0,:])-1)
+        except FileNotFoundError:
+            return(None)
+        self.set_home()

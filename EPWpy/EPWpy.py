@@ -8,13 +8,13 @@ from EPWpy_analysis import *
 from BGW.EPWpy_BGW import *
 from QE.EPWpy_QE import *
 from default import *
-from utilities.pp import *
 from utilities.pw_util import *
 from structure.lattice import *
+from error_handling.error_handler import *
 import os
 import utilities
 
-class EPWpy(py_BGW, py_QE, py_analysis, lattice):#(py_prepare,py_run,py_analysis):
+class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run,py_analysis):
     """This code builds input files for quantum espresso and EPW. The default values are provided. """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
         self.epwpy_logo()
@@ -34,6 +34,7 @@ class EPWpy(py_BGW, py_QE, py_analysis, lattice):#(py_prepare,py_run,py_analysis
 
 
     def default_values(self):
+        self.run_serial=False
         self.default_pw_control=default_pw_control
         self.default_pw_system= default_pw_system        
         self.default_pw_electrons=default_pw_electrons
@@ -186,6 +187,7 @@ class EPWpy(py_BGW, py_QE, py_analysis, lattice):#(py_prepare,py_run,py_analysis
 
     def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
+        self.run_QE.serial=self.run_serial
         if(type_run=='scf'):
             self.set_work()
             print(self.pseudo)
@@ -206,7 +208,6 @@ class EPWpy(py_BGW, py_QE, py_analysis, lattice):#(py_prepare,py_run,py_analysis
         elif(type_run=='epw1'):
             self.set_work()
             os.chdir('./epw')
-            self.pp()
             self.set_work()
             self.run_QE.run_epw1()
             self.set_home()
@@ -238,20 +239,20 @@ class EPWpy(py_BGW, py_QE, py_analysis, lattice):#(py_prepare,py_run,py_analysis
         ############################
         elif(type_run=='wannier'):
             self.set_work()
-            self.run_QE.run_wannier(filename=self.prefix)
+            self.run_QE.run_wannier(name=self.prefix)
             self.set_home()
         elif(type_run=='GW'):
             self.set_work()
             self.run_QE.run_nscf(folder='./GW/wfn',name='wfn')
-            self.run_QE.run_pw2bgw(folder='./',filename=self.prefix)
+            self.run_QE.run_pw2bgw(folder='./',name=self.prefix)
             self.set_home()
             self.set_work()
             self.run_QE.run_nscf(folder='./GW/wfnq',name='wfnq')
-            self.run_QE.run_pw2bgw(folder='./',filename=self.prefix)
+            self.run_QE.run_pw2bgw(folder='./',name=self.prefix)
             self.set_home()
             self.set_work()
             self.run_QE.run_nscf(folder='./GW/wfnfi',name='wfnfi')
-            self.run_QE.run_pw2bgw(folder='./',filename=self.prefix)
+            self.run_QE.run_pw2bgw(folder='./',name=self.prefix)
             self.set_home()
         elif(type_run=='epsilon'):
             self.set_work()

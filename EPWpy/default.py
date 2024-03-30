@@ -52,7 +52,7 @@ nq3=default_ph_input['nq3']
 
 default_epw_input={'prefix':default_pw_control['prefix'],'mass':default_pw_atomic_species['mass'],
         'outdir':default_pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
-        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'crystal',
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'\'crystal\'',
         'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
@@ -72,7 +72,7 @@ default_wannier={'num_iter':100}
 default_pw2wann={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.true.'}
 default_BGW_init={'nbnd':100,'shift':[0.0,0.0,0.001],'grid_co':[6,6,6],'grid_fi':[6,6,6]}
 default_BGW_epsilon={'frequency_dependence': 0,'epsilon_cutoff':25}
-default_BGW_sigma={'screening_semiconductor': ' ', 'band_min':1,'band_max':14}
+default_BGW_sigma={'screening_semiconductor': ' '}
 default_BGW_kernel={}
 default_BGW_absorption={}
 default_BGW_sig2wan={'spin':1,'eqp':1}
