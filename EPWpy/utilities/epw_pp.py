@@ -78,7 +78,6 @@ def hasfc(prefix):
 
     return lfc
 
-
 # check if calculation used xml files (irrelevant of presence of SOC)
 def hasXML(prefix):
     # check for a file named prefix.dyn1.xml
@@ -93,8 +92,7 @@ def hasXML(prefix):
     class FileNotFoundError(Exception):
         pass
     if not os.path.isfile(fname_no_xml):
-        raise FileNotFoundError(
-                "No dyn0 file found cannot tell if xml format was used.")
+        raise FileNotFoundError
     return False
 
 
@@ -108,22 +106,10 @@ def isSEQ(prefix):
 
     return lseq
 def run_pp(user_input):
-#    iparser = argparse.ArgumentParser()
-#
- #   parser.add_argument("--prefix", "-f", type=str, required=True)
-  #  args = parser.parse_args()
- 
-# Enter the number of irr. q-points
-   # user_input = args.prefix
 
-#input(
-        #'Enter the prefix used for PH calculations (e.g. diam)\n')
     print(os.getcwd())
     prefix = str(user_input)
 
-# # Test if SOC
-# SOC = hasSOC(prefix)
-# Test if '.xml' files are used
     XML = hasXML(prefix)
 
 # Test if PAW

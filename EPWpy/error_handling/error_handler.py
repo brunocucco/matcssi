@@ -1,0 +1,33 @@
+import numpy as np
+from utilities.read_QE import *
+
+class job_status:
+
+    def __init__(self):
+        """This class is meant to handle errors and return job status for EPWpy"""
+        
+    def get_QE_status(self):
+        """This function obtains if the QE code has finished normally"""
+        out=read_scf_out(self.file,"JOB DONE")   
+        if(out==True):
+            print('Calculation finished normally in '+str(self.file))
+        else:
+            print('Error in calculation '+str(self.file))
+            self.print_out() 
+        return(out)
+
+    def get_EPW_status(self):
+        """This function obtaines if the EPW code has finished normally"""
+        out=read_scf_out(self.file,"functionality-dependent EPW.bib file.")
+        if(out==True):
+            print('Calculation finished normally in '+str(self.file))
+        else:
+            print('Error in calculation '+str(self.file))
+            self.print_out() 
+        return(out)
+
+    def print_out(self):
+        print(self.file)
+        with open(self.file,'r') as f:
+            for line in f:
+                print(line)

@@ -1,0 +1,66 @@
+import numpy as np
+import os
+def extract_band_eig(fname):
+    Band=[]
+    t=0
+    Band_tmp=[]
+    with open(fname,'r') as f:
+        AA=[]
+        KK=[]
+        for line in f:
+            if(len(line.split())>1):    
+
+                if((len(line.split())>3) & (line.split()[0] !='k') & (line.split()[0] !='&plot')):
+                    for i in range(len(line.split())):
+                        try: 
+                            AA.append(float(line.split()[i]))
+                        except ValueError:
+                            continue
+                elif(((len(line.split())==3) | (line.split()[0]=='k')) & (len(AA)>0)):
+                    Band.append(AA)    
+                    AA=[]
+                    KK=[]
+            
+    Band=np.array(Band)
+    return(Band)
+
+def extract_band_scf(fname):
+    Band=[]
+    t=0
+    Band_tmp=[]
+    dec=1000
+    with open(fname,'r') as f:
+        AA=[]
+        KK=[]
+        for line in f:
+            L=line.split()
+            if(len(L)>2):
+
+                if((L[0]=='Writing')&(L[2]=='to')):
+                    dec=1000
+            if((len(line.split())>1) & (dec==0)):    
+
+                if(line.split()[0] !='k'):
+
+                    for i in range(len(line.split())):
+                        try: 
+                            AA.append(float(line.split()[i]))
+                        except ValueError:
+                            continue
+                elif((line.split()[0]=='k') & (len(AA)>0)):
+                    Band.append(AA)    
+                    AA=[]
+                    KK=[]
+            L=line.split()
+            if(len(L)>2):
+                if((L[0]=='End')&(L[2]=='band')):
+                    dec=0
+    if(len(AA)>0):
+        Band.append(AA)
+    Band=np.array(Band)
+    return(Band)
+
+if __name__=='__main__':
+    cwd=str(os.getcwd())
+    B=extract_band_scf(cwd+'/si/nscf/nscf.out') 
+    print(B)

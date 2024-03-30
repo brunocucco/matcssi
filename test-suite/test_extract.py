@@ -40,14 +40,17 @@ def extract_dielectric(folder):
                 eps=float(line.strip().split()[1])
     f.close()
     return(eps)
-   
+def extract_epsilon(folder):
+    eps=np.loadtxt(str(folder))
+    return(eps)
 
-def match_benchmark(benchmark,tot_energy):
-    if(abs(benchmark-tot_energy) < 1E-4):
+def match_benchmark(benchmark,tot_energy,thr=1E-4):
+    if(abs(benchmark-tot_energy) < thr):
         return(True)
     else:
         return(False)
 
 if __name__=='__main__':
-    eps=extract_dielectric('ph.out')
-    print(eps)
+    eps=extract_epsilon('epsilon2_indabs_300.0K.dat')
+  #  print(np.shape(eps))    
+    print(np.sum(eps[:,1]))
