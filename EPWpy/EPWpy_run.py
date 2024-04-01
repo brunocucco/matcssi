@@ -51,7 +51,7 @@ class py_run:
         if(self.serial):
             p1.wait()
  
-    def run_bs(self,folder='./bs'):
+    def run_bs(self,folder='./bs',name='bs'):
         nt,nk=self.set_processors(self.procs)
         nt=int(nt)
         nk=int(nk)
