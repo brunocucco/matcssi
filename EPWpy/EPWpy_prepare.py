@@ -27,8 +27,16 @@ class py_prepare(set_dir):
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
+
     def prepare_bands(self):
         os.system('cp bands.in ./bs')
+
+    def prepare_matdyn(self):
+        os.system('cp matdyn.in ./ph')
+
+    def prepare_dos(self):
+        os.system('cp dos.in ./nscf')
+
     def prepare_zg(self):
         self.makedir('zg')
         os.system('cp zg.in ./zg')

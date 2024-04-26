@@ -165,6 +165,50 @@ class write_files:
                     f.write(str(key)+' = '+str(bands[key]))
                     f.write('\n')
             f.write('/')
+
+    def write_matdyn(self,matdyn={},name='matdyn'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&input\n')
+            for key in self.default_matdyn_input.keys():
+                if (key not in matdyn.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.default_matdyn_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.default_matdyn_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.default_matdyn_input[key]))
+                        f.write('\n')
+            for key in matdyn.keys():
+                    f.write(str(key)+' = '+str(matdyn[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+
+            if ('dos' not in matdyn or matdyn['dos'] == '.false.'):
+                f.write(str(len(self.default_matdyn_kpoints['kpoints'])))
+                f.write('\n')
+                for i in range(len(self.default_matdyn_kpoints['kpoints'])):
+                    for j in range(len(np.array(self.default_matdyn_kpoints['kpoints'])[i,:])):
+                        f.write(str(np.array(self.default_matdyn_kpoints['kpoints'])[i,j]))
+                        f.write(' ')
+                    f.write('\n')
+        f.close()
+
+    def write_dos(self, dos={}, name='dos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&dos\n')
+            for key in self.default_dos_input.keys():
+                if (key not in dos.keys()):
+                    f.write(str(key)+' = '+str(self.default_dos_input[key]))
+                    f.write('\n')
+            for key in dos.keys():
+                    f.write(str(key)+' = '+str(dos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
+
     ### Bruno ###
     def write_zg(self,zg={},name='zg'):
         with open(str(name)+'.in','w') as f:

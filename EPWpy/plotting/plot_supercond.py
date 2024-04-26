@@ -4,6 +4,8 @@ import re
 import fnmatch
 import os
 
+from utilities.constants import CM2MEV
+
 def get_fermi(prefix):
     pattern = "Fermi | highest"
     with open(f"./{prefix}/scf/scf.out") as text_file:
@@ -29,49 +31,112 @@ def get_sym_points(prefix):
             if re.search("coordinate", line):
                 #get last entry and remove trailing \n at end
                 #print(line.split(' ')[-1].strip())
-                points.append(line.split(' ')[-1].strip())
+                points.append(float(line.split(' ')[-1].strip()))
     return(points)
 
-def band_plot(prefix, xticks, font=12):
+def band_plot(prefix, xticks):
+    fig, (bnd, dos) = plt.subplots(1, 2, sharey=True, \
+            gridspec_kw={'width_ratios':[4, 1]})
+    fig.subplots_adjust(wspace=0)
 
     # Load data from bands.dat.gnu
-    data = np.loadtxt(f'./{prefix.lower()}/bs/bands.dat.gnu')
-    k = np.unique(data[:, 0])
-    bands = np.reshape(data[:, 1], (-1, len(k)))
-    tick_labels=[]
-    tick_locs=[]
-    # Set high-symmetry points 
-    sympoints = get_sym_points(prefix)
-    ef0= get_fermi(prefix)
-    # Plot dotted line at Fermi energy
-    plt.axhline(0, c='red', ls=':')   
+    bandData = np.loadtxt(f'./{prefix.lower()}/bs/bands.dat.gnu')
+    k = np.unique(bandData[:, 0])
+    bands = np.reshape(bandData[:, 1], (-1, len(k)))
+
+    dosData = np.loadtxt(f'./{prefix.lower()}/nscf/{prefix.lower()}.dos')
+    energy = dosData[:, 0]
+    density = dosData[:, 1]
+
+    ef = get_fermi(prefix)
+
     # Plot band structure
     for band in range(len(bands)):
-        plt.plot(k, bands[band, :]-ef0, c='b')
+        bnd.plot(k, bands[band, :]-ef, c='b')
+
+    # Plot dotted line at Fermi energy
+    bnd.axhline(0, c='red', ls=':')   
 
     # Add the x and y-axis labels
-    plt.xlabel('')
-    plt.ylabel('Energy$-$E$_F$ (eV)')
-    # Set the axis limits
-    plt.xlim(0, float(sympoints[-1]))
-    plt.ylim (-15, 15)
-    # Plot high-symmetry points
-    for i in range(len(xticks)):
-        tick_labels.append(xticks[i].strip())
-        tick_locs.append(float(sympoints[i]))
-        
-    plt.plot([tick_locs[0],tick_locs[-1]],[0,0],color='black',linestyle='--',linewidth=0.5)
-    plt.xticks(tick_locs,tick_labels)
-    for n in range(1,len(tick_locs)):
-       plt.plot([tick_locs[n],tick_locs[n]],[plt.ylim()[0],plt.ylim()[1]],color='gray',linestyle='-',linewidth=0.5)
-    # Hide x-axis minor ticks
-    plt.tick_params(axis='x', which='minor', bottom=False, top=False)
-    # Save figure to the pdf file
+    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
+
+    # Label high-symmetry points
+    bnd.set_xticks(get_sym_points(prefix), xticks)
+    bnd.grid(visible=True, axis='x')
+    bnd.set_xlim(0, k[-1])
+    bnd.set_ylim (-15, 15)
+
+    # Plot DOS
+    dos.plot(density, energy - ef, c='b')
+
+    # Set axis limits
+    windowFactor = 1.05
+    dos.set_xlim(0, np.max(density) * windowFactor)
+
+    # Plot dotted line at Fermi energy
+    dos.axhline(0, c='red', ls=':')   
+
+    dos.set_xticks([])
+    dos.set_xlabel('DOS')
+
+    # Save figure to PDF
     plt.savefig(f"./{prefix}_bands.pdf")
+
     # Show figure
     plt.show()
     plt.close()
-    
+
+def phonon_plot(prefix, xticks):
+    fig, (phonon, dos) = plt.subplots(1, 2, sharey=True, \
+            gridspec_kw={'width_ratios':[4, 1]})
+    fig.subplots_adjust(wspace=0)
+
+    # Load data from file
+    ## Note:  Band energies have unit cm^-1 in these files
+    phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
+    qPoints = phononData[:, 0]
+    bands = phononData[:, 1:] * CM2MEV
+
+    dosData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.dos')
+    frequency = dosData[:, 0] * CM2MEV
+    density = dosData[:, 1]
+
+    # Plot phonon dispersion
+    for band in range(len(bands[0])):
+        phonon.plot(qPoints, bands[:, band], c='b')
+
+    # Set the axis limits
+    windowFactor = 1.05
+    phonon.set_xlim(0, qPoints[-1])
+    phonon.set_ylim(np.min(bands) * windowFactor, np.max(bands) * windowFactor)
+
+    # Add the y-axis label
+    phonon.set_ylabel('$\omega$ (meV)')
+
+    # Label high-symmetry points
+    phonon.set_xticks(get_sym_points(prefix), xticks)
+    phonon.grid(visible=True, axis='x')
+    if phonon.get_ylim()[0] != 0 :
+        phonon.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+        dos.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+
+    # Plot DOS
+    dos.plot(density, frequency, c='b')
+
+    # Set axis limits
+    dos.set_xlim(0, np.max(density) * windowFactor)
+
+    dos.set_xticks([])
+    dos.set_xlabel('DOS')
+
+
+    # Save figure to PDF
+    plt.savefig(f"./{prefix}_phonons.pdf")
+
+    # Show figure
+    plt.show()
+    plt.close()
+
 #### Isotropic gap (real and imaginary)
 def gap_iso_real_imag(prefix, temp=0.3, font=12):
     ##load data

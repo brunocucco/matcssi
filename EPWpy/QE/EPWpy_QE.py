@@ -99,10 +99,15 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.set_work()
         self.write_eps(inputpp=inputpp,energy_grid=energy_grid,name=name)
         self.set_home()
-    #############
-    def bands(self,bands={},name='bands'):
-        self.set_work()
-        self.write_bands(bands=bands,name=name)
+    ############# Shashi ######
+    #def bands(self,bands={},name='bands'):
+        #self.set_work()
+        #self.write_bands(bands=bands,name=name)
+    #def matdyn(self,matdyn={},kpoints={},name='matdyn'):
+        #self.set_work()
+        #self.write_matdyn(matdyn=matdyn,kpoints={},name=name)
+        #self.set_home()
+    ###################
     def wannier(self,win={},pw2wan={},name='win'):
         self.set_work()
         self.default_pw2wann=default_pw2wann
@@ -159,20 +164,32 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.set_home()
 
     ### Bruno ###
-    def q2r(self,q2r={},name='q2r'):
-        self.set_work()
-        self.write_q2r(q2r=q2r,name=name)
-        self.set_home()
-    def zg(self,zg={},name='zg'):
-        self.set_work()
-        self.write_zg(zg=zg,name=name)
-        self.set_home()
+    #def q2r(self,q2r={},name='q2r'):
+        #self.set_work()
+        #self.write_q2r(q2r=q2r,name=name)
+        #self.set_home()
+    #def zg(self,zg={},name='zg'):
+        #self.set_work()
+        #self.write_zg(zg=zg,name=name)
+        #self.set_home()
     #############
 
     ###### Shashi #######
     def bands(self,bands={},name='bands'):
         self.set_work()
         self.write_bands(bands=bands,name=name)
+        self.set_home()
+
+    def matdyn(self,matdyn={},kpoints={},name='matdyn'):
+        self.set_work()
+        for key in kpoints.keys():
+            self.default_matdyn_kpoints[key]=kpoints[key]
+        self.write_matdyn(matdyn=matdyn,name=name)
+        self.set_home()
+
+    def dos(self,dos={},name='dos'):
+        self.set_work()
+        self.write_dos(dos=dos, name=name)
         self.set_home()
     #############
 

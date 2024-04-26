@@ -59,7 +59,10 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
 	#############
 	#### Shashi #######
         self.default_PW_bands_input=default_PW_bands_input
-
+        self.default_matdyn_input=default_matdyn_input
+        self.default_matdyn_kpoints=default_matdyn_kpoints
+        self.default_dos_input=default_dos_input
+    #############
     def set_values(self,type_input):
 	    #""" Fills default keys with values provided by user """
         for key in type_input.keys():
@@ -102,6 +105,12 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         for key in type_input.keys():
             if key in self.default_PW_bands_input:
                 self.default_PW_bands_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_matdyn_input:
+                self.default_matdyn_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_dos_input:
+                self.default_dos_input[key]=type_input[key]
 
         self.prefix=self.default_pw_control['prefix']
         self.pseudo=self.default_pw_atomic_species['pseudo']
@@ -184,6 +193,19 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
             self.set_work()
             self.prep.prepare_eps()
             self.set_home()
+        elif(type_run=='bands'):
+            self.set_work()
+            self.prep.prepare_bands()
+            self.set_home()
+        elif(type_run=='matdyn'):
+            self.set_work()
+            self.prep.prepare_matdyn()
+            self.set_home()
+        elif(type_run=='dos'):
+            self.set_work()
+            self.prep.prepare_dos()
+            self.set_home()
+
 
     def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
@@ -235,6 +257,14 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         elif(type_run=='bands'):
             self.set_work()
             self.run_QE.run_bands()
+            self.set_home()
+        elif(type_run=='matdyn'):
+            self.set_work()
+            self.run_QE.run_matdyn()
+            self.set_home()
+        elif(type_run=='dos'):
+            self.set_work()
+            self.run_QE.run_dos()
             self.set_home()
         ############################
         elif(type_run=='wannier'):

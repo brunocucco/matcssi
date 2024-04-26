@@ -1,8 +1,6 @@
 ####################################default values ###########################################
 import numpy as np
 
-
-
 default_pw_control={'calculation': '\'scf\'','verbosity':'\'low\'', 
    'restart_mode':'\'from_scratch\'','outdir': '\'./\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
@@ -13,6 +11,7 @@ default_pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None,
 default_pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 default_pw_ions={'ion_dynamics':'\'bfgs\''}
 default_pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
+default_pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
 #.default_PW_cell_parameters={'V1':'0.0 0.0 0.0'
 ## Shashi ####
 default_PW_bands_input={'prefix':'\'si\'',
@@ -22,7 +21,6 @@ default_PW_bands_input={'prefix':'\'si\'',
 ###########
 iondynamics=False
 celldynamics=False
-default_pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
 atomic_pos=np.zeros((default_pw_system['nat'],3),dtype=float)
 atomic_pos[0,:]=0.00
 atomic_pos[1,:]=0.25    
@@ -80,4 +78,14 @@ nbnd_BGW=default_BGW_init['nbnd']
 default_BGW_pw2bgw={'real_or_complex':2,'wfng_flag':'.true.','wfng_file':'wfn.cplx','wfng_kgrid':'.true.','rhog_flag':'.true.','rhog_file':'rho.cplx',
                     'vxcg_flag':'.false.','vxcg_file':'vxc.cplx','vxc_flag':'.true.','vxc_file':'vxc.dat','vxc_diag_nmin': 1,'vxc_diag_nmax':nbnd_BGW,
                     'vxc_offdiag_nmin':0,'vxc_offdiag_nmax':0,'wfng_dk1':0,'wfng_dk2':0,'wfng_dk3':0}
+### Shashi
+default_matdyn_input={'asr': '\'crystal\'',
+                      'mass':default_pw_atomic_species['mass'],
+                      'flfrc':default_q2r_input['flfrc'],
+                      'flfrq':str(default_pw_control['prefix'][:-1])+'.freq\'',
+                      'q_in_band_form': '.true.',
+					       'q_in_cryst_coord': '.true.',
+					       'dos': '.false.'}
+default_matdyn_kpoints={}
 
+default_dos_input={'prefix':default_pw_control['prefix']}

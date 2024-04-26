@@ -179,11 +179,35 @@ class py_run:
     ############
     #### Shashi ######
     def run_bands(self,folder='./bs',name='bands'):
-        os.chdir(str(folder))
+        os.chdir(folder)
         print("running post-proc bands")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='bands.x -in'
+        if (self.env !='mpirun'):
+            p1=self.runner()
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+
+    def run_matdyn(self,folder='./ph',name='matdyn'):
+        os.chdir(folder)
+        print("running phonon bands calculation")
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='matdyn.x -in'
+        if (self.env !='mpirun'):
+            p1=self.runner()
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+
+    def run_dos(self,folder='./nscf',name='dos'):
+        os.chdir(folder)
+        print("running electron DOS calculation")
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='dos.x -in'
         if (self.env !='mpirun'):
             p1=self.runner()
         else:
