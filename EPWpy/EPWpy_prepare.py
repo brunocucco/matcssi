@@ -63,6 +63,23 @@ class py_prepare(set_dir):
     def prepare_epw2(self): 
 
         sp.Popen('cp epw2.in ./epw',shell=True)
+        
+    def prepare_fbw(self):
+        self.makedir('fbw')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
+        sp.Popen('cp fbw.in ./fbw',shell=True)
+        
+    def prepare_fbw_mu(self):
+        self.makedir('fbw_mu')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
+        sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
+        
 
     def prepare_epw3(self, filename='epw3'):
 

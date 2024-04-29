@@ -152,7 +152,7 @@ class py_run:
 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='q2r.x '
+        self.util='q2r.x -in '
         if (self.env !='mpirun'):
             p1=self.runner()
 
@@ -213,6 +213,34 @@ class py_run:
         else:
             self.env=str(self.env)+' -np '+str(self.procs)
             p1=self.runner()
+            
+    def run_fbw(self,folder='./fbw',name='fbw'):
+        nk=int(self.procs)
+        os.chdir(folder)
+        print("running FBW calculation")
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='epw.x -nk '+str(nk)+' -in '
+        if (self.env !='mpirun'):
+            p1=self.runner()
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+            
+    def run_fbw_mu(self,folder='./fbw_mu',name='fbw_mu'):
+        nk=int(self.procs)
+        os.chdir(folder)
+        print("running FBW+mu calculation")
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='epw.x -nk '+str(nk)+' -in '
+        if (self.env !='mpirun'):
+            p1=self.runner()
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+            
+       ################  
 
     def run_wannier(self,folder='./wannier',name='win'):
         os.chdir(folder)
@@ -234,7 +262,6 @@ class py_run:
         self.runner()
         self.serial=serial
 
-    ################
     def run_pw2bgw(self,folder=' ',name=None):
         os.chdir(folder)
         if(name !=None):

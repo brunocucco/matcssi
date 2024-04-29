@@ -22,7 +22,7 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         self.code=code
         self.home=os.getcwd()
         self.env=env
-        os.system('mkdir '+self.system)
+        os.system('mkdir -p '+self.system)
 
 
 	###### Material default inputs ########################################
@@ -193,6 +193,7 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
             self.set_work()
             self.prep.prepare_eps()
             self.set_home()
+        ### Shashi #####
         elif(type_run=='bands'):
             self.set_work()
             self.prep.prepare_bands()
@@ -204,6 +205,14 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         elif(type_run=='dos'):
             self.set_work()
             self.prep.prepare_dos()
+            self.set_home()
+        elif(type_run=='fbw'):
+            self.set_work()
+            self.prep.prepare_fbw()
+            self.set_home()
+        elif(type_run=='fbw_mu'):
+            self.set_work()
+            self.prep.prepare_fbw_mu()
             self.set_home()
 
 
@@ -265,6 +274,14 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         elif(type_run=='dos'):
             self.set_work()
             self.run_QE.run_dos()
+            self.set_home()
+        elif(type_run=='fbw'):
+            self.set_work()
+            self.run_QE.run_fbw()
+            self.set_home()
+        elif(type_run=='fbw_mu'):
+            self.set_work()
+            self.run_QE.run_fbw_mu()
             self.set_home()
         ############################
         elif(type_run=='wannier'):
