@@ -94,6 +94,8 @@ class py_prepare(set_dir):
         self.changedir('epw')
         self.pp()
         self.changedir('../')
+
+
     def prepare_epw2(self): 
 
         sp.Popen('cp epw2.in ./epw',shell=True)
