@@ -62,6 +62,7 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         self.default_matdyn_input=default_matdyn_input
         self.default_matdyn_kpoints=default_matdyn_kpoints
         self.default_dos_input=default_dos_input
+        self.default_pdos_input=default_pdos_input
     #############
     def set_values(self,type_input):
 	    #""" Fills default keys with values provided by user """
@@ -111,6 +112,9 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         for key in type_input.keys():
             if key in self.default_dos_input:
                 self.default_dos_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_pdos_input:
+                self.default_pdos_input[key]=type_input[key]
 
         self.prefix=self.default_pw_control['prefix']
         self.pseudo=self.default_pw_atomic_species['pseudo']
@@ -202,9 +206,17 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
             self.set_work()
             self.prep.prepare_matdyn()
             self.set_home()
+        elif(type_run=='nscf_tetra'):
+            self.set_work()
+            self.prep.prepare_nscf_tetra()
+            self.set_home()
         elif(type_run=='dos'):
             self.set_work()
             self.prep.prepare_dos()
+            self.set_home()
+        elif(type_run=='pdos'):
+            self.set_work()
+            self.prep.prepare_pdos()
             self.set_home()
         elif(type_run=='fbw'):
             self.set_work()
@@ -263,6 +275,10 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
             self.run_QE.run_eps()
             self.set_home()
          #### Shashi ###############
+        elif(type_run=='nscf_tetra'):
+            self.set_work()
+            self.run_QE.run_nscf_tetra()
+            self.set_home()	
         elif(type_run=='bands'):
             self.set_work()
             self.run_QE.run_bands()
@@ -274,6 +290,10 @@ class EPWpy(py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run
         elif(type_run=='dos'):
             self.set_work()
             self.run_QE.run_dos()
+            self.set_home()
+        elif(type_run=='pdos'):
+            self.set_work()
+            self.run_QE.run_pdos()
             self.set_home()
         elif(type_run=='fbw'):
             self.set_work()

@@ -89,3 +89,4 @@ default_matdyn_input={'asr': '\'crystal\'',
 default_matdyn_kpoints={}
 
 default_dos_input={'prefix':default_pw_control['prefix']}
+default_pdos_input={'prefix':default_pw_control['prefix']}

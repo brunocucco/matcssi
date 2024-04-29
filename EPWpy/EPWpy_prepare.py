@@ -27,15 +27,49 @@ class py_prepare(set_dir):
         os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
     def prepare_q2r(self):
         os.system('cp q2r.in ./ph')
+        
+    ### Shashi ####
 
     def prepare_bands(self):
         os.system('cp bands.in ./bs')
 
     def prepare_matdyn(self):
         os.system('cp matdyn.in ./ph')
+        
+    def prepare_nscf_tetra(self):
+        self.makedir('nscf_tetra')
+        os.system('cp nscf.in ./nscf_tetra')
+        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./nscf_tetra')
 
-    def prepare_dos(self):
-        os.system('cp dos.in ./nscf')
+    def prepare_dos(self, type_run='nscf_tetra'):
+        if type_run=='nscf':
+            os.system('cp dos.in ./nscf')
+        else:
+            os.system('cp dos.in ./nscf_tetra')
+            
+    def prepare_pdos(self, type_run='nscf_tetra'):
+        if type_run=='nscf':
+            os.system('cp pdos.in ./nscf')
+        else:
+            os.system('cp pdos.in ./nscf_tetra')
+            
+    def prepare_fbw(self):
+        self.makedir('fbw')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
+        sp.Popen('cp fbw.in ./fbw',shell=True)
+        
+    def prepare_fbw_mu(self):
+        self.makedir('fbw_mu')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
+        sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
+        
+   ########
 
     def prepare_zg(self):
         self.makedir('zg')
@@ -63,24 +97,7 @@ class py_prepare(set_dir):
     def prepare_epw2(self): 
 
         sp.Popen('cp epw2.in ./epw',shell=True)
-        
-    def prepare_fbw(self):
-        self.makedir('fbw')
-        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw/',shell=True)
-        sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
-        sp.Popen('cp fbw.in ./fbw',shell=True)
-        
-    def prepare_fbw_mu(self):
-        self.makedir('fbw_mu')
-        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/*.fmt ./fbw_mu',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
-        sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
-        
-
+    
     def prepare_epw3(self, filename='epw3'):
 
         sp.Popen('cp '+filename+'.in ./epw',shell=True)

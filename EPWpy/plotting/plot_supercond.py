@@ -35,7 +35,7 @@ def get_sym_points(prefix):
                 points.append(float(line.split(' ')[-1].strip()))
     return(points)
 
-def band_plot(prefix, xticks, ylim=(-15, 15)):
+def band_plot(prefix, xticks, ylim=(-15, 15), type_run='nscf_tetra'):
     fig, (bnd, dos) = plt.subplots(1, 2, sharey=True, \
             gridspec_kw={'width_ratios':[4, 1]})
     #fig.subplots_adjust(wspace=0)
@@ -45,8 +45,10 @@ def band_plot(prefix, xticks, ylim=(-15, 15)):
     bandData = np.loadtxt(f'./{prefix.lower()}/bs/bands.dat.gnu')
     k = np.unique(bandData[:, 0])
     bands = np.reshape(bandData[:, 1], (-1, len(k)))
-
-    dosData = np.loadtxt(f'./{prefix.lower()}/nscf/{prefix.lower()}.dos')
+    if type_run=='nscf':
+        dosData = np.loadtxt(f'./{prefix.lower()}/nscf/{prefix.lower()}.dos')
+    else:
+        dosData = np.loadtxt(f'./{prefix.lower()}/nscf_tetra/{prefix.lower()}.dos')
     energy = dosData[:, 0]
     density = dosData[:, 1]
 
@@ -84,7 +86,7 @@ def band_plot(prefix, xticks, ylim=(-15, 15)):
     dos.set_xlabel('DOS (States/eV)')
 
     # Save figure to PDF
-    plt.savefig(f"./{prefix}_bands.pdf")
+    plt.savefig(f"./{prefix}_band_dos.pdf")
 
     # Show figure
     plt.show()

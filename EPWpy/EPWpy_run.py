@@ -178,6 +178,27 @@ class py_run:
         #sp.Popen('tail -f eps.out',shell=True)
     ############
     #### Shashi ######
+    def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
+        namein = name+'.in'
+        nameout = name+'.out'
+        nt,nk=self.set_processors(self.procs)
+        nt=int(nt)
+        nk=int(nk)
+        os.chdir(str(folder))       
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+ 
+        print("running nscf with "+str(nk)+' k and '+str(nt)+" tasks")
+        if (self.env !='mpirun'):
+            p1=self.runner()
+
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+        if(self.serial):
+            p1.wait()
+    
     def run_bands(self,folder='./bs',name='bands'):
         os.chdir(folder)
         print("running post-proc bands")
@@ -202,12 +223,32 @@ class py_run:
             self.env=str(self.env)+' -np '+str(self.procs)
             p1=self.runner()
 
-    def run_dos(self,folder='./nscf',name='dos'):
+    def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra',name='dos'):
+        if type_run=='nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
         os.chdir(folder)
         print("running electron DOS calculation")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='dos.x -in'
+        if (self.env !='mpirun'):
+            p1=self.runner()
+        else:
+            self.env=str(self.env)+' -np '+str(self.procs)
+            p1=self.runner()
+            
+    def run_pdos(self, type_run='nscf_tetra', folder='./nscf_tetra',name='pdos'):
+        if type_run=='nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
+        os.chdir(folder)
+        print("running electron PDOS calculation")
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.util='projwfc.x -in'
         if (self.env !='mpirun'):
             p1=self.runner()
         else:

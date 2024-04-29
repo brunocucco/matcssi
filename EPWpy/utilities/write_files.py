@@ -208,6 +208,20 @@ class write_files:
 
             f.write('/\n')
         f.close()
+        
+    def write_pdos(self, pdos={}, name='pdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&projwfc\n')
+            for key in self.default_pdos_input.keys():
+                if (key not in pdos.keys()):
+                    f.write(str(key)+' = '+str(self.default_pdos_input[key]))
+                    f.write('\n')
+            for key in pdos.keys():
+                    f.write(str(key)+' = '+str(pdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
 
     ### Bruno ###
     def write_zg(self,zg={},name='zg'):
