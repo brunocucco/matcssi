@@ -2,6 +2,45 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
+def set_plot_bands(func,font=16):
+
+    def inner(*args,**kwargs):
+        
+        font = 16
+
+        if('fontsize' not in kwargs.keys()):
+            fontsize=font
+        else:
+            fontsize=kwargs['font']
+
+        if('xlabel' not in kwargs.keys()):
+            plt.ylabel('Wavevector',fontsize=font)        
+ 
+        if('ylabel' not in kwargs.keys()):
+            plt.ylabel('$E$ [eV]',fontsize=font)        
+        else:
+            plt.ylabel(kwargs['ylabel'],fontsize=font)
+
+        if('xticks' not in kwargs.keys()): 
+            plt.xticks(fontsize=font)
+        else:
+            if('leng' not in kwargs.keys()):
+                leng=np.linspace(0,1,len(kwargs['xticks']))
+            else:
+                leng=kwargs['leng']
+            kwargs['leng']=leng
+            plt.xticks(leng,kwargs['xticks'],fontsize=font)
+
+        if('x' not in kwargs.keys()):            
+            kwargs['x']=None
+
+        func(*args,**kwargs)
+
+    plt.show()
+    plt.close()    
+    return inner
+
+
 def plot_band_eig(fname):
     Band=[]
     t=0
@@ -13,14 +52,11 @@ def plot_band_eig(fname):
             if(len(line.split())>1):    
 
                 if((len(line.split())>3) & (line.split()[0] !='k') & (line.split()[0] !='&plot')):
-              #  print((line.split()))
                     for i in range(len(line.split())):
                         try: 
                             AA.append(float(line.split()[i]))
                         except ValueError:
                             continue
-                #KK.append(float(line.split()[0]))i
-          #  print(AA)
 
                 elif(((len(line.split())==3) | (line.split()[0]=='k')) & (len(AA)>0)):
                     Band.append(AA)    
@@ -28,7 +64,6 @@ def plot_band_eig(fname):
                     KK=[]
             
     Band=np.array(Band)
-    print(np.shape(Band))
     return(Band)
 
 
@@ -71,8 +106,14 @@ def plot_band_scf(fname):
     print(np.shape(Band))
     return(Band)
 
-def plot_band_prod(Band,ef0,xticks=[],font=16):    
-    leng=np.linspace(0,1.0,len(xticks))
+@set_plot_bands
+def plot_band_prod(*args,**kwargs):
+    
+    Band=args['Band']
+    ef0=kwargs['ef0']
+    leng=kwargs['leng']
+    x=kwargs['x']
+
     t=0
     val=-100000
     val_k=0
@@ -84,7 +125,9 @@ def plot_band_prod(Band,ef0,xticks=[],font=16):
     val_b=0
     low=0#44
     high=8
-    x=np.linspace(0,1,len(Band[:,0]))
+    if(x == None):
+        x=np.linspace(0,1,len(Band[:,0]))
+    
     for i in range(len(Band[0,:])):
       
         for j in range(len(Band[:,i])):
@@ -105,37 +148,22 @@ def plot_band_prod(Band,ef0,xticks=[],font=16):
 
             plt.plot(x,Band[:,i]-ef0,color='b')
 
-    print(con_b,val_b)
-    print('bandgap',con-val)
-    print('bandgap direct:',Band[con_b2,con_b]-ef0-val)
     plt.scatter(con_k,con,color='r',s=100.0)
     plt.scatter(val_k,val,color='black',s=100.0)
     
     plt.arrow(val_k,val,(con_k-val_k),(con-val),width=0.01,length_includes_head=True,head_width=0.1)
-    plt.xticks(leng,xticks,fontsize=font)
 
-    plt.ylabel('$E$ [eV]',fontsize=font)
-    plt.yticks(fontsize=20)
-    plt.show()
-    plt.close()    
+@set_plot_bands
+def plot_band_freq(*args,**kwargs):
+    Band=args['Band']
+    x=kwargs['x']
 
-
-def plot_band_freq(Band,xticks=[],font=16):
-    
-    leng=np.linspace(0,1.0,len(xticks))
-    x=np.linspace(0,1,len(Band[:,0]))
+    if(x == None):
+        x=np.linspace(0,1,len(Band[:,0]))
       
     for i in range(len(Band[0,:])):
   
-       # if(i>low):
             plt.plot(x,Band[:,i],color='black')
-
-    plt.xticks(leng,xticks,fontsize=font)
-
-    plt.ylabel('$\hbar\omega$ [meV]',fontsize=font)
-    plt.yticks(fontsize=20)
-    plt.show()
-    plt.close()        
     
 def read_exp(file):
     EXP=[]

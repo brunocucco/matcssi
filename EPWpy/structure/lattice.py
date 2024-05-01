@@ -4,11 +4,14 @@ import os
 from .position_atoms import *
 
 class lattice:
+    """ lattice class """
     def __init__(self, data):
         self.data = data
+
     def get_atom(self):
         atom_pos,atom_pos2,lattice_vec,mat,materials,natoms,a = main_extract([0.0,0.0],self.structure,T=1)
         return(atom_pos,lattice_vec,mat,materials,natoms,a)
+
     def get_pseudo(self):
         try:
             os.mkdir('pseudo')

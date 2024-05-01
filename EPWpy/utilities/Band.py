@@ -1,5 +1,7 @@
 import numpy as np
 import os
+""" For bandstructure related properties """
+
 def extract_band_eig(fname):
     Band=[]
     t=0
@@ -60,6 +62,33 @@ def extract_band_scf(fname):
     Band=np.array(Band)
     return(Band)
 
+def extract_band_dat(fname):
+    Band=[]
+    t=0
+    Band_tmp=[]
+
+    with open(fname,'r') as f:
+
+        for line in f:
+            AA=[]
+            K=[]
+            for i in range(len(line.split())):
+                AA.append(float(line.split()[i]))
+                #A.append(float(line.split()[0]))
+            if(len(AA)!=0):
+
+        
+                Band_tmp.append(AA[1])
+                if(t==0):
+                    K.append(AA[0])
+            else:
+                Band.append(Band_tmp)
+                Band_tmp=[]
+                if(t==0): 
+                    t=1
+                  
+    Band=np.array(Band)
+    return(Band)
 if __name__=='__main__':
     cwd=str(os.getcwd())
     B=extract_band_scf(cwd+'/si/nscf/nscf.out') 
