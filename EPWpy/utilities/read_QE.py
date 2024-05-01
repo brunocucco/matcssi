@@ -4,8 +4,6 @@ import os
 
 def read_scf_out(file,string):
 
-    print('in read_scf_out')
-    print(file)
     T=False
     with open(file,'r') as f:
         for line in f:
@@ -17,7 +15,10 @@ def read_scf_out(file,string):
                 
     f.close()
     return(T) 
-    #f.close()
+
+
+
+
 
 if __name__=='__main__':
     cwd=str(os.getcwd())
