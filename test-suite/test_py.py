@@ -44,7 +44,6 @@ def test_nscf():
     
     T_F=match_benchmark(benchmark,HUMO)
     assert(T_F)==True
-
     
 def test_ph():
     benchmark=33.887647624
@@ -66,6 +65,7 @@ def test_ph():
 
     T_F=match_benchmark(benchmark,eps)
     assert(T_F)==True
+
 def test_epw():
 
     benchmark=9856.60902

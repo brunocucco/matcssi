@@ -8,6 +8,7 @@ from structure.lattice import *
 import os
 from utilities.k_gen import *
 from utilities.epw_pp import *
+
 class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
     """This code builds input files for quantum espresso and EPW. The default values are provided. """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
@@ -174,6 +175,4 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.set_work()
         self.write_bands(bands=bands,name=name)
         self.set_home()
-    #############
-
- 
+    ############# 
