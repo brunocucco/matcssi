@@ -14,20 +14,6 @@ QE='/workspace/Sabya/codes/q-e_fix/bin'
 silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
         code=QE,env='mpirun')
 
-
-    
-for key in silicon.default_pw_atomic_positions:
-    print(key,silicon.default_pw_atomic_positions[key])
-silicon.default_pw_atomic_positions['atomic_pos'] +=np.array([[0.001,0.0,0.0],[0.0,0.001,0.0]])
-for key in silicon.default_pw_atomic_positions:
-    print('updated atomic attributes:', key,silicon.default_pw_atomic_positions[key])
-
-
-
-for key in silicon.default_pw_cell_parameters:
-    print(key,silicon.default_pw_cell_parameters[key])
-
-
 #silicon.ph()
 
 #
@@ -35,7 +21,10 @@ for key in silicon.default_pw_cell_parameters:
 silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
 silicon.prepare(4,type_run='scf')
 silicon.run_serial=True
-#silicon.run(4,'scf')
+silicon.run(4,'scf')
+
+print(silicon.Run)
+
 
 silicon.file='si/scf/scf.out'
 
@@ -126,25 +115,26 @@ silicon.prepare(20,type_run='epw2')
 #silicon.run(20,type_run='epw2')
 
 silicon.file='si/epw/epw2.out'
+
 silicon.get_EPW_status()
 
+###### GW Calculation #######
+silicon.code='/workspace/Sabya/codes/BGW/BerkeleyGW-3.1.0/bin'
+
+silicon.GW(GW={'nbnd':20})
+silicon.run(16,'GW')
+
+silicon.epsilon(epsilon={'restart':' ', 'degeneracy_check_override':' '})
+silicon.run(16,'epsilon')
+
+
+silicon.sigma(sigma={'band_index_min': 4,'band_index_max':12})
+silicon.run(16,'sigma')
+
 #silicon.code='/workspace/Sabya/codes/BGW/BerkeleyGW-3.1.0/bin'
-
-#silicon.GW(GW={'nbnd':20})
-
-#silicon.epsilon(epsilon={'restart':' ', 'degeneracy_check_override':' '})
-#silicon.run(16,'GW')
-
-#silicon.run(16,'epsilon')
 #
 
-#silicon.sigma(sigma={'band_index_min': 4,'band_index_max':12})
-
-#silicon.code='/workspace/Sabya/codes/BGW/BerkeleyGW-3.1.0/bin'
-#
-
 #silicon.run(16,'epsilon')
-#silicon.run(16,'sigma')
 
 
 #Pb=EPW_py({'nat':1,'calculation':'scf','atomic_species':['pb'],'pseudo':['pb_s.UPF'],'mass':[207.2],'atoms':['pb'],'ntyp':1,'ibrav':2,'celldm(1)':9.27,'ecutwfc':30.0,

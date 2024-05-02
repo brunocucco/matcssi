@@ -2,7 +2,7 @@ import numpy as np
 #import scipy
 import argparse
 from set_files import *
-from default import *
+from default.default import *
 from write_files import *
 from lattice import *
 from abipy import

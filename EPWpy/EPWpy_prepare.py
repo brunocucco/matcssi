@@ -6,30 +6,39 @@ from utilities.epw_pp import *
 
 class py_prepare(set_dir):
 
-    def __init__(self,prefix,pseudo):
+    def __init__(self,prefix,pseudo, files=[]):
         """preparation init """
         self.prefix=prefix
         self.pseudo=pseudo  
-    def prepare_scf(self):
-        self.makedir('scf')
-        os.system('cp scf.in ./scf')
+        self.files = files
+
+    def prepare_scf(self,name='scf'):
+        """ transfer file of scf """
+        self.makedir(name)
+        self.run('scf.in','./scf')
+
     def prepare_nscf(self):
+        """ Transfer nscf files """
         self.makedir('nscf')
-        os.system('cp nscf.in ./nscf')
-        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./nscf')
+        self.run('nscf.in','./nscf')
+        self.run('./scf/'+str(self.prefix)+'.save','./nscf')
+
     def prepare_bs(self):
         self.makedir('bs')
-        os.system('cp bs.in ./bs')
-        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./bs')
-    def prepare_ph(self):
-        self.makedir('ph')
-        os.system('cp ph.in ./ph')
-        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./ph')
-    def prepare_q2r(self):
-        os.system('cp q2r.in ./ph')
-        
-    ### Shashi ####
+        self.run('bs.in','./bs')
+        self.run('./scf/'+str(self.prefix)+'.save','./bs')
 
+    def prepare_ph(self):
+        """ Prepares phonon calculation """
+        self.makedir('ph')
+        self.run('cp ph.in','./ph')
+        self.run('./scf/'+str(self.prefix)+'.save','./ph')
+
+    def prepare_q2r(self):
+        """ Prepares a q2r calculation """
+        os.system('cp q2r.in ./ph')
+
+    ### Shashi ####
     def prepare_bands(self):
         os.system('cp bands.in ./bs')
 
@@ -72,44 +81,66 @@ class py_prepare(set_dir):
    ########
 
     def prepare_zg(self):
+        """ Prepares ZG calculation """
         self.makedir('zg')
-        os.system('cp zg.in ./zg')
-        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./zg')
-        os.system('cp -r ./ph/_ph0 ./zg')
-        os.system('cp ./ph/*.fc ./zg')
-        os.system('cp ./scf/scf.in ./zg')
+        self.run('zg.in','./zg')
+        self.run('./scf/'+str(self.prefix)+'.save','./zg')
+        self.run('./ph/_ph0','./zg')
+        self.run('./ph/*.fc','./zg')
+        self.run('./scf/scf.in','./zg')
+
     def prepare_eps(self):
+        """ Prepares epsilon.x calculation for QE """
         self.makedir('eps')
-        os.system('cp eps.in ./eps')
-        os.system('cp -r ./nscf/'+str(self.prefix)+'.save ./eps')
-        os.system('cp -r ./nscf/*wfc* ./eps')
+        self.run('eps.in', './eps')
+        self.run('./nscf/'+str(self.prefix)+'.save','./eps')
+        self.run('./nscf/*wfc*','./eps')
+
     def prepare_epw1(self):
+        """ Prepares epw1 coarse grid calculation """
         self.makedir('epw')
-        sp.Popen('cp -r ./nscf/'+str(self.prefix)+'.save ./epw',shell=True)
-        sp.Popen('cp -r epw1.in ./epw',shell=True)
-        sp.Popen('cp -r ./ph/_ph0'+' ./epw/',shell=True)
-        sp.Popen('cp -r ./ph/'+str(self.prefix)+'.dyn* ./epw',shell=True)
-        #sp.Popen('cp -r ./ph/'+str(self.prefix)+'.dvscf* ./epw',shell=True)
-        sp.Popen('cp -r LGX.txt ./epw',shell=True).wait()
+        self.run('./nscf/'+str(self.prefix)+'.save','./epw')
+        self.run('epw1.in','./epw')
+        self.run('./ph/_ph0',' ./epw/')
+        self.run('./ph/'+str(self.prefix)+'.dyn*','./epw')
+        for file in self.files:
+            self.run(file,' ./epw')
         self.changedir('epw')
         self.pp()
         self.changedir('../')
 
-
     def prepare_epw2(self): 
+        """ Prepares a second interpolated epw claculation """
+        for file in self.files:
+            if(file !=None):
+                self.run(file,' ./epw')
+        self.run('epw2.in','./epw')
 
-        sp.Popen('cp epw2.in ./epw',shell=True)
-    
     def prepare_epw3(self, filename='epw3'):
-
-        sp.Popen('cp '+filename+'.in ./epw',shell=True)
+        """ Prepares a third epw calculation """
+        for file in self.files:
+            self.run(file,' ./epw')
+ 
+        self.run(filename+'.in,./epw')
 
     def prepare_wannier(self):
+        """ Prepares Wannier files """
         self.makedir('wannier')
-        print('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier')
-        sp.Popen('cp -r ./nscf/'+str(self.prefix)+'.save ./wannier',shell=True)
-        sp.Popen('cp -r '+str(self.prefix)+'.win ./wannier',shell=True)
-        sp.Popen('cp -r '+str(self.prefix)+'.pw2wan ./wannier',shell=True)
+        self.run('./nscf/'+str(self.prefix)+'.save','./wannier')
+        self.run(str(self.prefix)+'.win','./wannier')
+        self.run(str(self.prefix)+'.pw2wan','./wannier')
+
+    def prepare_new(self):
+        """ Prepares a new run on any type """
+        for file in self.files:
+            if(file !=None):
+                self.run(file,self.outfile)
+        self.run(self.infile,self.outfile)
+
+
+    def run(self,infile,outfile):
+
+        sp.Popen('cp -r '+str(infile)+'  '+str(outfile), shell=True).wait()
 
     def pp(self):
         try:

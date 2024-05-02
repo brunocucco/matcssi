@@ -18,8 +18,18 @@ class job_status:
 
     def get_EPW_status(self):
         """This function obtaines if the EPW code has finished normally"""
-        out=read_scf_out(self.file,"functionality-dependent EPW.bib file.")
-        if(out==True):
+        out = read_scf_out(self.file,"functionality-dependent EPW.bib file.")
+        if(out == True):
+            print('Calculation finished normally in '+str(self.file))
+        else:
+            print('Error in calculation '+str(self.file))
+            self.print_out() 
+        return(out)
+
+    def get_Wannier_PP_status(self):
+        """ This function ontaines if wannier code has finished normally """
+        out = read_scf_out(self.file, "Exiting... hBN.nnkp written.")
+        if(out == True):
             print('Calculation finished normally in '+str(self.file))
         else:
             print('Error in calculation '+str(self.file))
@@ -27,7 +37,10 @@ class job_status:
         return(out)
 
     def print_out(self):
-        print(self.file)
         with open(self.file,'r') as f:
             for line in f:
                 print(line)
+
+    
+        
+

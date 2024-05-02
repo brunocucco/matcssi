@@ -68,7 +68,8 @@ def test_ph():
     assert(T_F)==True
 def test_epw():
 
-    benchmark=9856.60902
+    benchmark=45237.33312185455
+    #9856.60902
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},

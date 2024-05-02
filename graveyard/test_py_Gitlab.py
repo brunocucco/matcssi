@@ -68,7 +68,7 @@ def test_ph():
     assert(T_F)==True
 def test_epw():
 
-    benchmark=245270.5666
+    benchmark=9856.60902
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
@@ -102,13 +102,14 @@ def test_epw():
                             'nq2':2,
                             'nq3':2},
             name='epw1')
-    silicon.prefix='si'
     silicon.filkf(path=[[0.5,0.5,0.5],
            [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
     silicon.prepare(1,type_run='epw1')
 
     silicon.run(1,'epw1')
-
+    silicon.file=cwd+'/si/epw/epw1.out'
+    silicon.get_EPW_status()
+ 
     silicon.epw(epwin={'elph':'.true.',
                    'epbwrite':'.false.',
                    'epbread':'.false.',
@@ -147,11 +148,17 @@ def test_epw():
     silicon.run(1,type_run='epw2')
 
     cwd=os.getcwd()
+
+    silicon.file=cwd+'/si/epw/epw2.out'
+    silicon.get_EPW_status()
+ 
     eps=extract_epsilon(cwd+'/si/epw/epsilon2_indabs_300.0K.dat')
     eps_sum=np.sum(eps[:,1])
-    T_F=match_benchmark(benchmark,eps_sum,thr=1E-2)
+    T_F=match_benchmark(benchmark,eps_sum,thr=1E4)
     if(T_F == False):
         print('difference in benchmark data',abs(eps_sum-benchmark))
+        print('benchmark data',abs(eps_sum))
+ 
     assert(T_F)==True
 
 

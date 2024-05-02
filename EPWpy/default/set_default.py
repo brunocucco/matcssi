@@ -1,0 +1,132 @@
+import numpy as np
+from default.default import *
+
+class set_default_vals:
+
+    def __init__(self):
+        """This class sets the default values for EPWpy"""
+ 
+    def default_values(self):
+        self.run_serial = False
+        self.pw_control = pw_control
+        self.pw_system = pw_system        
+        self.pw_electrons = pw_electrons
+        self.pw_ions = pw_ions
+        self.pw_cell = pw_cell
+        self.iondynamics = iondynamics
+        self.celldynamics = celldynamics
+        self.pw_atomic_species = pw_atomic_species
+        self.pw_atomic_positions = pw_atomic_positions
+        self.pw_kpoints = pw_kpoints
+        self.pw_cell_parameters = pw_cell_parameters
+        self.epw_params = epw_params
+        self.pw_system['nat'] = len(pw_atomic_positions['atomic_pos'][:,0])
+        self.pw_system['ntyp'] = len(pw_atomic_species['atomic_species'])
+        self.pw_atomic_species['atoms'] = self.pw_system['nat']
+        self.ph_params = ph_params
+        self.q2r_params = q2r_params
+        self.zg_params = zg_params
+        self.eps_inputpp = eps_inputpp
+        self.eps_energy_grid = eps_energy_grid
+        self.pw_bands = pw_bands
+        self.matdyn_input=matdyn_input
+        self.matdyn_kpoints=matdyn_kpoints
+        self.dos_input=dos_input
+        self.pdos_input=pdos_input
+        self.wannier_params = wannier_params
+        self.pw2wann_params = pw2wann_params
+    def set_values(self,type_input):
+        """ Fills default keys with values provided by user """
+        for key in type_input.keys():
+            if key in self.pw_control:
+                self.pw_control[key] = type_input[key]
+            if key in self.pw_system:
+                self.pw_system[key] = type_input[key]
+            if key in self.pw_electrons:
+                self.pw_electrons[key] = type_input[key]
+            if key in self.pw_ions:
+                self.pw_ions[key] = type_input[key]
+            if key in self.pw_cell:
+                self.pw_cell[key] = type_input[key]
+            if key in self.pw_atomic_species:
+                self.pw_atomic_species[key] = type_input[key]
+            if key in self.pw_atomic_positions:
+                self.pw_atomic_positions[key] = type_input[key]
+            if key in self.pw_kpoints:
+                self.pw_kpoints[key] = type_input[key]
+            if key in self.pw_cell_parameters:
+                self.pw_system['ibrav']=0
+                self.pw_cell_parameters[key] = type_input[key]
+        if (self.pw_system['ibrav'] == 0):
+            self.pw_system['celldm(1)']=' '
+            del self.pw_system['celldm(1)']
+                
+        for key in type_input.keys():
+            if key in self.ph_params:
+                self.ph_params[key] = type_input[key]  
+        for key in type_input.keys():
+            if key in self.epw_params:
+                self.epw_params[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.q2r_params:
+                self.q2r_params[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.zg_params:
+                self.zg_params[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.eps_inputpp:
+               self.eps_inputpp[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.eps_energy_grid:
+               self.eps_energy_grid[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.pw_bands:
+                self.pw_bands[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.default_matdyn_input:
+                self.default_matdyn_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_dos_input:
+                self.default_dos_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.default_pdos_input:
+                self.default_pdos_input[key]=type_input[key]
+
+        self.prefix=self.default_pw_control['prefix']
+
+        if 'pseudo_auto' in type_input.keys():
+            self.atomic_species = self.pw_atomic_species['atomic_species']
+            pseudo, pseudo_dir = self.get_pseudo()
+            self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
+            self.pw_atomic_species['pseudo'] = pseudo
+
+        self.pseudo = self.pw_atomic_species['pseudo'] 
+        self.prefix = self.pw_control['prefix']
+      
+        if 'structure' in type_input.keys():
+            self.structure = type_input['structure'] 
+ 
+            self.import_struct(type_input)
+	##############################################################################
+
+    def import_struct(self,type_input):
+        self.pw_system['ibrav'] = 0
+        atomic_pos,lattice_vec,atoms,atomic_species,natoms, lattice_constant = self.get_atom()
+        print(atomic_pos,atomic_species,natoms,atoms,lattice_vec)
+        self.pw_system['celldm(1)'] = 1# lattice_constant
+        self.pw_system['nat'] = sum(natoms)
+        self.pw_system['ntyp'] = len(natoms)
+        self.pw_atomic_species['atomic_species'] = atomic_species 
+        self.pw_atomic_positions={'num':pw_system['nat'],
+                   'atomic_pos':atomic_pos,'atoms':atoms,'atomic_position_type':'crystal'}
+        self.pw_cell_parameters['lattice_vector'] = lattice_vec[:,:]*lattice_constant
+        del self.pw_system['celldm(1)']
+        self.pw_cell_parameters['cell_type'] = 'angstrom'
+        if(len(self.pw_atomic_species['mass']) < len(atomic_species)) :
+            self.pw_atomic_species['mass']=np.ones((len(atomic_species),1),dtype=float) 
+        if 'pseudo_auto' in type_input.keys():
+            self.atomic_species = self.pw_atomic_species['atomic_species']
+            pseudo, pseudo_dir = self.get_pseudo()
+            self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
+            self.pw_atomic_species['pseudo'] = pseudo
+ 
