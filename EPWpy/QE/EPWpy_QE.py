@@ -175,16 +175,24 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
                          [0.0,0.0,0.0],
                          [0.5,0.25,0.75],
                          [0.0,0.0,0.0]],
-             length=[10,10,10], name='filkf.txt'):                    
-        self.set_work()
+             length=[10,10,10], name=None):                    
+        file = self.filkf_file
+
+        # Give priority to the name passed to the method, if present
+        if name:
+            file = name
+
+        if not file:
+            # No name was given and no filkf tag is present, so generate no file
+            return
+
         K=path 
-        kx=[1,0,0]
-        ky=[0,1,0]
-        kz=[0,0,0]
         leng=length
-        K=k_path(K,leng,kx,ky,kz)
-        print('generating filkf:',self.filkf_file)
-        np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
+        K=k_path(K,leng)
+
+        print('generating filkf:', file)
+        self.set_work()
+        np.savetxt(str(file), K, fmt='%1.3f',
                   header=str(sum(length)-1*len(length))+' crystal', 
                   comments='')
         self.set_home()

@@ -15,7 +15,7 @@ def k_mesh(h,k,l,kx,ky,kz):
             #print 'here'
 
      return(kk)
-def k_path(K,leng,kx,ky,kz):
+def k_path(K, leng):
     KK=np.zeros((sum(leng)-2,3),dtype=float)
     kk=[]
     t=0
@@ -37,11 +37,8 @@ if __name__ =='__main__':
 
 #       K=[[0,0.0,0],[0,0.5,0],[0.66,0.33,0.00],[0,0,0]]
         K=[[0.5,0.0,0.5],[0,0,0],[0.5,0.25,0.75],[0,0,0]]
-        kx=[1,0,0]
-        ky=[0,1,0]
-        kz=[0,0,0]
         leng=[101,101,101]
-        K=k_path(K,leng,kx,ky,kz)
+        K=k_path(K,leng)
         np.savetxt('k_path.txt',K,fmt='%1.3f')
         mesh=6
         h=np.linspace(0.0,1,mesh,endpoint=False)
