@@ -74,3 +74,14 @@ BGW_pw2bgw={'real_or_complex':2,'wfng_flag':'.true.','wfng_file':'wfn.cplx','wfn
                     'vxcg_flag':'.false.','vxcg_file':'vxc.cplx','vxc_flag':'.true.','vxc_file':'vxc.dat','vxc_diag_nmin': 1,'vxc_diag_nmax':nbnd_BGW,
                     'vxc_offdiag_nmin':0,'vxc_offdiag_nmax':0,'wfng_dk1':0,'wfng_dk2':0,'wfng_dk3':0}
 
+matdyn_input={'asr': '\'crystal\'',
+                      'mass':pw_atomic_species['mass'],
+                      'flfrc':q2r_params['flfrc'],
+                      'flfrq':str(pw_control['prefix'][:-1])+'.freq\'',
+                      'q_in_band_form': '.true.',
+                      'q_in_cryst_coord': '.true.',
+                      'dos': '.false.'}
+matdyn_kpoints={}
+
+dos_input={'prefix':pw_control['prefix']}
+pdos_input={'prefix':pw_control['prefix']}

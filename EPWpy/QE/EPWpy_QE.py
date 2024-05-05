@@ -166,7 +166,7 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
 
         self.set_work()
         os.chdir('./epw')
-        print('current pwd',os.getcwd(),self.default_pw_control['prefix'])
+        print('current pwd',os.getcwd(),self.pw_control['prefix'])
         run_pp(self.prefix)
         self.set_home()
 
@@ -198,7 +198,7 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
     def matdyn(self,matdyn={},kpoints={},name='matdyn'):
         self.set_work()
         for key in kpoints.keys():
-            self.default_matdyn_kpoints[key]=kpoints[key]
+            self.matdyn_kpoints[key]=kpoints[key]
         self.write_matdyn(matdyn=matdyn,name=name)
         self.set_home()
 

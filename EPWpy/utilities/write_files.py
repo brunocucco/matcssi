@@ -162,14 +162,14 @@ class write_files:
         with open(str(name)+'.in','w') as f:
 
             f.write('&input\n')
-            for key in self.default_matdyn_input.keys():
+            for key in self.matdyn_input.keys():
                 if (key not in matdyn.keys()):
                     if(key=='mass'):
-                        for i in range(len(self.default_matdyn_input[key])):
-                            f.write('amass('+str(i+1)+') = '+str(self.default_matdyn_input[key][i]))
+                        for i in range(len(self.matdyn_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.matdyn_input[key][i]))
                             f.write('\n')
                     else:
-                        f.write(str(key)+' = '+str(self.default_matdyn_input[key]))
+                        f.write(str(key)+' = '+str(self.matdyn_input[key]))
                         f.write('\n')
             for key in matdyn.keys():
                     f.write(str(key)+' = '+str(matdyn[key]))
@@ -178,11 +178,11 @@ class write_files:
             f.write('/\n')
 
             if ('dos' not in matdyn or matdyn['dos'] == '.false.'):
-                f.write(str(len(self.default_matdyn_kpoints['kpoints'])))
+                f.write(str(len(self.matdyn_kpoints['kpoints'])))
                 f.write('\n')
-                for i in range(len(self.default_matdyn_kpoints['kpoints'])):
-                    for j in range(len(np.array(self.default_matdyn_kpoints['kpoints'])[i,:])):
-                        f.write(str(np.array(self.default_matdyn_kpoints['kpoints'])[i,j]))
+                for i in range(len(self.matdyn_kpoints['kpoints'])):
+                    for j in range(len(np.array(self.matdyn_kpoints['kpoints'])[i,:])):
+                        f.write(str(np.array(self.matdyn_kpoints['kpoints'])[i,j]))
                         f.write(' ')
                     f.write('\n')
         f.close()
@@ -190,9 +190,9 @@ class write_files:
     def write_dos(self, dos={}, name='dos'):
         with open(str(name)+'.in','w') as f:
             f.write('&dos\n')
-            for key in self.default_dos_input.keys():
+            for key in self.dos_input.keys():
                 if (key not in dos.keys()):
-                    f.write(str(key)+' = '+str(self.default_dos_input[key]))
+                    f.write(str(key)+' = '+str(self.dos_input[key]))
                     f.write('\n')
             for key in dos.keys():
                     f.write(str(key)+' = '+str(dos[key]))
@@ -204,9 +204,9 @@ class write_files:
     def write_pdos(self, pdos={}, name='pdos'):
         with open(str(name)+'.in','w') as f:
             f.write('&projwfc\n')
-            for key in self.default_pdos_input.keys():
+            for key in self.pdos_input.keys():
                 if (key not in pdos.keys()):
-                    f.write(str(key)+' = '+str(self.default_pdos_input[key]))
+                    f.write(str(key)+' = '+str(self.pdos_input[key]))
                     f.write('\n')
             for key in pdos.keys():
                     f.write(str(key)+' = '+str(pdos[key]))

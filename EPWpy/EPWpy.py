@@ -136,8 +136,6 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_home()
         elif(type_run=='epw1'):
             self.set_work()
-            os.chdir('./epw')
-            self.set_work()
             self.run_QE.run_epw1()
             self.set_home()
         elif(type_run=='epw2'):

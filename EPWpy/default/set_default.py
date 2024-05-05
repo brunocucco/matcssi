@@ -83,16 +83,16 @@ class set_default_vals:
             if key in self.pw_bands:
                 self.pw_bands[key] = type_input[key]
         for key in type_input.keys():
-            if key in self.default_matdyn_input:
-                self.default_matdyn_input[key]=type_input[key]
+            if key in self.matdyn_input:
+                self.matdyn_input[key]=type_input[key]
         for key in type_input.keys():
-            if key in self.default_dos_input:
-                self.default_dos_input[key]=type_input[key]
+            if key in self.dos_input:
+                self.dos_input[key]=type_input[key]
         for key in type_input.keys():
-            if key in self.default_pdos_input:
-                self.default_pdos_input[key]=type_input[key]
+            if key in self.pdos_input:
+                self.pdos_input[key]=type_input[key]
 
-        self.prefix=self.default_pw_control['prefix']
+        self.prefix=self.pw_control['prefix']
 
         if 'pseudo_auto' in type_input.keys():
             self.atomic_species = self.pw_atomic_species['atomic_species']

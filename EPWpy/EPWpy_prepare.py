@@ -31,7 +31,7 @@ class py_prepare(set_dir):
     def prepare_ph(self):
         """ Prepares phonon calculation """
         self.makedir('ph')
-        self.run('cp ph.in','./ph')
+        self.run('ph.in','./ph')
         self.run('./scf/'+str(self.prefix)+'.save','./ph')
 
     def prepare_q2r(self):

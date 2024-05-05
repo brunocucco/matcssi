@@ -64,7 +64,7 @@ class py_run:
         """ Runner for epw1 """
         self.dir=folder 
         nk=int(self.procs)
-        print("running epw with "+str(nk)+' k and ')
+        print("running epw with "+str(nk)+' k')
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
@@ -74,7 +74,7 @@ class py_run:
         """ Runner for epw2 """
         self.dir=folder 
         nk=int(self.procs)
-        print("running epw with "+str(nk)+' k and ')
+        print("running epw with "+str(nk)+' k')
 
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -85,7 +85,7 @@ class py_run:
         """ Runner for epw3 """
         self.dir=folder 
         nk=int(self.procs)
-        print("running epw with "+str(nk)+' k and ')
+        print("running epw with "+str(nk)+' k')
  
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -110,7 +110,7 @@ class py_run:
 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='q2r.x '
+        self.util='q2r.x -in'
         self.runner()
 
     def run_eps(self,folder='./eps',name='eps'):
@@ -132,102 +132,79 @@ class py_run:
     def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
         namein = name+'.in'
         nameout = name+'.out'
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
-        os.chdir(str(folder))       
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        nt, nk = self.set_processors(self.procs)
+        nt = int(nt)
+        nk = int(nk)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
  
         print("running nscf with "+str(nk)+' k and '+str(nt)+" tasks")
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
         if(self.serial):
             p1.wait()
     
     def run_bands(self,folder='./bs',name='bands'):
         """ Runner for bands """
-        self.dir=folder 
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'bands.x -in'
         print("running post-proc bands")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='bands.x -in'
         self.runner()
 
-    def run_matdyn(self,folder='./ph',name='matdyn'):
-        os.chdir(folder)
+    def run_matdyn(self, folder='./ph', name='matdyn'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
         print("running phonon bands calculation")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='matdyn.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
 
-    def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra',name='dos'):
-        if type_run=='nscf':
+    def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra', name='dos'):
+        if type_run == 'nscf':
             folder = './nscf'
         else:
             folder = './nscf_tetra'
-        os.chdir(folder)
+
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'dos.x -in'
         print("running electron DOS calculation")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='dos.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
             
-    def run_pdos(self, type_run='nscf_tetra', folder='./nscf_tetra',name='pdos'):
+    def run_pdos(self,type_run='nscf_tetra',folder='./nscf_tetra',name='pdos'):
         if type_run=='nscf':
             folder = './nscf'
         else:
             folder = './nscf_tetra'
-        os.chdir(folder)
+
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'projwfc.x -in'
         print("running electron PDOS calculation")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='projwfc.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
             
-    def run_fbw(self,folder='./fbw',name='fbw'):
-        nk=int(self.procs)
-        os.chdir(folder)
+    def run_fbw(self, folder='./fbw', name='fbw'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
         print("running FBW calculation")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='epw.x -nk '+str(nk)+' -in '
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
             
-    def run_fbw_mu(self,folder='./fbw_mu',name='fbw_mu'):
-        nk=int(self.procs)
-        os.chdir(folder)
+    def run_fbw_mu(self, folder='./fbw_mu', name='fbw_mu'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
         print("running FBW+mu calculation")
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='epw.x -nk '+str(nk)+' -in '
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        p1 = self.runner()
             
        ################  
 
@@ -300,12 +277,16 @@ class py_run:
     def runner(self):
         """ Main runner """
         os.chdir(self.dir)
-        print(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout)
-        print(os.getcwd())
-        if (self.env == 'mpirun'):
-            self.env=str(self.env)+' -np '+str(self.procs)
 
-        p1=sp.Popen(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout,shell=True)
+        cmd = None
+        if self.env:
+            cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+        else:
+            cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
+
+        print(cmd)
+        print(os.getcwd())
+        p1=sp.Popen(cmd, shell=True)
 
         if(self.serial):
             p1.wait()
@@ -315,7 +296,4 @@ class py_run:
         if(np.sqrt(procs)%2==0):
             return(np.sqrt(procs),np.sqrt(procs))
         else:
-            return(1,procs)					
-
-
-
+            return(1,procs)                    
