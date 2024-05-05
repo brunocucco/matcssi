@@ -75,9 +75,11 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         if ('filqf' in epwin.keys()):
             self.filkf_file=epwin['filqf']
             self.filkf_file=self.filkf_file.replace('\'','')
+
+        if self.filkf_file:
+            self.transfer_file=[self.filkf_file]
  
         self.write_epw(epwin,name)
-        self.transfer_file=[self.filkf_file]
         self.set_home()
 
     def nscf(self,control={},system={},electrons={},ions={},cell={},kpoints={},name='nscf'):

@@ -112,8 +112,7 @@ class py_prepare(set_dir):
     def prepare_epw2(self): 
         """ Prepares a second interpolated epw claculation """
         for file in self.files:
-            if(file !=None):
-                self.run(file,' ./epw')
+            self.run(file,' ./epw')
         self.run('epw2.in','./epw')
 
     def prepare_epw3(self, filename='epw3'):
@@ -133,8 +132,7 @@ class py_prepare(set_dir):
     def prepare_new(self):
         """ Prepares a new run on any type """
         for file in self.files:
-            if(file !=None):
-                self.run(file,self.outfile)
+            self.run(file,self.outfile)
         self.run(self.infile,self.outfile)
 
 
