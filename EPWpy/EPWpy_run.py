@@ -17,7 +17,7 @@ class py_run:
         nt=int(nt)
         nk=int(nk)
         self.dir=folder 
-        print("running scf with "+str(nk)+' k and '+str(nt)+" tasks")
+        print("running scf with "+str(nk)+' nk and '+str(nt)+" tasks")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
@@ -34,7 +34,7 @@ class py_run:
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        print("running nscf with "+str(nk)+' k and '+str(nt)+" tasks")
+        print("running nscf with "+str(nk)+' nk and '+str(nt)+" tasks")
         self.runner()
 
     def run_bs(self,folder='./bs',name='bs'):
@@ -45,7 +45,7 @@ class py_run:
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        print("running bands with "+str(nk)+' k and '+str(nt)+" tasks")
+        print("running bands with "+str(nk)+' nk and '+str(nt)+" tasks")
         self.runner()
 
     def run_ph(self,folder='./ph',name='ph'):
@@ -128,7 +128,7 @@ class py_run:
             p1=self.runner()
 
     ############
-    #### Shashi ######
+    #### Shashi & Jack ######
     def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
         namein = name+'.in'
         nameout = name+'.out'
@@ -140,7 +140,7 @@ class py_run:
         self.fileout = name+'.out'
         self.util = 'pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
  
-        print("running nscf with "+str(nk)+' k and '+str(nt)+" tasks")
+        print("running nscf with "+str(nk)+' nk and '+str(nt)+" tasks")
         p1 = self.runner()
         if(self.serial):
             p1.wait()
