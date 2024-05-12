@@ -13,3 +13,8 @@ examples/*.txt
 examples/*.pyc
 examples/*.dat
 examples/*.in
+examples/si*
+test-suite/si/*
+examples/class*
+test-suite/pseudo/*
+EPWpy/utilities/plot*

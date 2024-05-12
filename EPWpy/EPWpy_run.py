@@ -4,6 +4,8 @@ import subprocess as sp
 
 
 class py_run:
+    """ This is the run class of EPWpy which provides acces to running QE and BGW"""
+
     def __init__(self,procs,env,code):
         self.procs=procs
         self.env=env
@@ -14,156 +16,106 @@ class py_run:
         nt,nk=self.set_processors(self.procs)
         nt=int(nt)
         nk=int(nk)
-        os.chdir(folder)
-        
+        self.dir=folder 
         print("running scf with "+str(nk)+' k and '+str(nt)+" tasks")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
- 
-        if (self.env !='mpirun'):
-            p1=self.runner()
+        self.runner()
 
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-        if(self.serial):
-            p1.wait()
 
     def run_nscf(self,folder='./nscf',name='nscf'):
         namein = name+'.in'
         nameout = name+'.out'
+        self.dir=folder 
         nt,nk=self.set_processors(self.procs)
         nt=int(nt)
         nk=int(nk)
-        os.chdir(str(folder))       
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
- 
         print("running nscf with "+str(nk)+' k and '+str(nt)+" tasks")
-        if (self.env !='mpirun'):
-            p1=self.runner()
+        self.runner()
 
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-        if(self.serial):
-            p1.wait()
- 
     def run_bs(self,folder='./bs',name='bs'):
         nt,nk=self.set_processors(self.procs)
         nt=int(nt)
         nk=int(nk)
-        os.chdir(str(folder))
+        self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         print("running bands with "+str(nk)+' k and '+str(nt)+" tasks")
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
- 
+        self.runner()
+
     def run_ph(self,folder='./ph',name='ph'):
+        """ Runner for phonon """
+        self.dir=folder 
         nt,nk=self.set_processors(self.procs)
         nt=int(nt)
         nk=int(nk)
-        os.chdir(folder)
         print("running ph with "+str(nk)+' k and '+str(nt)+" tasks")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
- 
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
- 
+        self.runner()
+
     def run_epw1(self,folder='./epw',name='epw1'):
+        """ Runner for epw1 """
+        self.dir=folder 
         nk=int(self.procs)
-        os.chdir(folder)
         print("running epw with "+str(nk)+' k and ')
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
- 
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        self.runner()
 
     def run_epw2(self,folder='./epw',name='epw2'):
+        """ Runner for epw2 """
+        self.dir=folder 
         nk=int(self.procs)
-        os.chdir(folder)
         print("running epw with "+str(nk)+' k and ')
 
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
- 
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        self.runner()
  
     def run_epw3(self,folder='./epw',name='epw3'):
+        """ Runner for epw3 """
+        self.dir=folder 
         nk=int(self.procs)
-        os.chdir(folder)
         print("running epw with "+str(nk)+' k and ')
  
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
- 
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-
-    # Bruno addition#
+        self.runner()
+    
     def run_zg(self,folder='./zg',name = 'zg'):
-        os.chdir(folder)
+        """ Runner for ZG """
+        self.dir=folder 
         print("running ZG")
         #sp.Popen('tail -f zg.out',shell=True)
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='zg.x -in '
-
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-
+        self.runner()
 
     def run_q2r(self,folder='./ph', name='q2r'):
-        os.chdir(folder)
+        """ Runner for q2r """
+        self.dir=folder 
+ 
         print("running q2r")
 
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='q2r.x '
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-
-
+        self.runner()
 
     def run_eps(self,folder='./eps',name='eps'):
-        os.chdir(folder)
+        """ Runner for epsilon """
+        self.dir=folder 
         print("running dielectric function calculation")
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -175,23 +127,19 @@ class py_run:
             self.env=str(self.env)+' -np '+str(self.procs)
             p1=self.runner()
 
-        #sp.Popen('tail -f eps.out',shell=True)
-    ############
-    #### Shashi ######
     def run_bands(self,folder='./bs',name='bands'):
-        os.chdir(str(folder))
+        """ Runner for bands """
+        self.dir=folder 
         print("running post-proc bands")
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='bands.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        self.runner()
 
     def run_wannier(self,folder='./wannier',name='win'):
-        os.chdir(folder)
+        """ Runner for Wannier """
+        self.dir=folder 
+        name=name.replace('\'','')
         print("running wannier90")
 
         self.filein=name+'.win'
@@ -203,16 +151,18 @@ class py_run:
         p1=self.runner()
         self.filein=name+'.pw2wan'
         self.fileout=name+'.pw2wan.out'
-        self.util='pw2wannier90.x -in'
+        self.util='pw2wannier90.x -pd .true. -in'
         self.runner()
         self.filein=name
         self.util='wannier90.x'
         self.runner()
         self.serial=serial
+        self.runner()
 
-    ################
     def run_pw2bgw(self,folder=' ',name=None):
-        os.chdir(folder)
+        """ Runner for pw2BGW """
+        self.dir=folder 
+ 
         if(name !=None):
             pw2bgw=name
         else:
@@ -221,11 +171,7 @@ class py_run:
         self.filein=pw2bgw+'.pw2bgw'
         self.fileout=pw2bgw+'.out'
         self.util='pw2bgw.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+self.procs
-            p1=self.runner()
+        self.runner()
 
     def run_epsilon(self,folder=' ',name=None, flavor='cplx'):
 
@@ -239,12 +185,8 @@ class py_run:
         self.filein=eps_file+'.inp'
         self.fileout=eps_file+'.out'
         self.util='epsilon.'+str(flavor)+'.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-  
+        self.runner()
+ 
     def run_sigma(self,folder=' ',name=None,flavor='cplx'):
         os.chdir(folder)
 
@@ -258,15 +200,16 @@ class py_run:
         self.filein=eps_file+'.inp'
         self.fileout=eps_file+'.out'
         self.util='sigma.'+str(flavor)+'.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
- 
+        self.runner()
+
     def runner(self):
-        
+        """ Main runner """
+        os.chdir(self.dir)
         print(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout)
+        print(os.getcwd())
+        if (self.env == 'mpirun'):
+            self.env=str(self.env)+' -np '+str(self.procs)
+
         p1=sp.Popen(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout,shell=True)
 
         if(self.serial):
