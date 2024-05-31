@@ -7,11 +7,13 @@ from EPWpy import *
 from test_extract import *
 import pytest
 
+#QE=cwd+'/build/q-e/bin'
+#QE='/workspace/Sabya/codes/q-e_fix/bin'   
+QE='/work2/09407/smishra9/shared/q-e_dirac/bin'   
+
 def test_scf():
     benchmark=-16.88017346
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun')
@@ -33,8 +35,6 @@ def test_scf():
 def test_nscf():
     benchmark=6.1269
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
@@ -61,12 +61,10 @@ def test_nscf():
 def test_ph():
     benchmark=33.887647624
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -89,12 +87,10 @@ def test_epw():
 
     benchmark=245270.5666
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
