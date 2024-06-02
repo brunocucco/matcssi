@@ -23,9 +23,6 @@ silicon.prepare(4,type_run='scf')
 silicon.run_serial=True
 silicon.run(4,'scf')
 
-print(silicon.Run)
-
-
 silicon.file='si/scf/scf.out'
 
 silicon.get_QE_status()
@@ -36,16 +33,16 @@ silicon.ph(phonons={'fildyn':'\'si.dyn\'',
                     'nq3':2,
                     'fildvscf':'\'dvscf\''})
 silicon.prepare(4,type_run='ph')
-#silicon.run(4,'ph')
+silicon.run(4,'ph')
 silicon.file='si/ph/ph.out'
 
 silicon.get_QE_status()
 
 
+silicon.nscf_file='nscf'
 
-
-silicon.nscf(control={'calculation':'bands'},kpoints={'grid':[4,4,4],'kpoints_type':'crystal'},system={'nbnd':20})
-silicon.prepare(4,type_run='nscf')
+silicon.nscf(control={'calculation':'bands'}, kpoints={'grid':[4,4,4],'kpoints_type':'crystal'},system={'nbnd':20})
+#silicon.prepare(4,type_run='nscf')
 silicon.run_serial=True
 #silicon.run(4,'nscf')
 silicon.file='si/nscf/nscf.out'
@@ -58,6 +55,8 @@ silicon.epw(epwin={'wdata':['\'guiding_centres = .true.\'',
                             '\'num_print_cycles  = 10\'',
                             '\'dis_mix_ratio = 1\'',
                             '\'use_ws_distance = T\''],
+                            'dis_win_max':18,
+                            'dis_froz_max':2,
                             'proj':['\'Si : sp3\''],
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',
@@ -70,14 +69,15 @@ silicon.epw(epwin={'wdata':['\'guiding_centres = .true.\'',
                             'nq2':2,
                             'nq3':2},
             name='epw1')
-#silicon.prefix='si'
-silicon.filkf(path=[[0.5,0.5,0.5],
-        [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
-silicon.prepare(20,type_run='epw1')
+
+#silicon.filkf(path=[[0.5,0.5,0.5],
+ #       [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
+#silicon.prepare(20,type_run='epw1')
 #silicon.run(20,'epw1')
 silicon.file='si/epw/epw1.out'
 silicon.get_EPW_status()
 
+#silicon.env = 'mpirun'
 
 silicon.epw(epwin={'elph':'.true.',
                    'epbwrite':'.false.',
@@ -91,9 +91,9 @@ silicon.epw(epwin={'elph':'.true.',
                    'omegastep':0.05,
                    'lindabs':'.true.',
                    'eig_read':'.false.',
-                   'nkf1':8,
-                   'nkf2':8,
-                   'nkf3':8,
+                   'nkf1':4,
+                   'nkf2':4,
+                   'nkf3':4,
                    'nqf1':2,
                    'nqf2':2,
                    'nqf3':2,  
@@ -109,10 +109,12 @@ silicon.epw(epwin={'elph':'.true.',
                    'nk3':4,
                    'nq1':2,
                    'nq2':2,
-                   'nq3':2},
+                   'nq3':2,
+                   'refresh': None},
             name='epw2')
+
 silicon.prepare(20,type_run='epw2')
-#silicon.run(20,type_run='epw2')
+silicon.run(4,type_run='epw2')
 
 silicon.file='si/epw/epw2.out'
 
@@ -120,17 +122,17 @@ silicon.get_EPW_status()
 
 ###### GW Calculation #######
 silicon.code='/workspace/Sabya/codes/BGW/BerkeleyGW-3.1.0/bin'
-
+"""
 silicon.GW(GW={'nbnd':20})
-silicon.run(16,'GW')
+#silicon.run(16,'GW')
 
 silicon.epsilon(epsilon={'restart':' ', 'degeneracy_check_override':' '})
-silicon.run(16,'epsilon')
+#silicon.run(16,'epsilon')
 
 
 silicon.sigma(sigma={'band_index_min': 4,'band_index_max':12})
-silicon.run(16,'sigma')
-
+#silicon.run(16,'sigma')
+"""
 #silicon.code='/workspace/Sabya/codes/BGW/BerkeleyGW-3.1.0/bin'
 #
 

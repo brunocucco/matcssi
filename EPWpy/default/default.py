@@ -17,7 +17,7 @@ pw_bands={'prefix':'\'si\'',
                    'lsym': '.false.'}
 iondynamics=False
 celldynamics=False
-pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
+pw_atomic_species={'pseudo':[],'mass':[],'atomic_species':[]}
 atomic_pos=np.zeros((pw_system['nat'],3),dtype=float)
 atomic_pos[0,:]=0.00
 atomic_pos[1,:]=0.25    
@@ -46,9 +46,9 @@ nq2=ph_params['nq3']
 nq3=ph_params['nq3']
 
 epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
-        'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
+        'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.false.','epbread':'.false.',
         'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'\'crystal\'',
-        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
+        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':None,'dis_froz_max':None,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
 
@@ -62,7 +62,8 @@ eps_inputpp={'prefix':pw_control['prefix'],'outdir':pw_control['outdir'],'calcul
 eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.03','wmin':'0.2','wmax':'4.5','nw':'600','shift':'0.0'}
 
 wannier_params={'num_iter':100}
-pw2wann_params={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.true.'}
+pw2wann_params={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.false.'}
+
 BGW_init={'nbnd':100,'shift':[0.0,0.0,0.001],'grid_co':[6,6,6],'grid_fi':[6,6,6]}
 BGW_epsilon={'frequency_dependence': 0,'epsilon_cutoff':25}
 BGW_sigma={'screening_semiconductor': ' '}

@@ -30,7 +30,7 @@ def test_nscf():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np 1')
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
     silicon.prepare(1,type_run='scf')
@@ -73,16 +73,18 @@ def test_epw():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np 1')
     
     silicon.run_serial=True 
-    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+    silicon.scf(electrons={'conv_thr':'1E-11'},
+                kpoints={'kpoints':[[3,3,3]]},
+                control = {'calculation':'\'scf\''})
     silicon.prepare(1,type_run='scf')
     silicon.run(1,'scf')
     silicon.ph(phonons={'nq1':2,'nq2':2,'nq3':2})
     silicon.prepare(1,type_run='ph')
     silicon.run(1,type_run='ph')
-    silicon.nscf(kpoints={'grid':[4,4,4],'kpoints_type': 'crystal'},system={'nbnd':12})
+    silicon.nscf(kpoints={'grid':[4,4,4],'kpoints_type': 'crystal'},control={'calculation':'\bands\''},system={'nbnd':12})
     silicon.prepare(1,type_run='nscf')
     silicon.run(1,type_run='nscf')
     
@@ -158,7 +160,7 @@ def test_epw():
     T_F=match_benchmark(benchmark,eps_sum,thr=1E4)
     if(T_F == False):
         print('difference in benchmark data',abs(eps_sum-benchmark))
-        print('benchmark data',abs(eps_sum))
+        print('epw run data',abs(eps_sum))
  
     assert(T_F)==True
 

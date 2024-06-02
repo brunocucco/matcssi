@@ -1,5 +1,5 @@
 build:epwpy:
-  tags: [docker]
+  tags: [saas-linux-medium-amd64]
   image: ubuntu:18.04
   script:
     - apt-get -qq update
@@ -8,7 +8,7 @@ build:epwpy:
     - apt-get -yq install mpich python3-pip
     - ln -sf /usr/bin/python3.8 /usr/bin/python3
     - which python3
-    - pip3 install cython pytest requests
+    - pip3 install cython pytest requests alive_progress
     - python3 -m pip install numpy==1.18.5
     - cd test-suite
     - mkdir build 
@@ -22,7 +22,7 @@ build:epwpy:
     - cd ../../
     - mkdir /tmp/save
     - make test
-    - make clean 
+    - make clean_cluster 
     #- #./configure
     #- #make epw -j 2
     #- #export OMP_NUM_THREADS=1

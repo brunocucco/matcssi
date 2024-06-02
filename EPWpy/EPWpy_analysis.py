@@ -53,6 +53,7 @@ class py_analysis:
             _,eps_real,_,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
         self.set_home()
         return(eps_real)
+
     @property
     def nr(self,type_run='indabs'):
 
@@ -100,6 +101,7 @@ class py_analysis:
         self.set_home()
 
         return(omega)
+
     @property
     def inv_tau(self):
         self.set_work()
