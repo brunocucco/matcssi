@@ -7,6 +7,7 @@ from EPWpy import *
 from test_extract import *
 import pytest
 
+
 def test_scf():
     benchmark=-16.88017346
     cwd=os.getcwd()
@@ -20,7 +21,9 @@ def test_scf():
             code=QE,env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
  
-    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+    silicon.scf(electrons={'conv_thr':'1E-11'},
+                kpoints={'kpoints':[[3,3,3]]},
+                control={'calculation':'\'scf\''})
     silicon.prepare(1,type_run='scf')
     silicon.run(1,'scf')
 
@@ -28,6 +31,7 @@ def test_scf():
    
     tot_energy=extract_total_energy(cwd+'/si/scf/scf.out')
     T_F=match_benchmark(benchmark,tot_energy)
+    del silicon
     assert(T_F)==True
     
 def test_nscf():
@@ -44,7 +48,9 @@ def test_nscf():
             code=QE,env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
  
-    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+    silicon.scf(electrons={'conv_thr':'1E-11'},
+                kpoints={'kpoints':[[3,3,3]]},
+                control={'calculation':'\'scf\''}) 
     silicon.prepare(1,type_run='scf')
     silicon.run(1,'scf')
     silicon.nscf(kpoints={'grid':[6,6,6],'kpoints_type': 'crystal'})
@@ -53,7 +59,7 @@ def test_nscf():
   
     cwd=os.getcwd()
     HUMO=extract_HUMO(cwd+'/si/nscf/nscf.out')
-    
+    del silicon    
     T_F=match_benchmark(benchmark,HUMO)
     assert(T_F)==True
 
@@ -72,7 +78,10 @@ def test_ph():
             code=QE,env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
  
-    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+    silicon.scf(electrons={'conv_thr':'1E-11'},
+                kpoints={'kpoints':[[3,3,3]]},
+                control={'calculation':'\'scf\''}) 
+
     silicon.prepare(1,type_run='scf')
     silicon.run(1,'scf')
     silicon.ph(phonons={'nq1':2,'nq2':2,'nq3':2})
@@ -81,33 +90,35 @@ def test_ph():
 
     cwd=os.getcwd()
     eps=extract_dielectric(cwd+'/si/ph/ph.out')
-    
+    del silicon    
     T_F=match_benchmark(benchmark,eps)
     assert(T_F)==True
 
 def test_epw():
 
-    benchmark=245270.5666
+    benchmark = 137610.5959
+
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     QE='/workspace/Sabya/codes/q-e_fix/bin'   
- 
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun -np 4')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
-    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
+    silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]},
+                control={'calculation':'\'scf\''}) 
+ 
     silicon.prepare(1,type_run='scf')
-    silicon.run(1,'scf')
+    silicon.run(4,'scf')
     silicon.ph(phonons={'nq1':2,'nq2':2,'nq3':2})
     silicon.prepare(1,type_run='ph')
-    silicon.run(1,type_run='ph')
-    silicon.nscf(kpoints={'grid':[4,4,4],'kpoints_type': 'crystal'},system={'nbnd':12})
+    silicon.run(4,type_run='ph')
+    silicon.nscf(kpoints={'grid':[4,4,4],'kpoints_type': 'crystal'},control={'calculation':'\'bands\''},system={'nbnd':12})
     silicon.prepare(1,type_run='nscf')
-    silicon.run(1,type_run='nscf')
+    silicon.run(4,type_run='nscf')
     
     silicon.epw(epwin={'wdata':['\'guiding_centres = .true.\'',
                             '\'dis_num_iter = 100\'',
@@ -131,7 +142,7 @@ def test_epw():
            [0,0,0],[0.5,0.5,0.5]],length=[51,51])
     silicon.prepare(1,type_run='epw1')
 
-    silicon.run(1,'epw1')
+    silicon.run(4,'epw1')
 
     silicon.epw(epwin={'elph':'.true.',
                    'epbwrite':'.false.',
@@ -168,7 +179,7 @@ def test_epw():
 
     silicon.prepare(1,type_run='epw2')
 
-    silicon.run(1,type_run='epw2')
+    silicon.run(4,type_run='epw2')
 
     cwd=os.getcwd()
     eps=extract_epsilon(cwd+'/si/epw/epsilon2_indabs_300.0K.dat')
