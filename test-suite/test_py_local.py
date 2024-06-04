@@ -7,16 +7,15 @@ from EPWpy import *
 from test_extract import *
 import pytest
 
-#QE=cwd+'/build/q-e/bin'
-#QE='/workspace/Sabya/codes/q-e_fix/bin'   
-QE='/work2/09407/smishra9/shared/q-e_dirac/bin'   
+QE=cwd+'/build/q-e/bin'
+QE='/workspace/Sabya/codes/q-e_fix/bin'   
 
 def test_scf():
     benchmark=-16.88017346
     cwd=os.getcwd()
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -38,7 +37,7 @@ def test_nscf():
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -64,7 +63,7 @@ def test_ph():
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -90,7 +89,7 @@ def test_epw():
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -110,6 +109,8 @@ def test_epw():
                             '\'num_print_cycles  = 10\'',
                             '\'dis_mix_ratio = 1\'',
                             '\'use_ws_distance = T\''],
+                            'dis_win_max':'18',
+                            'dis_froz_max':'10',
                             'nbndsub': '8',
                             'proj':['\'Si : sp3\''],
                             'band_plot':'.true.',
@@ -135,7 +136,6 @@ def test_epw():
                    'epbread':'.false.',
                    'epwwrite': '.false.',
                    'epwread':'.true.',
-                   'nbndsub': '8',
                    'wannierize':'.false.',
                    'omegamin':0.05,
                    'omegamax':4.0,

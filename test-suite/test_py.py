@@ -96,6 +96,8 @@ def test_epw():
                             'filkf':'\'LGX.txt\'',
                             'filqf':'\'LGX.txt\'',
                             'eig_read':'false', 
+                            'dis_win_max':'18',
+			    'dis_froz_max':'10',
                             'nbndsub' : '8', 
                             'nk1':4,
                             'nk2':4,
