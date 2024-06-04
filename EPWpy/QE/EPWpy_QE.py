@@ -204,12 +204,22 @@ class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.set_work()
         self.write_bands(bands=bands,name=name)
         self.set_home()
+        
+    def nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        self.set_work()
+        self.write_nscf2supercond(nscf2supercond=nscf2supercond,name=name)
+        self.set_home()
 
     def matdyn(self,matdyn={},kpoints={},name='matdyn'):
         self.set_work()
         for key in kpoints.keys():
             self.matdyn_kpoints[key]=kpoints[key]
         self.write_matdyn(matdyn=matdyn,name=name)
+        self.set_home()
+        
+    def phdos(self,phdos={},name='phdos'):
+        self.set_work()
+        self.write_phdos(phdos=phdos,name=name)
         self.set_home()
 
     def dos(self,dos={},name='dos'):

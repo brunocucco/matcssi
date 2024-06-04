@@ -10,7 +10,7 @@ class py_run:
         self.procs=procs
         self.env=env
         self.code=code
-        self.serial=False
+        self.serial=True
 
     def run_scf(self,folder='./scf',name='scf'):
         nt,nk=self.set_processors(self.procs)
@@ -153,6 +153,15 @@ class py_run:
         self.util = 'bands.x -in'
         print("running post-proc bands")
         self.runner()
+        
+    def run_nscf2supercond(self,folder='./nscf',name='nscf2supercond'):
+        """ Runner for nscf2supercond """
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = '../EPW/bin/nscf2supercond.x -in'
+        print("running nscf2supercond to extract eigen energies")
+        self.runner()
 
     def run_matdyn(self, folder='./ph', name='matdyn'):
         self.dir = folder
@@ -160,6 +169,14 @@ class py_run:
         self.fileout = name+'.out'
         self.util = 'matdyn.x -in'
         print("running phonon bands calculation")
+        p1 = self.runner()
+        
+    def run_phdos(self, folder='./ph', name='phdos'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
+        print("running phonon dos calculation")
         p1 = self.runner()
 
     def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra', name='dos'):
@@ -204,6 +221,33 @@ class py_run:
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
         print("running FBW+mu calculation")
+        p1 = self.runner()
+        
+    def run_epw_outerbands(self, folder='./epw_outerbands', name='epw_outerbands'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running epw calculation with Coulomb correction")
+        p1 = self.runner()
+        
+    def run_nesting(self, folder='./nesting', name='nesting'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running nesting function calculation")
+        p1 = self.runner()
+        
+    def run_phselfen(self, folder='./phselfen', name='phselfen'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running phonon selfenenergy calculation")
         p1 = self.runner()
             
        ################  

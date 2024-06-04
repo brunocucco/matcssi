@@ -15,6 +15,10 @@ pw_bands={'prefix':'\'si\'',
                   'outdir':pw_control['outdir'],
                    'filband': '\'bands.dat\'',
                    'lsym': '.false.'}
+nscf_supercond={'prefix':'\'si\'',
+            'outdir':pw_control['outdir'],
+            'filband': '\'bands.dat\''}
+
 iondynamics=False
 celldynamics=False
 pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
@@ -47,9 +51,9 @@ nq3=ph_params['nq3']
 
 epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
         'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
-        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'\'crystal\'',
-        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
-        'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1, 'ephwrite':'.false.',
+        'use_ws':'.false.','wannierize':'.true.','num_iter':500,'iprint': 2, 
+        'fsthick':1.2, 'temps':1,'degaussw':0.05,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
 
 q2r_params={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
@@ -82,6 +86,12 @@ matdyn_input={'asr': '\'crystal\'',
                       'q_in_cryst_coord': '.true.',
                       'dos': '.false.'}
 matdyn_kpoints={}
+
+phdos_input={'asr': '\'crystal\'',
+                      'mass':pw_atomic_species['mass'],
+                      'flfrc':q2r_params['flfrc'],
+                      'flfrq':str(pw_control['prefix'][:-1])+'.freq\'',
+                      'dos': '.true.'}
 
 dos_input={'prefix':pw_control['prefix']}
 pdos_input={'prefix':pw_control['prefix']}

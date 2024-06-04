@@ -144,6 +144,8 @@ class write_files:
             f.write('/')
             
         f.close()
+        
+     #### Shashi ####
 
     def write_bands(self,bands={},name='bands'):
         with open(str(name)+'.in','w') as f:
@@ -155,6 +157,19 @@ class write_files:
                     f.write('\n')
             for key in bands.keys():
                     f.write(str(key)+' = '+str(bands[key]))
+                    f.write('\n')
+            f.write('/')
+            
+    def write_nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&BANDS\n')
+            for key in self.nscf_supercond.keys():
+                if(key not in nscf2supercond.keys()):
+                    f.write(str(key)+' = '+str(self.nscf_supercond[key]))
+                    f.write('\n')
+            for key in nscf2supercond.keys():
+                    f.write(str(key)+' = '+str(nscf2supercond[key]))
                     f.write('\n')
             f.write('/')
 
@@ -185,6 +200,26 @@ class write_files:
                         f.write(str(np.array(self.matdyn_kpoints['kpoints'])[i,j]))
                         f.write(' ')
                     f.write('\n')
+        f.close()
+        
+        
+    def write_phdos(self,phdos={},name='phdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&input\n')
+            for key in self.phdos_input.keys():
+                if (key not in phdos.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.phdos_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.phdos_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.phdos_input[key]))
+                        f.write('\n')
+            for key in phdos.keys():
+                    f.write(str(key)+' = '+str(phdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
         f.close()
 
     def write_dos(self, dos={}, name='dos'):

@@ -88,9 +88,17 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             self.prep.prepare_bands()
             self.set_home()
+        elif(type_run=='nscf2supercond'):
+            self.set_work()
+            self.prep.prepare_nscf2supercond()
+            self.set_home()
         elif(type_run=='matdyn'):
             self.set_work()
             self.prep.prepare_matdyn()
+            self.set_home()
+        elif(type_run=='phdos'):
+            self.set_work()
+            self.prep.prepare_phdos()
             self.set_home()
         elif(type_run=='nscf_tetra'):
             self.set_work()
@@ -112,7 +120,19 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             self.prep.prepare_fbw_mu()
             self.set_home()
-
+        elif(type_run=='nesting'):
+            self.set_work()
+            self.prep.prepare_nesting()
+            self.set_home()
+        elif(type_run=='phselfen'):
+            self.set_work()
+            self.prep.prepare_phselfen()
+            self.set_home()
+        elif(type_run=='epw_outerbands'):
+            self.set_work()
+            self.prep.prepare_outerbands()
+            self.set_home()
+     ###############
 
     def run(self,procs,type_run='scf',infile='epw3'):
         self.run_QE=py_run(procs,self.env,self.code)
@@ -167,9 +187,17 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             self.run_QE.run_bands()
             self.set_home()
+        elif(type_run=='nscf2supercond'):
+            self.set_work()
+            self.run_QE.run_nscf2supercond()
+            self.set_home()
         elif(type_run=='matdyn'):
             self.set_work()
             self.run_QE.run_matdyn()
+            self.set_home()
+        elif(type_run=='phdos'):
+            self.set_work()
+            self.run_QE.run_phdos()
             self.set_home()
         elif(type_run=='dos'):
             self.set_work()
@@ -186,6 +214,18 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
         elif(type_run=='fbw_mu'):
             self.set_work()
             self.run_QE.run_fbw_mu()
+            self.set_home()
+        elif(type_run=='nesting'):
+            self.set_work()
+            self.run_QE.run_nesting()
+            self.set_home()
+        elif(type_run=='phselfen'):
+            self.set_work()
+            self.run_QE.run_phselfen()
+            self.set_home()
+        elif(type_run=='epw_outerbands'):
+            self.set_work()
+            self.run_QE.run_epw_outerbands()
             self.set_home()
         ############################
         elif(type_run=='wannier'):

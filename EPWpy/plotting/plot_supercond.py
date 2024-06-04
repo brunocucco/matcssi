@@ -144,7 +144,273 @@ def phonon_plot(prefix, xticks):
     # Show figure
     plt.show()
     plt.close()
+    
+##### get the q-path for phonon selfenergy and nesting function plot
+def get_qpath(prefix, input_file=None, output_file=None, pattern=None):
+    """
+    Processes the input file to find lines matching the pattern,
+    writes them to the output file, appends 1/number_of_lines to each line.
 
+    Parameters:
+    - prefix (str): The prefix for the default file names.
+    - input_file (str, optional): The path to the input file. Defaults to None.
+    - output_file (str, optional): The path to the output file. Defaults to None.
+    - pattern (str, optional): The regex pattern to search for. Defaults to None.
+
+    Returns:
+    None
+    """
+    # Set default file paths if not provided
+    if input_file is None:
+        input_file = f"{prefix}/ph/{prefix}.freq"
+    if output_file is None:
+        output_file = f"{prefix}/ph/{prefix}_band.kpt"
+        
+    if pattern is None:
+        pattern = r'\s{10}'  # The pattern to grep for (exactly 10 whitespace characters)
+    
+    # Step 1: Read lines from input_file that contain the pattern
+    with open(input_file, 'r') as infile:
+        lines = [line for line in infile if re.search(pattern, line)]
+    
+    # Step 2: Calculate 1/number_of_lines 
+    number_of_lines = len(lines)
+    if number_of_lines > 0:
+        value_to_append = round(1 / number_of_lines, 8)
+    else:
+        value_to_append = 0  # To handle the case where no lines match the pattern
+
+    # Step 3: Write the header line and the modified lines to the output file
+    with open(output_file, 'w') as outfile:
+        outfile.write(f"{number_of_lines} Cartesian\n")  # Write the header line
+        for line in lines:
+            outfile.write(f"{line.strip()} {value_to_append:.8f}\n")  # Write modified lines
+
+    # Step 4: Check if the file was created and modified successfully
+    if os.path.exists(output_file):
+        print(f"File {output_file} has been created successfully.")
+    else:
+        print(f"Error: File {output_file} was not created.")
+
+### extract the nesting function from std.out file
+def extract_nesting(prefix, input_file=None, output_file=None, pattern=None):
+    """
+    Generates the prefix.nesting_fn file by extracting lines from epw4.out that
+    match the pattern 'Nesting function (q)= ', extracting the 4th field,
+    numbering the lines, and writing to pb.nesting_fn.
+    """
+    # Set default file paths if not provided
+    if input_file is None:
+        input_file = f"{prefix}/nesting/nesting.out"
+    if output_file is None:
+        output_file = f"{prefix}/nesting/{prefix}.nesting_fn"
+    if pattern is None:
+        pattern = re.compile(r'Nesting function \(q\)= ')  
+        
+    # Open the output file in write mode
+    with open(output_file, 'w') as outfile:
+        # Write the header
+        outfile.write("#iq Nesting function (q)\n")
+        
+        # Open the input file and process lines
+        with open(input_file, 'r') as infile:
+            lines = infile.readlines()
+        
+        # Filter and process matching lines
+        filtered_lines = []
+        for line in lines:
+            if pattern.search(line):
+                # Extract the 4th field
+                fields = line.split()
+                if len(fields) >= 4:
+                    filtered_lines.append(fields[3])
+        
+        # Write the filtered lines with numbering
+        for idx, value in enumerate(filtered_lines, start=1):
+            outfile.write(f"{idx} {value}\n")
+            
+### plot nesting function ####
+def nesting_plot(prefix, xticks, phononData=None, nestData=None):
+    
+    fig = plt.figure(figsize=(4.5, 3.0))
+    ax1 = fig.add_subplot(111)
+    # Load data from file
+    ## get the x-coordinates from phonon freq data
+    if phononData is None:
+        phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
+    
+    qPoints = phononData[:, 0]
+    if nestData is None:
+        nestData = np.loadtxt(f'./{prefix.lower()}/nesting/{prefix.lower()}.nesting_fn', skiprows=1)
+    nest = nestData[:, 1] * 0.01
+
+    ax1.plot(qPoints, nest, linestyle='-', marker='o', markersize = 2, c='b') # 0.001 is abribtrary
+
+    # Set the axis limits
+    windowFactor = 1.05
+    ax1.set_xlim(0, qPoints[-1])
+    ax1.set_ylim(0, np.max(nest) * windowFactor)
+    ax1.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax1.set_ylabel(r'$f_{nest} \,(\mathbf{q})$ (arb. units)')
+
+    # Label high-symmetry points
+    ax1.set_xticks(get_sym_points(prefix), xticks)
+    ax1.grid(visible=True, axis='x')
+    if ax1.get_ylim()[0] != 0 :
+        ax1.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+     
+    # Save figure to PDF
+    plt.savefig(f"./{prefix}_nesting.pdf")
+
+    # Show figure
+    plt.show()
+    plt.close()
+    
+### plot lambda function ####
+def lambdaq_plot(prefix, xticks, phononData=None, temps=None):
+    
+    ## get the x-coordinates from phonon freq data
+    if phononData is None:
+        phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
+    
+    qPoints = phononData[:, 0]
+    if temps is None:
+        temps = 1
+    lamq = np.loadtxt(f'./{prefix.lower()}/phselfen/lambda.phself.{temps}.000K', skiprows=4)
+    
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 4.0), sharey=True)
+    fig.subplots_adjust(wspace=0.08)
+    # Set the axis limits
+    windowFactor = 1.05
+
+    ax1.plot(qPoints, lamq[:, 1], linestyle='-', c='b') 
+    ax1.set_xlim(0, qPoints[-1])
+    #ax1.set_ylim(0, np.max(lamq[:, 1]) * windowFactor)
+    ax1.set_ylim(0, 1.5)
+    ax1.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax1.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
+    ax1.set_title(r'$\nu = 1$')
+    # Label high-symmetry points
+    ax1.set_xticks(get_sym_points(prefix), xticks)
+    ax1.grid(visible=True, axis='x')
+    if ax1.get_ylim()[0] != 0 :
+        ax1.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+        
+    ax2.plot(qPoints, lamq[:, 2], linestyle='-', c='b') 
+    ax2.set_xlim(0, qPoints[-1])
+    ax2.set_title(r'$\nu = 2$')
+    # Label high-symmetry points
+    ax2.set_xticks(get_sym_points(prefix), xticks)
+    ax2.grid(visible=True, axis='x')
+    if ax2.get_ylim()[0] != 0 :
+        ax2.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+        
+    ax3.plot(qPoints, lamq[:, 3], linestyle='-', c='b') 
+    ax3.set_xlim(0, qPoints[-1])
+    ax3.set_title(r'$\nu = 3$')
+    # Label high-symmetry points
+    ax3.set_xticks(get_sym_points(prefix), xticks)
+    ax3.grid(visible=True, axis='x')
+    if ax3.get_ylim()[0] != 0 :
+        ax3.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+     
+    # Save figure to PDF
+    plt.savefig(f"./{prefix}_lambdaq.pdf")
+
+    # Show figure
+    plt.show()
+    plt.close()
+    
+ ##combined plot nesting and lamda_q
+
+def combined_plot(prefix, xticks, phononData=None, nestData=None, temps=None):
+    """
+    Generates a combined plot with 2x2 subplots.
+    First subplot: Nesting function
+    Second, Third, and Fourth subplots: Lambda function for different modes
+    """
+    if phononData is None:
+        phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
+    
+    qPoints = phononData[:, 0]
+    
+    if nestData is None:
+        nestData = np.loadtxt(f'./{prefix.lower()}/nesting/{prefix.lower()}.nesting_fn', skiprows=1)
+    nest = nestData[:, 1] * 0.01
+
+    if temps is None:
+        temps = 1
+    lamq = np.loadtxt(f'./{prefix.lower()}/phselfen/lambda.phself.{temps}.000K', skiprows=4)
+    
+    # Create a 2x2 subplot layout
+    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 10))
+
+    # Plot the nesting function
+    ax1.plot(qPoints, nest, linestyle='-', marker='o', markersize=2, c='b')
+    ax1.set_xlim(0, qPoints[-1])
+    ax1.set_ylim(0, np.max(nest) * 1.05)
+    ax1.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax1.set_ylabel(r'$f_{nest} \,(\mathbf{q})$ (arb. units)')
+    ax1.set_xticks(get_sym_points(prefix))
+    ax1.set_xticklabels(xticks)
+    ax1.grid(visible=True, axis='x')
+    if ax1.get_ylim()[0] != 0:
+        ax1.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+    ax1.set_title('Nesting Function')
+
+    # Plot the lambda function for mode 1
+    ax2.plot(qPoints, lamq[:, 1], linestyle='-', marker='o', markersize=2, c='b')
+    ax2.set_xlim(0, qPoints[-1])
+    ax2.set_ylim(0, 1.5)
+    ax2.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax2.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
+    ax2.set_xticks(get_sym_points(prefix))
+    ax2.set_xticklabels(xticks)
+    ax2.grid(visible=True, axis='x')
+    if ax2.get_ylim()[0] != 0:
+        ax2.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+    ax2.set_title(r'$\nu = 1$')
+
+    # Plot the lambda function for mode 2
+    ax3.plot(qPoints, lamq[:, 2], linestyle='-', marker='o', markersize=2, c='b')
+    ax3.set_xlim(0, qPoints[-1])
+    ax3.set_ylim(0, 1.5)
+    ax3.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax3.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
+    ax3.set_xticks(get_sym_points(prefix))
+    ax3.set_xticklabels(xticks)
+    ax3.grid(visible=True, axis='x')
+    if ax3.get_ylim()[0] != 0:
+        ax3.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+    ax3.set_title(r'$\nu = 2$')
+
+    # Plot the lambda function for mode 3
+    ax4.plot(qPoints, lamq[:, 3], linestyle='-', marker='o', markersize=2, c='b')
+    ax4.set_xlim(0, qPoints[-1])
+    ax4.set_ylim(0, 1.5)
+    ax4.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+    ax4.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
+    ax4.set_xticks(get_sym_points(prefix))
+    ax4.set_xticklabels(xticks)
+    ax4.grid(visible=True, axis='x')
+    if ax4.get_ylim()[0] != 0:
+        ax4.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+    ax4.set_title(r'$\nu = 3$')
+
+    # Set the title for the entire figure
+    #fig.suptitle('Nesting Function and Lambda Function Subplots', fontsize=16)
+    
+    # Adjust layout to prevent overlap
+    plt.tight_layout()
+    plt.subplots_adjust(top=0.9)
+    
+    # Save figure to PDF
+    plt.savefig(f"./{prefix}_combined_plot.pdf")
+
+    # Show figure
+    plt.show()
+    plt.close()
+    
 #### Isotropic gap (real and imaginary)
 def gap_iso_real_imag(prefix, home, temp=0.3, font=12):
     os.chdir(home)
@@ -432,7 +698,7 @@ def gap_iso_fsr_and_fbw(prefix, home, tempmax, font=12):
     plt.show()
 
     
-def max_eig_temp(prefix, home, filename, font=12):
+def max_eig_temp(prefix, home, filename, nstemp = 21, font=12):
     os.chdir(home)
     #os.chdir(f'./{prefix}/epw')
 
@@ -440,7 +706,7 @@ def max_eig_temp(prefix, home, filename, font=12):
         lines = f.readlines()
         for index, line in enumerate(lines):
             if "eigenvalue  " in line:
-                temp_vs_eig_lines=lines[index+2:index+17]
+                temp_vs_eig_lines=lines[index+2:index+2+nstemp]
     temp_vs_maxeigen = np.zeros((len(temp_vs_eig_lines),2))
     for i in range(len(temp_vs_eig_lines)):
         temp_vs_maxeigen[i][0] = float(temp_vs_eig_lines[i][9:17])
@@ -466,21 +732,21 @@ def max_eig_temp(prefix, home, filename, font=12):
 
 def plot_lambda(prefix, home, font=12):
     os.chdir(home)
-    lam, rho = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_pairs", unpack=True, skiprows=1)
+    lam, rho, rho_not = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_pairs", unpack=True, skiprows=2)
     lam_pair = np.column_stack((lam,rho))
 
-    lam, rho = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_k_pairs", unpack=True, skiprows=1)
+    lam, rho, rho_not = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_k_pairs", unpack=True, skiprows=2)
     lam_k_pair = np.column_stack((lam,rho))
 
-    fig = plt.figure(figsize=(10.5, 4.5))
+    fig = plt.figure(figsize=(10.5, 3.5))
     ax1 = fig.add_subplot(1,2,1)
     ax2 = fig.add_subplot(1,2,2)
 
     ax1.plot(lam_pair[:,0], lam_pair[:,1], c='k', label=r'$\rho(\lambda_{nk, mk+q})$')
-    ax1.fill(lam_pair[:,0], lam_pair[:,1], 'gray', alpha=0.5)
+    ax1.fill_between(lam_pair[:,0], lam_pair[:,1], 'gray', alpha=0.5)
     ax1.tick_params(axis="x", labelsize=font)
     ax1.tick_params(axis="y", labelsize=font)
-    ax1.set_xlim(0,max(lam_pair[:,0]))
+    ax1.set_xlim(0,6)
     ax1.set_ylim(0,max(lam_pair[:,1]))
     ax1.tick_params(axis="y", labelsize=font)
     ax1.tick_params(axis="x", labelsize=font)
@@ -489,7 +755,7 @@ def plot_lambda(prefix, home, font=12):
     ax1.set_xlabel(r'$\lambda_{nk, mk+q}$',fontsize=font)
 
     ax2.plot(lam_k_pair[:,0], lam_k_pair[:,1], c='k', label=r'$\rho(\lambda_{nk})$')
-    ax2.fill(lam_k_pair[:,0], lam_k_pair[:,1], 'gray', alpha=0.5)
+    ax2.fill_between(lam_k_pair[:,0], lam_k_pair[:,1], 'gray', alpha=0.5)
     ax2.set_xlim(0,max(lam_k_pair[:,0]))
     ax2.set_ylim(0,max(lam_k_pair[:,1]))
     ax2.tick_params(axis="y", labelsize=font)
@@ -501,22 +767,19 @@ def plot_lambda(prefix, home, font=12):
     plt.show()
     
 ### a2f plot ###
-def plot_a2f(prefix, home, font=12):
+def plot_a2f(prefix, home, nqsmear = 10, font=12):
     os.chdir(home)
     #dataset
-    #a2f = np.loadtxt(f"./{prefix}/epw/{prefix}.a2f", skiprows=1, max_rows=500, usecols=(0,1,11))
-    a2f = np.loadtxt(f"./{prefix}/epw/{prefix}.a2f", skiprows=1, max_rows=500, usecols=(0,1,11))
+    a2f = np.loadtxt(f"./{prefix}/epw/{prefix}.a2f", skiprows=1, max_rows=500)
 
     fig = plt.figure(figsize=(4.5, 3.5))
     ax1 = fig.add_subplot(1,1,1)
 
     ax1.set_xlabel(r'$\omega$ (meV)')
     ax1.set_xlim(0,max(a2f[:,0]))
-    ax1.set_ylim(0,max(a2f[:,1])+0.25)
+    ax1.set_ylim(0,max(a2f[:,nqsmear+1])+0.25)
     ax1.plot(a2f[:,0], a2f[:,1], color='k', label=r'$\alpha^2F(\omega)$')
-    ax1.plot(a2f[:,0], a2f[:,2], color='r', label=r'$\lambda$')
-#     ax1.plot(a2f[:,0], a2f[:,1], color='k', label=r'$\alpha^2F(\omega)$')
-#     ax1.plot(a2f[:,0], a2f[:,2], color='r', label=r'$\lambda$')
+    ax1.plot(a2f[:,0], a2f[:,nqsmear+1], color='r', label=r'$\lambda$')
     ax1.legend()
     ax1.tick_params(axis="y", labelsize=font)
     ax1.tick_params(axis="x", labelsize=font)
@@ -525,17 +788,80 @@ def plot_a2f(prefix, home, font=12):
     plt.savefig(f"./{prefix}_a2f_plot.pdf")
     plt.show()
     
+
+## combined lambda aniso and isotropic plots
+
+def plot_lamda_aniso_iso(prefix, home, nqsmear=10, font=12):
+    os.chdir(home)
+    
+    # Load lambda pair data
+    lam, rho, rho_not = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_pairs", unpack=True, skiprows=2)
+    lam_pair = np.column_stack((lam, rho))
+
+    lam, rho, rho_not = np.loadtxt(f"./{prefix}/epw/{prefix}.lambda_k_pairs", unpack=True, skiprows=2)
+    lam_k_pair = np.column_stack((lam, rho))
+    
+    # Load a2F data
+    a2f = np.loadtxt(f"./{prefix}/epw/{prefix}.a2f", skiprows=1, max_rows=500)
+    
+    # Create a 1x3 subplot layout
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(15, 4.0))
+
+    # Plot lambda pairs
+    ax1.plot(lam_pair[:, 0], lam_pair[:, 1], c='k', label=r'$\rho(\lambda_{nk, mk+q})$')
+    ax1.fill_between(lam_pair[:, 0], lam_pair[:, 1], 'gray', alpha=0.5)
+    ax1.tick_params(axis="x", labelsize=font)
+    ax1.tick_params(axis="y", labelsize=font)
+    ax1.set_xlim(0, 6)
+    ax1.set_ylim(0, max(lam_pair[:, 1]))
+    ax1.set_yticks(())
+    ax1.set_xlabel(r'$\lambda_{nk, mk+q}$', fontsize=font)
+    ax1.set_title(r'$\rho(\lambda_{nk, mk+q})$')
+    
+    # Plot lambda_k pairs
+    ax2.plot(lam_k_pair[:, 0], lam_k_pair[:, 1], c='k', label=r'$\rho(\lambda_{nk})$')
+    ax2.fill_between(lam_k_pair[:, 0], lam_k_pair[:, 1], 'gray', alpha=0.5)
+    ax2.set_xlim(0, max(lam_k_pair[:, 0]))
+    ax2.set_ylim(0, max(lam_k_pair[:, 1]))
+    ax2.tick_params(axis="y", labelsize=font)
+    ax2.tick_params(axis="x", labelsize=font)
+    ax2.set_xlabel(r'$\lambda_{nk}$', fontsize=font)
+    ax2.set_yticks(())
+    ax2.set_title(r'$\rho(\lambda_{nk})$')
+    
+    # Plot alpha2F
+    ax3.plot(a2f[:, 0], a2f[:, 1], color='k', label=r'$\alpha^2F(\omega)$')
+    ax3.plot(a2f[:, 0], a2f[:, nqsmear + 1], color='r', label=r'$\lambda$')
+    ax3.set_xlabel(r'$\omega$ (meV)')
+    ax3.set_xlim(0, max(a2f[:, 0]))
+    ax3.set_ylim(0, max(a2f[:, nqsmear + 1]) + 0.25)
+    ax3.legend()
+    ax3.tick_params(axis="y", labelsize=font)
+    ax3.tick_params(axis="x", labelsize=font)
+    ax3.set_title(r'isotropic $\alpha^2F(\omega)$ and $\lambda$')
+
+    plt.tight_layout()
+    plt.savefig(f"./{prefix}_aniso_iso_e-ph_coupling.pdf")
+    plt.show()
+    plt.close()
+
     
 ##anisotropic gap
-def gap_conv_aniso_real_imag(prefix, home, temp=10, font=12):
+def gap_conv_aniso_real_imag(prefix, home, temp=10, font=12, calc_type='fsr'):
     os.chdir(home)
     fig = plt.figure(figsize=(10.5, 4.0))
     
     ax1 = fig.add_subplot(1,2,1)
     ax2 = fig.add_subplot(1,2,2)
     
+    if calc_type == 'fbw':
+        imag_gap_aniso = np.loadtxt(f"./{prefix}/fbw/{prefix}.imag_aniso_0{temp}.00", skiprows=1, usecols=(0,3))
+    elif calc_type == 'fbw_mu':
+        imag_gap_aniso = np.loadtxt(f"./{prefix}/fbw_mu/{prefix}.imag_aniso_0{temp}.00", skiprows=1, usecols=(0,3))
+    else:
+        imag_gap_aniso = np.loadtxt(f"./{prefix}/epw/{prefix}.imag_aniso_0{temp}.00", skiprows=1, usecols=(0,3))
 
-    imag_gap_aniso = np.loadtxt(f"./{prefix}/epw/{prefix}.imag_aniso_0{temp}.00", skiprows=1, usecols=(0,3))
+    #imag_gap_aniso = np.loadtxt(f"./{prefix}/epw/{prefix}.imag_aniso_0{temp}.00", skiprows=1, usecols=(0,3))
     imag_gap_aniso = imag_gap_aniso*1000
 
     real_gap_pade_aniso = np.loadtxt(f"./{prefix}/epw/{prefix}.pade_aniso_0{temp}.00", skiprows=1, usecols=(0,4))
@@ -611,20 +937,23 @@ def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
         os.chdir(f'./{prefix}/fbw_mu')
     else:
         os.chdir(f'./{prefix}/epw')
-        
+
     #os.chdir(f'./{prefix}/epw')
     dir_list = os.listdir(os.getcwd())
 
-    gap0_aniso_files = []
-    for i in range(len(dir_list)):
-        if fnmatch.fnmatch(dir_list[i], "*.imag_aniso_gap0*") and len(dir_list[i]) == 27:
-            gap0_aniso_files.append(dir_list[i])
-            gap0_aniso_files = sorted(gap0_aniso_files)
+    gap0_aniso_files = sorted([
+            filename for filename in dir_list 
+            if fnmatch.fnmatch(filename, "*.imag_aniso_gap0*") 
+            and not filename.endswith('.frmsf') 
+            and not filename.endswith('.cube')
+        ])
+        
     dict_files={}
     for i in range(len(gap0_aniso_files)):
         dict_files[gap0_aniso_files[i]] = np.loadtxt(gap0_aniso_files[i], skiprows=1)
-
-
+        
+    # Determine the maximum y-limit value from the first file's data
+    max_y_value = max(dict_files[gap0_aniso_files[0]][:, 1]) if gap0_aniso_files else 1
     
     for i in range(len(gap0_aniso_files)):
         ax1.plot(dict_files[gap0_aniso_files[i]][:,0], dict_files[gap0_aniso_files[i]][:,1], color='blue')
@@ -634,7 +963,7 @@ def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
     ax1.tick_params(axis="y", labelsize=font)
     ax1.tick_params(axis="x", labelsize=font)
     ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
-    ax1.set_ylim(0,15)
+    ax1.set_ylim(0,max_y_value * 1.05)
     ax1.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
     ax1.set_title(f'Supercond. Im. gap using {calc_type} approx.')
     #ax1.annotate(r'$\pi$', (7.5, 3), fontsize=font)
@@ -680,6 +1009,43 @@ def gap_aniso_fsr_fbw(prefix, home, tempmax=30, font=12):
     
     plt.tight_layout()
     plt.savefig(f"./{prefix}_gap_aniso_fsr_fbw_vs_temp.pdf")
+    plt.show()
+    
+def gap_aniso_outerwin(prefix, home, ylim=(0, 5), tempmax=30, muc=0.25, mu=0.429, font=12):
+    fig = plt.figure(figsize=(5.0, 4.0))
+    ax1 = fig.add_subplot(111)
+
+    types = ['muc', 'outer']
+    colors = ['blue', 'green']
+    
+    for i, calc_type in enumerate(types):
+        os.chdir(home)
+        if calc_type == 'outer':
+            os.chdir(f'./{prefix}/epw_outerbands')
+        else:
+            os.chdir(f'./{prefix}/fbw_mu')
+            
+        dir_list = os.listdir(os.getcwd())
+        
+        gap0_aniso_files = [file for file in dir_list if fnmatch.fnmatch(file, "*.imag_aniso_gap0*")]
+        gap0_aniso_files = sorted(gap0_aniso_files)
+        
+        dict_files = {}
+        for file in gap0_aniso_files:
+            dict_files[file] = np.loadtxt(file, skiprows=1)
+        
+        for file in gap0_aniso_files:
+            ax1.plot(dict_files[file][:, 0], dict_files[file][:, 1], color=colors[i])
+
+    ax1.set_xlabel('Temperature (K)', fontsize=font)
+    ax1.set_xlim(0, tempmax)
+    ax1.tick_params(axis="both", labelsize=font)
+    ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
+    ax1.set_ylim(ylim)
+    ax1.legend([r'$\mu_c^*$ = 0.25', r'With outer bads ($\mu$ = 0.429)'])
+    
+    plt.tight_layout()
+    plt.savefig(f"./{prefix}_gap_aniso_wo_vs_with_coul.pdf")
     plt.show()
     
 def gap_aniso_fsr_fbw_mu_temp(prefix, home, tempmax=30, font=12):

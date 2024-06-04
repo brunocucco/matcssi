@@ -29,8 +29,10 @@ class set_default_vals:
         self.eps_inputpp = eps_inputpp
         self.eps_energy_grid = eps_energy_grid
         self.pw_bands = pw_bands
+        self.nscf_supercond = nscf_supercond
         self.matdyn_input=matdyn_input
         self.matdyn_kpoints=matdyn_kpoints
+        self.phdos_input=phdos_input
         self.dos_input=dos_input
         self.pdos_input=pdos_input
         self.wannier_params = wannier_params
@@ -83,8 +85,14 @@ class set_default_vals:
             if key in self.pw_bands:
                 self.pw_bands[key] = type_input[key]
         for key in type_input.keys():
+            if key in self.nscf_supercond:
+                self.nscf_supercond[key] = type_input[key]
+        for key in type_input.keys():
             if key in self.matdyn_input:
                 self.matdyn_input[key]=type_input[key]
+        for key in type_input.keys():
+            if key in self.phdos_input:
+                self.phdos_input[key]=type_input[key]
         for key in type_input.keys():
             if key in self.dos_input:
                 self.dos_input[key]=type_input[key]
