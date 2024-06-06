@@ -16,6 +16,7 @@ __date__= "May 03, 2024"
 import numpy as np
 import argparse
 import os
+import glob
 from utilities.set_files import *
 from default.default import *
 from .write_QE import *
@@ -26,6 +27,7 @@ from utilities.save_state import *
 from .PW_util import *
 from .set_QE import *
 from utilities.printing import *# printing
+
 
 class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
     """
@@ -47,6 +49,16 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         self.default_values()
         self.set_values(type_input)
+        self._read_master()
+
+    def reset(self):
+        """
+        Reset for a calculation
+        """
+        print('obtaining nscf and ph attributes')
+        self.set_work()
+        self._read_master()
+        self.set_home()
 
     def scf(self,control={},
                   system={},
@@ -105,6 +117,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.write_ph(name=name)
         self.ph_file = name
         self.save_PH()
+        
         self.set_home()
 
     def nscf(self,control={},
@@ -165,7 +178,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
             self.read_PW()
             self.read_PH()
         except FileNotFoundError: 
-            pass
+            print(f'PW PH files not found')
 
         if(name !='epw1'):
             try:
@@ -298,6 +311,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
               'cell_parameters':pw_cell_parameters}
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
+
     def save_EPW(self):
         """
         Saves PW  state
@@ -321,6 +335,28 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.save.folder = folder
         self.save.data = data
         self.save.save_state()
+
+    def _read_master(self):
+        
+        for file in glob.glob("*.json"):
+            #print(file)
+            self.save=Save_state(' ',' ')            
+            dict1=self._read_json(file.split('.json')[0])
+            #print(dict1.keys())
+            if('control' in dict1.keys()):
+             #   print(dict1['control']['calculation']) 
+                if(dict1['control']['calculation'] == '\'nscf\''):
+                    self.nscf_file = file.split('_')[0]
+                if(dict1['control']['calculation'] == '\'bands\''):
+                    self.nscf_file = file.split('_')[0]
+
+            if('ph_params' in  dict1.keys()):
+                self.ph_file = file.split('_')[0]
+
+            if('epw_params' in dict1.keys()):
+                self.epw_file = file.split('_')[0]                         
+
+        print(self.nscf_file,self.ph_file)
 
     def read_PW(self):
         """

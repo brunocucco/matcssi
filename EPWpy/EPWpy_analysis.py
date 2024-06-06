@@ -10,7 +10,6 @@ class py_analysis:
     def __init__(self,data):    
         self.data=data
 
-
     @property
     def alpha(self):
 
@@ -70,6 +69,7 @@ class py_analysis:
         self.set_home()
 
         return(nr)
+
     @property
     def eps2(self,type_run='indabs'):
 
@@ -111,7 +111,7 @@ class py_analysis:
         inv_tau[:,3]=inv_tau[:,3]*13.6
         inv_tau[:,4]=inv_tau[:,4]*20670.6944033
 
-        self.set_work()
+        self.set_home()
 
         return(inv_tau)
     
@@ -137,10 +137,71 @@ class py_analysis:
             coef = abs(Er[i],Im[i],Re[i])
             print(Er[i],coef,file = output)
         output.close()
+    
+    @property
+    def ibte_mobility(self):
+        self.set_work()
+        _,ibte_mob = read_mobility(self.epw_file)
+        self.set_home()
+        return(ibte_mob)              
+
+    @property
+    def serta_mobility(self):
+        self.set_work()
+        serta_mob,_ = read_mobility(self.epw_file)        
+        return(serta_mob)
 
     def set_home(self):
         os.chdir(self.home)
 
     def set_work(self):
         os.chdir(self.home+'/'+self.system)
+
+def read_mobility(file1):
+
+    read_mob_serta = False
+    read_mob_ibte = False
+    read_serta = False
+    read_ibte = False
+    serta_mob=np.zeros((3,3),dtype=float)
+    ibte_mob=np.zeros((3,3),dtype=float)
+    t = 0
+
+    with open(f'{file1}.out', 'r') as f:
+
+        for line in f:
+
+            if ((len(line.split()) != 0) & (read_mob_serta == True) ):
+                try:
+                    serta_mob[t,:] = np.array(line.split()).astype(float)[-3:]
+                    t +=1
+                    if(t == 3):
+                    #print(here)
+                        read_mob_serta = False
+                        read_serta = False
+                        t = 0
  
+                except ValueError:
+                    pass
+            if ((len(line.split()) != 0) & (read_mob_ibte == True) ):
+            
+                try:
+                    ibte_mob[t,:] = np.array(line.split()).astype(float)[-3:]
+                    t +=1
+                    if(t == 3):
+                        read_mob_ibte = False                    
+                        t = 0
+                except ValueError:
+                    pass                
+            if ('SERTA' in line):
+                read_serta = True 
+            if ('Iteration number' in line):
+                read_ibte = True
+ 
+            if ('Drift Elec mobility' in line):
+                if(read_serta == True) :
+                    read_mob_serta = True
+                elif(read_ibte == True):
+                    read_mob_ibte = True
+    f.close()    
+    return(serta_mob, ibte_mob)

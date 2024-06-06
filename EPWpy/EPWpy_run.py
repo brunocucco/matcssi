@@ -148,7 +148,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='q2r.x '
+        self.util='q2r.x -in '
         self.runner()
 
     @decorated_progress
@@ -248,11 +248,16 @@ class py_run:
         Main runner 
         """
         os.chdir(self.dir)
-#        print(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout)
+
         if (self.env == 'mpirun'):
+
             self.env=str(self.env)+' -np '+str(self.procs)
 
         p1=sp.Popen(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout,shell=True)
+
+        if (self.env == 'serial'):
+
+            p1=sp.Popen('/'+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout, shell=True)
 
         if(self.serial):
             p1.wait()

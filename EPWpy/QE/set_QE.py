@@ -121,6 +121,12 @@ class set_QE:
         for key in pw2wan.keys():
            self.pw2wann_params[key]=pw2wan[key]
 
+    def set_q2r(self, q2r):
+        q2r_params['fildyn']=f'\'{self.prefix}.dyn\''
+        q2r_params['flfrc']=f'\'{self.prefix}.fc\''
+        for key in q2r.keys():
+            self.q2r_params[key] = q2r[key]
+ 
     def set_epw(self, epwin):
         """
         Setting EPW calculation
@@ -148,7 +154,8 @@ class set_QE:
             self.filqf_file = None
             self.epw_params['band_plot'] = None 
 
-
+        if('clean_transport' in epwin.keys()):
+            self._clean_transport()
          
         dict1={'mass':self.pw_atomic_species['mass'],
                'nk1':self.nk_1,
@@ -189,6 +196,17 @@ class set_QE:
             else:
                 if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','etf_mem','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
+
+    def _clean_transport(self):
+        """
+        Clean ttransport 
+        """
+        os.system('rm -r ./epw/Fsparse* ')            
+        os.system('rm -r ./epw/Fepmatkq* ')            
+        os.system(f'rm -r ./epw/{self.prefix}.epmatkq1 ')            
+        os.system(f'rm -r ./epw/{self.prefix}.epmatkqcb1 ')            
+        os.system(f'rm -r ./epw/restart.fmt ')            
+        os.system(f'rm -r ./epw/sparse* ')            
 
     @property
     def nk_1(self):

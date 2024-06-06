@@ -49,7 +49,7 @@ class py_prepare(set_dir):
         """
         self.prepare_post_scf(name, filename)
  
-    def prepare_q2r(self, filename = 'q2r.in'):
+    def prepare_q2r(self, name='ph', filename = 'q2r.in'):
         """ 
         Prepares a q2r calculation 
         """
