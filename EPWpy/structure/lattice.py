@@ -46,10 +46,15 @@ class lattice:
             url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.4/'+str(atoms)+'/'+str(atoms)+'-d_r.upf'
             found = f'ONCVPSP-PBE-FR-PDv0.4/{atoms}_d-r.upf'
             response = requests.get(url)
+
+        if(response.ok == False):
+            url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.4/'+str(atoms)+'/'+str(atoms)+'-s_r.upf'
+            found = f'ONCVPSP-PBE-FR-PDv0.3/{atoms}-s_r.upf'
+            response = requests.get(url)
         
 
         if(response.ok == False):
-            print('pseudo not found in pseudodojo, please download manually')
+            print(f'pseudo not found for {atoms} in pseudodojo, please download manually')
         else:
             print(f'pseudo found at pseudodojo : {found}')
         return(response)

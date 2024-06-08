@@ -114,6 +114,33 @@ class py_analysis:
         self.set_home()
 
         return(inv_tau)
+
+    @property
+    def inv_taucb(self):
+        self.set_work()
+        T=self.temp
+
+        inv_tau=np.loadtxt('epw/inv_taucb.fmt')
+        inv_tau[:,3]=inv_tau[:,3]*13.6
+        inv_tau[:,4]=inv_tau[:,4]*20670.6944033
+
+        self.set_home()
+
+        return(inv_tau)
+
+    @property
+    def inv_tauvb(self):
+        self.set_work()
+        T=self.temp
+
+        inv_tau=np.loadtxt('epw/inv_tauvb.fmt')
+        inv_tau[:,3]=inv_tau[:,3]*13.6
+        inv_tau[:,4]=inv_tau[:,4]*20670.6944033
+
+        self.set_home()
+
+        return(inv_tau)
+ 
     
     @property
     def abs_calc(self):
@@ -137,19 +164,40 @@ class py_analysis:
             coef = abs(Er[i],Im[i],Re[i])
             print(Er[i],coef,file = output)
         output.close()
-    
+
     @property
-    def ibte_mobility(self):
+    def Eform(self):
         self.set_work()
-        _,ibte_mob = read_mobility(self.epw_file)
+        Ef = read_plrn(f'epw/{self.epw_file}.out')
+        self.set_home()
+        return(Ef)    
+       
+    @property
+    def ibte_mobility_e(self):
+        self.set_work()
+        _,ibte_mob = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']))
         self.set_home()
         return(ibte_mob)              
 
     @property
-    def serta_mobility(self):
+    def serta_mobility_e(self):
         self.set_work()
-        serta_mob,_ = read_mobility(self.epw_file)        
+        serta_mob,_ = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']))        
         return(serta_mob)
+
+    @property
+    def ibte_mobility_h(self):
+        self.set_work()
+        _,ibte_mob = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']),typ='Hole')
+        self.set_home()
+        return(ibte_mob)              
+
+    @property
+    def serta_mobility_h(self):
+        self.set_work()
+        serta_mob,_ = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']),typ = 'Hole')        
+        return(serta_mob)
+
 
     def set_home(self):
         os.chdir(self.home)
@@ -157,7 +205,17 @@ class py_analysis:
     def set_work(self):
         os.chdir(self.home+'/'+self.system)
 
-def read_mobility(file1):
+def read_plrn(file1):
+
+    with open(file1, 'r') as f: 
+        for line in f:
+            if( len(line.split())>0 ):
+                if( line.split()[0] =='Formation'):    
+                    Eform=float(line.split()[3])
+    return(Eform)
+
+
+def read_mobility(file1, T, typ='Elec'):
 
     read_mob_serta = False
     read_mob_ibte = False
@@ -165,32 +223,38 @@ def read_mobility(file1):
     read_ibte = False
     serta_mob=np.zeros((3,3),dtype=float)
     ibte_mob=np.zeros((3,3),dtype=float)
+    temp_found = False
     t = 0
-
     with open(f'{file1}.out', 'r') as f:
 
         for line in f:
 
-            if ((len(line.split()) != 0) & (read_mob_serta == True) ):
+            if ((len(line.split()) != 0) & (read_mob_serta == True)):
                 try:
-                    serta_mob[t,:] = np.array(line.split()).astype(float)[-3:]
-                    t +=1
-                    if(t == 3):
-                    #print(here)
-                        read_mob_serta = False
-                        read_serta = False
-                        t = 0
- 
+                    if((float(line.split()[0]) == T) & (t == 0)):
+                        temp_found = True
+                    if(temp_found == True):
+                        serta_mob[t,:] = np.array(line.split()).astype(float)[-3:]
+                        t +=1
+                        if(t == 3):
+                            read_mob_serta = False
+                            read_serta = False
+                            t = 0
+                            temp_found = False 
+
                 except ValueError:
                     pass
-            if ((len(line.split()) != 0) & (read_mob_ibte == True) ):
-            
+            if ((len(line.split()) != 0) & (read_mob_ibte == True)):            
                 try:
-                    ibte_mob[t,:] = np.array(line.split()).astype(float)[-3:]
-                    t +=1
-                    if(t == 3):
-                        read_mob_ibte = False                    
-                        t = 0
+                    if((float(line.split()[0]) == T) & (t == 0)):
+                        temp_found = True
+                    if(temp_found == True): 
+                        ibte_mob[t,:] = np.array(line.split()).astype(float)[-3:]
+                        t +=1
+                        if(t == 3):
+                            read_mob_ibte = False                    
+                            t = 0
+                            temp_found = False
                 except ValueError:
                     pass                
             if ('SERTA' in line):
@@ -198,10 +262,12 @@ def read_mobility(file1):
             if ('Iteration number' in line):
                 read_ibte = True
  
-            if ('Drift Elec mobility' in line):
+            if (f'Drift {typ} mobility' in line):
                 if(read_serta == True) :
                     read_mob_serta = True
                 elif(read_ibte == True):
                     read_mob_ibte = True
+
+
     f.close()    
     return(serta_mob, ibte_mob)

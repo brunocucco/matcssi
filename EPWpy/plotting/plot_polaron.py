@@ -11,8 +11,8 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
     ik, ibnd, ek0, ReAnk, ImAnk, AbsAnk = np.loadtxt(file, unpack=True, skiprows=1)
 
     # Separate data in different bands
-    nbnd=np.int(max(ibnd))
-    maxik=np.int(max(ik))
+    nbnd=np.array(max(ibnd)).astype(int)
+    maxik=np.array(max(ik)).astype(int)
     Ak=np.zeros((maxik,nbnd))
     ek=np.zeros((maxik,nbnd))
     iklist=np.zeros((maxik,nbnd))

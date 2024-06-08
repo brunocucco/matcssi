@@ -92,6 +92,11 @@ class set_QE:
             self.pw_cell_parameters[key]=cell_parameters[key]
         
     def set_phonons(self, phonons):
+        """
+        setting phonon attributes
+        """
+        self.ph_params['fildyn'] = f'\'{self.prefix}.dyn\''
+        self.ph_params['fildvscf'] = f'\'dvscf\''
         for key in phonons:
             self.ph_params[key] = phonons[key] 
 
@@ -126,6 +131,18 @@ class set_QE:
         q2r_params['flfrc']=f'\'{self.prefix}.fc\''
         for key in q2r.keys():
             self.q2r_params[key] = q2r[key]
+
+    def set_bands(self, bands):
+        pw_bands['fildyn']=f'\'{self.prefix}\''
+        for key in bands.keys():
+            self.pw_bands[key] = bands[key]
+ 
+    def set_zg(self, zg):
+        #zg_params['fildyn']=f'\'{self.prefix}.dyn\''
+        #zg_params['flfrc']=f'\'{self.prefix}.fc\''
+
+        for key in zg.keys():
+            self.zg_params[key] = zg[key]
  
     def set_epw(self, epwin):
         """
@@ -133,10 +150,13 @@ class set_QE:
         """
         self.filkf_file = None
         if ('refresh' in epwin.keys()):
-            self.refresh_epw()
+            self._refresh_epw()
 
         elif (self.epw_refresh != None):
-            self.refresh_epw()
+            self._refresh_epw()
+
+        if ('hard_refresh' in epwin.keys()):
+            self._hard_refresh()
 
         if ('filkf' in epwin.keys()):
             self.filkf_file = epwin['filkf']
@@ -154,7 +174,7 @@ class set_QE:
             self.filqf_file = None
             self.epw_params['band_plot'] = None 
 
-        if('clean_transport' in epwin.keys()):
+        if ('clean_transport' in epwin.keys()):
             self._clean_transport()
          
         dict1={'mass':self.pw_atomic_species['mass'],
@@ -188,14 +208,26 @@ class set_QE:
                   comments='')
         self.set_home()
 
-    def refresh_epw(self):
+    def _refresh_epw(self):
 
         for key in self.epw_params.keys():
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','etf_mem','iverbosity','outdir','nbndsub']):
+                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
+    def _hard_refresh(self):
+
+        for key in self.epw_params.keys():
+            if(key == 'mass'):
+                continue
+            else:
+                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                    self.epw_params[key]= None
+        self.epw_params['elph'] = '.true.'
+        self.epw_params['epwread'] = '.false.'
+        self.epw_params['epwwrite'] = '.true.'
+        self.epw_params['epbwrite'] = '.false.'
 
     def _clean_transport(self):
         """

@@ -137,7 +137,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='zg.x -in '
+        self.util='ZG.x -in '
         self.runner()
 
     @decorated_progress

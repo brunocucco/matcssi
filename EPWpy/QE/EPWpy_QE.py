@@ -185,7 +185,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
                 self.read_EPW()
             except FileNotFoundError:
                 self.epw_refresh = None
- 
+            
         self.set_epw(epwin)
         self.write_epw(name)
         self.save_EPW()         
