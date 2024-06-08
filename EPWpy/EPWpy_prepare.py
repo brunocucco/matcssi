@@ -55,11 +55,87 @@ class py_prepare(set_dir):
         """
         self.run(f'{filename}','./ph')
 
-    def prepare_bands(self, filename = 'bands.in'):
-        """ 
-        prepares bands calculation 
-        """
-        self.run('bands.in','./bs')
+    ### Shashi ####
+    def prepare_bands(self):
+        os.system('cp bands.in ./bs')
+
+    def prepare_matdyn(self):
+        os.system('cp matdyn.in ./ph')
+        
+    def prepare_nscf2supercond(self):
+        os.system('cp nscf2supercond.in ./nscf')
+        
+    def prepare_phdos(self):
+        os.system('cp phdos.in ./ph')
+        
+    def prepare_nscf_tetra(self):
+        self.makedir('nscf_tetra')
+        os.system('cp nscf.in ./nscf_tetra')
+        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./nscf_tetra')
+
+    def prepare_dos(self, type_run='nscf_tetra'):
+        if type_run=='nscf':
+            os.system('cp dos.in ./nscf')
+        else:
+            os.system('cp dos.in ./nscf_tetra')
+            
+    def prepare_pdos(self, type_run='nscf_tetra'):
+        if type_run=='nscf':
+            os.system('cp pdos.in ./nscf')
+        else:
+            os.system('cp pdos.in ./nscf_tetra')
+            
+    def prepare_fbw(self):
+        self.makedir('fbw')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
+        sp.Popen('cp fbw.in ./fbw',shell=True)
+        
+    def prepare_outerbands(self):
+        self.makedir('epw_outerbands')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./epw_outerbands/',shell=True)
+        sp.Popen('cp ./epw/*.fmt ./epw_outerbands',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./epw_outerbands',shell=True)
+        sp.Popen('cp epw_outerbands.in ./epw_outerbands',shell=True)
+        
+    def prepare_fbw_mu(self):
+        self.makedir('fbw_mu')
+        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/crystal.fmt ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/epwdata.fmt ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/vmedata.fmt ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/wigner.fmt ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/selecq.fmt ./fbw_mu/',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
+        sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
+        
+    def prepare_nesting(self):
+        self.makedir('nesting')
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.epmatwp ./nesting/',shell=True)
+        sp.Popen('cp ./epw/crystal.fmt ./nesting/',shell=True)
+        sp.Popen('cp ./epw/epwdata.fmt ./nesting/',shell=True)
+        sp.Popen('cp ./epw/vmedata.fmt ./nesting/',shell=True)
+        sp.Popen('cp ./epw/wigner.fmt ./nesting/',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.ukk ./nesting/',shell=True)
+        sp.Popen('cp ./ph/'+str(self.prefix)+'_band.kpt ./nesting/',shell=True)
+        sp.Popen('cp nesting.in ./nesting/',shell=True)
+        
+    def prepare_phselfen(self):
+        self.makedir('phselfen')
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.epmatwp ./phselfen/',shell=True)
+        sp.Popen('cp ./epw/crystal.fmt ./phselfen/',shell=True)
+        sp.Popen('cp ./epw/epwdata.fmt ./phselfen/',shell=True)
+        sp.Popen('cp ./epw/vmedata.fmt ./phselfen/',shell=True)
+        sp.Popen('cp ./epw/wigner.fmt ./phselfen/',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.ukk ./phselfen/',shell=True)
+        sp.Popen('cp ./ph/'+str(self.prefix)+'_band.kpt ./phselfen/',shell=True)
+        sp.Popen('cp phselfen.in ./phselfen/',shell=True)
+        
+   ########
 
     def prepare_zg(self, name = 'zg', filename = 'zg.in'):
         """ 

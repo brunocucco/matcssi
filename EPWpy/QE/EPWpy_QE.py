@@ -222,16 +222,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.eps_file = name
         self.set_home()
 
-    def bands(self,bands={},name='bands'):
-        """ 
-        bandstructure calculation 
-        """
-        self.set_work()
-        self.set_band(bands)
-        self.write_bands(name = name)
-        self.bands_file = name
-        self.home()
-
     def wannier(self,win={},pw2wan={},name='win'):
         """
         Wannier calculation
@@ -388,3 +378,36 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         return(self.save.read_state())
 
 
+    ###### Shashi #######
+    def bands(self,bands={},name='bands'):
+        self.set_work()
+        self.write_bands(bands=bands,name=name)
+        self.set_home()
+        
+    def nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        self.set_work()
+        self.write_nscf2supercond(nscf2supercond=nscf2supercond,name=name)
+        self.set_home()
+
+    def matdyn(self,matdyn={},kpoints={},name='matdyn'):
+        self.set_work()
+        for key in kpoints.keys():
+            self.matdyn_kpoints[key]=kpoints[key]
+        self.write_matdyn(matdyn=matdyn,name=name)
+        self.set_home()
+        
+    def phdos(self,phdos={},name='phdos'):
+        self.set_work()
+        self.write_phdos(phdos=phdos,name=name)
+        self.set_home()
+
+    def dos(self,dos={},name='dos'):
+        self.set_work()
+        self.write_dos(dos=dos, name=name)
+        self.set_home()
+        
+    def pdos(self,pdos={},name='pdos'):
+        self.set_work()
+        self.write_pdos(pdos=pdos, name=name)
+        self.set_home()
+    #############
