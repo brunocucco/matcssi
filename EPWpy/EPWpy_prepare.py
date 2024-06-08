@@ -110,7 +110,7 @@ class py_prepare(set_dir):
         sp.Popen('cp ./epw/wigner.fmt ./fbw_mu/',shell=True)
         sp.Popen('cp ./epw/selecq.fmt ./fbw_mu/',shell=True)
         sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
-        #sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
+        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
         sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
         
     def prepare_nesting(self):

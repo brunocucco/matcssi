@@ -167,8 +167,7 @@ class py_run:
             self.env=str(self.env)+' -np '+str(self.procs)
             p1=self.runner()
 
-    ############
-    #### Shashi & Jack ######
+    #### Shashi######
     def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
         namein = name+'.in'
         nameout = name+'.out'
@@ -192,15 +191,105 @@ class py_run:
         self.fileout = name+'.out'
         self.util = 'bands.x -in'
         print("running post-proc bands")
-        """ 
-        Runner for bands 
-        """
-        self.dir=folder 
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='bands.x -in'
         self.runner()
 
+    def run_nscf2supercond(self,folder='./nscf',name='nscf2supercond'):
+        """ Runner for nscf2supercond """
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = '../EPW/bin/nscf2supercond.x -in'
+        print("running nscf2supercond to extract eigen energies")
+        self.runner()
+
+    def run_matdyn(self, folder='./ph', name='matdyn'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
+        print("running phonon bands calculation")
+        p1 = self.runner()
+        
+    def run_phdos(self, folder='./ph', name='phdos'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
+        print("running phonon dos calculation")
+        p1 = self.runner()
+
+    def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra', name='dos'):
+        if type_run == 'nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
+
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'dos.x -in'
+        print("running electron DOS calculation")
+        p1 = self.runner()
+            
+    def run_pdos(self,type_run='nscf_tetra',folder='./nscf_tetra',name='pdos'):
+        if type_run=='nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
+
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'projwfc.x -in'
+        print("running electron PDOS calculation")
+        p1 = self.runner()
+            
+    def run_fbw(self, folder='./fbw', name='fbw'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running FBW calculation")
+        p1 = self.runner()
+            
+    def run_fbw_mu(self, folder='./fbw_mu', name='fbw_mu'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running FBW+mu calculation")
+        p1 = self.runner()
+        
+    def run_epw_outerbands(self, folder='./epw_outerbands', name='epw_outerbands'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running epw calculation with Coulomb correction")
+        p1 = self.runner()
+        
+    def run_nesting(self, folder='./nesting', name='nesting'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running nesting function calculation")
+        p1 = self.runner()
+        
+    def run_phselfen(self, folder='./phselfen', name='phselfen'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        print("running phonon selfenenergy calculation")
+        p1 = self.runner()
+            
+       ################  
     @decorated_progress
     def run_wannier(self,folder='./wannier',name='win'):
         """ 

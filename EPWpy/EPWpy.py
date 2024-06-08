@@ -186,6 +186,57 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.prep.prepare_eps()
             self.set_home()
 
+        ### Shashi #####
+        elif(type_run=='bands'):
+            self.set_work()
+            self.prep.prepare_bands()
+            self.set_home()
+        elif(type_run=='nscf2supercond'):
+            self.set_work()
+            self.prep.prepare_nscf2supercond()
+            self.set_home()
+        elif(type_run=='matdyn'):
+            self.set_work()
+            self.prep.prepare_matdyn()
+            self.set_home()
+        elif(type_run=='phdos'):
+            self.set_work()
+            self.prep.prepare_phdos()
+            self.set_home()
+        elif(type_run=='nscf_tetra'):
+            self.set_work()
+            self.prep.prepare_nscf_tetra()
+            self.set_home()
+        elif(type_run=='dos'):
+            self.set_work()
+            self.prep.prepare_dos()
+            self.set_home()
+        elif(type_run=='pdos'):
+            self.set_work()
+            self.prep.prepare_pdos()
+            self.set_home()
+        elif(type_run=='fbw'):
+            self.set_work()
+            self.prep.prepare_fbw()
+            self.set_home()
+        elif(type_run=='fbw_mu'):
+            self.set_work()
+            self.prep.prepare_fbw_mu()
+            self.set_home()
+        elif(type_run=='nesting'):
+            self.set_work()
+            self.prep.prepare_nesting()
+            self.set_home()
+        elif(type_run=='phselfen'):
+            self.set_work()
+            self.prep.prepare_phselfen()
+            self.set_home()
+        elif(type_run=='epw_outerbands'):
+            self.set_work()
+            self.prep.prepare_outerbands()
+            self.set_home()
+     ###############
+
     def run(self,procs, type_run = 'scf',
                 infile = None , name = None):
         """ 
@@ -249,54 +300,67 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_eps(name = infile)
             self.set_home()
 
+        ### Shashi #####
         elif(type_run=='nscf_tetra'):
             self.set_work()
             self.run_QE.run_nscf_tetra()
             self.set_home()	
+
         elif(type_run=='bands'):
             self.set_work()
-            self.run_QE.run_bands(name = infile)
+            self.run_QE.run_bands()
             self.set_home()
+
         elif(type_run=='nscf2supercond'):
             self.set_work()
             self.run_QE.run_nscf2supercond()
             self.set_home()
+
         elif(type_run=='matdyn'):
             self.set_work()
             self.run_QE.run_matdyn()
             self.set_home()
+
         elif(type_run=='phdos'):
             self.set_work()
             self.run_QE.run_phdos()
             self.set_home()
+
         elif(type_run=='dos'):
             self.set_work()
             self.run_QE.run_dos()
             self.set_home()
+
         elif(type_run=='pdos'):
             self.set_work()
             self.run_QE.run_pdos()
             self.set_home()
+
         elif(type_run=='fbw'):
             self.set_work()
             self.run_QE.run_fbw()
             self.set_home()
+
         elif(type_run=='fbw_mu'):
             self.set_work()
             self.run_QE.run_fbw_mu()
             self.set_home()
+
         elif(type_run=='nesting'):
             self.set_work()
             self.run_QE.run_nesting()
             self.set_home()
+
         elif(type_run=='phselfen'):
             self.set_work()
             self.run_QE.run_phselfen()
             self.set_home()
+
         elif(type_run=='epw_outerbands'):
             self.set_work()
             self.run_QE.run_epw_outerbands()
             self.set_home()
+            
         ############################
         elif(type_run=='wannier'):
             self.set_work()
