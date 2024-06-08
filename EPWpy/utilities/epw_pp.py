@@ -53,7 +53,7 @@ def hasSOC(prefix):
 # Check if the calculation includes PAW
 def hasPAW(prefix):
     fname = prefix+'.save/data-file-schema.xml'
-    print(os.getcwd())
+    #nprint(os.getcwd())
     try:
         xmldoc = minidom.parse(fname)
         item = xmldoc.getElementsByTagName('paw')[0]
@@ -107,7 +107,7 @@ def isSEQ(prefix):
     return lseq
 def run_pp(user_input):
 
-    print(os.getcwd())
+    #print(os.getcwd())
     prefix = str(user_input)
 
     XML = hasXML(prefix)

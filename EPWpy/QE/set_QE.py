@@ -1,0 +1,257 @@
+#
+"""
+QE class for interfacing with quantum espresso
+"""
+from __future__ import annotations
+import numpy as np
+import argparse
+from utilities.set_files import *
+from default.default import *
+from structure.lattice import *
+import os
+from utilities.k_gen import *
+from utilities.epw_pp import *
+from utilities.save_state import *
+from .PW_util import *
+
+
+class set_QE:
+    """
+    This class sets input files for quantum espresso and EPW. 
+    The default values are provided in set_vals class
+    """
+    def __init__(self, type_input, system='si',code='.',env='mpirun'):
+        """
+        ** 
+        Initialization of the set_QE class
+        **
+        This class is mostly used for inheritance 
+        """
+        self.system = system
+        self.code = code
+        self.home = os.getcwd()
+        self.env = env
+        os.system('mkdir '+self.system)
+
+        self.default_values()
+        self.set_values(type_input)
+
+    def set_electrons(self, electrons):
+
+        for key in electrons.keys():
+            self.pw_electrons[key] = electrons[key]
+
+    def set_control(self, control):
+
+        for key in control.keys():
+            self.pw_control[key] = control[key]
+
+    def set_system(self, system):
+
+        for key in system.keys():
+            self.pw_system[key]=system[key]
+
+
+    def set_ions(self, ions):
+
+        for key in ions.keys():
+            self.pw_ions[key] = ions[key]
+
+    def set_cell(self, cell):
+
+        for key in cell.keys():
+            self.pw_cell[key] = cell[key]
+
+    def set_kpoints(self, kpoints):
+
+        for key in kpoints.keys():
+            if key in self.pw_kpoints.keys():
+                self.pw_kpoints[key]=kpoints[key]
+        if 'grid' in kpoints.keys():
+            (nk1,nk2,nk3)=kpoints['grid']
+
+            self.grid = kpoints['grid']
+
+            k=np.zeros((nk1*nk2*nk3,4),dtype=float)
+            kx=[1,0,0]
+            ky=[0,1,0]
+            kz=[0,0,0]
+            
+            h=np.linspace(0.0,1,nk1,endpoint=False)
+            k=np.linspace(0.0,1,nk2,endpoint=False)
+            l=np.linspace(0.0,1,nk3,endpoint=False)
+
+            k=k_mesh(h,k,l,kx,ky,kz)
+            self.k = k
+            self.pw_kpoints['kpoints']=k
+            self.pw_kpoints['grid'] = kpoints['grid']
+    
+    def set_cell_parameters(self, cell_parameters):
+
+        for key in cell_parameters.keys():
+            self.pw_cell_parameters[key]=cell_parameters[key]
+        
+    def set_phonons(self, phonons):
+        """
+        setting phonon attributes
+        """
+        self.ph_params['fildyn'] = f'\'{self.prefix}.dyn\''
+        self.ph_params['fildvscf'] = f'\'dvscf\''
+        for key in phonons:
+            self.ph_params[key] = phonons[key] 
+
+    def set_wannier(self, win, pw2wan):
+
+        self.pw2wann_params['seedname']=self.prefix
+        #
+        if('noncollin' in self.pw_system.keys()):
+            self.wannier_params['spinor']='.true.'
+
+        fermi=find_fermi()
+        self.wannier_params['dis_win_max'] = fermi+10        
+        self.wannier_params['dis_win_min'] = fermi-10
+        # for future implementation of projections
+        #self.default_wannier['projections'][:]=obtain_projections()
+        #
+        self.wannier_params['kpoints'] = None
+        self.wannier_params['projections'] = 'auto_projections'
+        self.wannier_params['num_bands'] = obtain_bands([self.wannier_params['dis_win_min'],
+                                                self.wannier_params['dis_win_max']]) 
+        self.wannier_params['num_wann'] = obtain_bands([self.wannier_params['dis_win_min'],
+                                                self.wannier_params['dis_win_max']]) 
+        self.wannier_params['atomic_positions'] = self.pw_atomic_positions['atomic_pos']
+        self.wannier_params['cell_parameters'] = self.pw_cell_parameters['lattice_vector']
+        for key in win.keys():
+           self.wannier_params[key]=win[key]
+        for key in pw2wan.keys():
+           self.pw2wann_params[key]=pw2wan[key]
+
+    def set_q2r(self, q2r):
+        q2r_params['fildyn']=f'\'{self.prefix}.dyn\''
+        q2r_params['flfrc']=f'\'{self.prefix}.fc\''
+        for key in q2r.keys():
+            self.q2r_params[key] = q2r[key]
+
+    def set_bands(self, bands):
+        pw_bands['fildyn']=f'\'{self.prefix}\''
+        for key in bands.keys():
+            self.pw_bands[key] = bands[key]
+ 
+    def set_zg(self, zg):
+        #zg_params['fildyn']=f'\'{self.prefix}.dyn\''
+        #zg_params['flfrc']=f'\'{self.prefix}.fc\''
+
+        for key in zg.keys():
+            self.zg_params[key] = zg[key]
+ 
+    def set_epw(self, epwin):
+        """
+        Setting EPW calculation
+        """
+        self.filkf_file = None
+        if ('refresh' in epwin.keys()):
+            self._refresh_epw()
+
+        elif (self.epw_refresh != None):
+            self._refresh_epw()
+
+        if ('hard_refresh' in epwin.keys()):
+            self._hard_refresh()
+
+        if ('filkf' in epwin.keys()):
+            self.filkf_file = epwin['filkf']
+            self.filkf_file = self.filkf_file.replace('\'','') 
+            self.transfer_file = [self.filkf_file]
+        else:
+            self.filkf_file = None
+            self.epw_params['band_plot'] = None
+            
+        if ('filqf' in epwin.keys()):
+            self.filqf_file=epwin['filqf']
+            self.filqf_file=self.filkf_file.replace('\'','')
+            self.transfer_file = [self.filqf_file]
+        else:
+            self.filqf_file = None
+            self.epw_params['band_plot'] = None 
+
+        if ('clean_transport' in epwin.keys()):
+            self._clean_transport()
+         
+        dict1={'mass':self.pw_atomic_species['mass'],
+               'nk1':self.nk_1,
+               'nk2':self.nk_2,
+               'nk3':self.nk_3,
+               'nq1':self.ph_params['nq1'],
+               'nq2':self.ph_params['nq2'],
+               'nq3':self.ph_params['nq3']}
+
+        self.epw_params.update(dict1)
+
+        for key in epwin.keys():
+            self.epw_params[key] = epwin[key] 
+            
+
+    def filkf(self,path=[[0.5,0.0,0.5],
+                         [0.0,0.0,0.0],
+                         [0.5,0.25,0.75],
+                         [0.0,0.0,0.0]],
+             length=[10,10,10], name='filkf.txt'):                    
+        self.set_work()
+        K=path 
+        kx=[1,0,0]
+        ky=[0,1,0]
+        kz=[0,0,0]
+        leng=length
+        K=k_path(K,leng,kx,ky,kz)
+        np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
+                  header=str(sum(length)-1*len(length))+' crystal', 
+                  comments='')
+        self.set_home()
+
+    def _refresh_epw(self):
+
+        for key in self.epw_params.keys():
+            if(key == 'mass'):
+                continue
+            else:
+                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                    self.epw_params[key]= None
+    def _hard_refresh(self):
+
+        for key in self.epw_params.keys():
+            if(key == 'mass'):
+                continue
+            else:
+                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                    self.epw_params[key]= None
+        self.epw_params['elph'] = '.true.'
+        self.epw_params['epwread'] = '.false.'
+        self.epw_params['epwwrite'] = '.true.'
+        self.epw_params['epbwrite'] = '.false.'
+
+    def _clean_transport(self):
+        """
+        Clean ttransport 
+        """
+        os.system('rm -r ./epw/Fsparse* ')            
+        os.system('rm -r ./epw/Fepmatkq* ')            
+        os.system(f'rm -r ./epw/{self.prefix}.epmatkq1 ')            
+        os.system(f'rm -r ./epw/{self.prefix}.epmatkqcb1 ')            
+        os.system(f'rm -r ./epw/restart.fmt ')            
+        os.system(f'rm -r ./epw/sparse* ')            
+
+    @property
+    def nk_1(self):
+        if 'grid' not in self.pw_kpoints.keys():    
+            raise KeyError('grid keyword not found in save point')
+        else:
+            return(self.pw_kpoints['grid'][0])
+            
+    @property
+    def nk_2(self):
+        return(self.pw_kpoints['grid'][1]) 
+
+    @property
+    def nk_3(self):
+        return(self.pw_kpoints['grid'][2]) 
+       

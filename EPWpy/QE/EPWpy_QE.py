@@ -1,203 +1,382 @@
+#
+"""
+QE class for interfacing with quantum espresso
+"""
+
+from __future__ import annotations
+
+__author__= "Sabyasachi Tiwari"
+__copyright__= "Copyright 2024, EPWpy project"
+__version__= "1.0"
+__maintainer__= "Sabyasachi Tiwari"
+__maintainer_email__= "sabyasachi.tiwari@austin.utexas.edu"
+__status__= "Production"
+__date__= "May 03, 2024"
+
 import numpy as np
-#import scipy
 import argparse
+import os
+import glob
 from utilities.set_files import *
 from default.default import *
-from utilities.write_files import *
+from .write_QE import *
 from structure.lattice import *
-import os
 from utilities.k_gen import *
 from utilities.epw_pp import *
-from utilities.PW_util import *
+from utilities.save_state import *
+from .PW_util import *
+from .set_QE import *
+from utilities.printing import *# printing
 
-class py_QE(set_dir, write_files):#(py_prepare,py_run,py_analysis):
-    """This code builds input files for quantum espresso and EPW. The default values are provided. """
 
+class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
+    """
+    This class builds input files for quantum espresso and EPW. 
+    The default values are provided in set_vals class
+    """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
-        """ Initialization of the py_QE class """
-
-        self.system=system
-        self.code=code
-        self.home=os.getcwd()
-        self.env=env
+        """ 
+        Initialization of the py_QE class 
+        **
+        This class is standalone and can be used without EPWpy 
+        **
+        """
+        self.system = system
+        self.code = code
+        self.home = os.getcwd()
+        self.env = env
         os.system('mkdir '+self.system)
 
         self.default_values()
         self.set_values(type_input)
+        self._read_master()
 
-    def scf(self,control={},system={},electrons={},ions={},cell={},
-            kpoints={},cell_parameters={},name='scf'):
-        """ scf calculation preparation """
-
+    def reset(self):
+        """
+        Reset for a calculation
+        """
+        print('obtaining nscf and ph attributes')
         self.set_work()
-        for key in kpoints.keys():
-            if key in self.pw_kpoints.keys():
-                self.pw_kpoints[key]=kpoints[key]
-        if 'grid' in kpoints.keys():
-            (nk1,nk2,nk3)=kpoints['grid']
+        self._read_master()
+        self.set_home()
 
-            k=np.zeros((nk1*nk2*nk3,4),dtype=float)
-            kx=[1,0,0]
-            ky=[0,1,0]
-            kz=[0,0,0]
-            
-            h=np.linspace(0.0,1,nk1,endpoint=False)
-            k=np.linspace(0.0,1,nk2,endpoint=False)
-            l=np.linspace(0.0,1,nk3,endpoint=False)
+    def scf(self,control={},
+                  system={},
+               electrons={},
+                    ions={},
+                    cell={},
+                 kpoints={},
+         cell_parameters={},
+                 hubbard={},
+                     fcp={},
+                solvents={},
+             occupations={},
+       atomic_velocities={},
+             constraints={},
+           atomic_forces={},
+                    rism={},
+                   cards=[],
+                    name='scf'):
+        """ 
+        scf calculation preparation 
+        """
+        self.set_work()
+        """ 
+        set the pw values
+        """
+        self.pw(control,
+                  system,
+               electrons,
+                    ions,
+                    cell,
+                 kpoints,
+         cell_parameters,
+                 hubbard,
+                     fcp,
+                solvents,
+             occupations,
+       atomic_velocities,
+             constraints,
+           atomic_forces,
+                    rism,
+                   cards)
 
-            k=k_mesh(h,k,l,kx,ky,kz)
-            self.pw_kpoints['kpoints']=k
-        for key in cell_parameters.keys():
-            if key in self.pw_cell_parameters():
-                self.pw_cell_parameters[key]=cell_parameters[key]
- 
-        self.write_scf(control=control,system=system,electrons=electrons,ions=ions,cell=cell,name=name)
-        self.transfer_file=[name+'.in']
+
+        self.write_scf(name=name)
+        self.scf_file = name
         self.set_home()	
 
-    def ph(self,phonons={},name='ph'):
-        """ Phonon calculation preparation """
+    def ph(self,phonons={},
+                name='ph'):
+        """ 
+        Phonon calculation preparation 
+        """
 
         self.set_work()
-        self.write_ph(phonons=phonons,name=name)
-        self.transfer_file=[name+'.in']
-        #self.transfer_file=[name+'.save']
+        self.set_phonons(phonons)
+        self.write_ph(name=name)
+        self.ph_file = name
+        self.save_PH()
+        
         self.set_home()
 
-    def epw(self,epwin={},name='epw'): 
-        """ EPW calculation preparation """
+    def nscf(self,control={},
+                  system={},
+               electrons={},
+                    ions={},
+                    cell={},
+                 kpoints={},
+         cell_parameters={},
+                 hubbard={},
+                     fcp={},
+                solvents={},
+             occupations={},
+       atomic_velocities={},
+             constraints={},
+           atomic_forces={},
+                    rism={},
+                   cards=[],
+                   name='nscf'):
 
-        self.set_work()
-        self.filkf_file = None
-        if ('filkf' in epwin.keys()):
-            self.filkf_file=epwin['filkf']
-            self.filkf_file=self.filkf_file.replace('\'','') 
-        if ('filqf' in epwin.keys()):
-            self.filkf_file=epwin['filqf']
-            self.filkf_file=self.filkf_file.replace('\'','')
-
-        if self.filkf_file:
-            self.transfer_file=[self.filkf_file]
- 
-        self.write_epw(epwin,name)
-        self.set_home()
-
-    def nscf(self,control={},system={},electrons={},ions={},cell={},kpoints={},name='nscf'):
-        """ nscf calculation preparation """
-
+        """ 
+        nscf calculation preparation 
+        """
         self.set_work()        
         self.pw_control['calculation']='\'nscf\''
-        for key in kpoints.keys():
-            if key in self.pw_kpoints.keys():
-                self.pw_kpoints[key]=kpoints[key]
-        if 'grid' in kpoints.keys():
-            (nk1,nk2,nk3)=kpoints['grid']
+        self.pw(control,
+                  system,
+               electrons,
+                    ions,
+                    cell,
+                 kpoints,
+         cell_parameters,
+                 hubbard,
+                     fcp,
+                solvents,
+             occupations,
+       atomic_velocities,
+             constraints,
+           atomic_forces,
+                    rism,
+                   cards)
+        
 
-            k=np.zeros((nk1*nk2*nk3,4),dtype=float)
-            kx=[1,0,0]
-            ky=[0,1,0]
-            kz=[0,0,0]
+        self.write_scf(name)
+        self.nscf_file = name
+        self.save_PW()
+        self.set_home()	
+
+    @decorated_warning
+    def epw(self,epwin={},name='epw'): 
+        """
+        EPW calculation preparation 
+        """
+        self.set_work()
+        self.epw_file = name
+        self.epw_refresh = None
+        try:
+            self.read_PW()
+            self.read_PH()
+        except FileNotFoundError: 
+            print(f'PW PH files not found')
+
+        if(name !='epw1'):
+            try:
+                self.read_EPW()
+            except FileNotFoundError:
+                self.epw_refresh = None
             
-            h=np.linspace(0.0,1,nk1,endpoint=False)
-            k=np.linspace(0.0,1,nk2,endpoint=False)
-            l=np.linspace(0.0,1,nk3,endpoint=False)
-
-            k=k_mesh(h,k,l,kx,ky,kz)
-            self.k=k
-            self.pw_kpoints['kpoints']=k
-            self.grid=[nk1,nk2,nk3]
-        self.write_scf(control=control,system=system,electrons=electrons,ions=ions,cell=cell,name=name)
-        self.transfer_file=[]
+        self.set_epw(epwin)
+        self.write_epw(name)
+        self.save_EPW()         
         self.set_home()
 
     def q2r(self,q2r={},name='q2r'):
-        """ q2r calculation preparation """
+        """ 
+        q2r calculation preparation 
+        """
 
         self.set_work()
-        self.write_q2r(q2r=q2r,name=name)
-        self.transfer_file=[]
+        self.set_q2r(q2r)    
+        self.write_q2r(name=name)
+        self.q2r_file = name
         self.set_home()
 
     def zg(self,zg={},name='zg'):
-        """ zg calculation preparation """
-
+        """ 
+        zg calculation preparation 
+        """
         self.set_work()
-        self.write_zg(zg=zg,name=name)
-        self.transfer_file=[]
+        self.set_zg(zg)
+        self.write_zg(name=name)
+        self.zg_file = name
         self.set_home()
 
     def eps(self,inputpp={},energy_grid={},name='eps'):
-        """ epsilon from qe preparation """
-
+        """ 
+        epsilon from qe preparation 
+        """
         self.set_work()
-        self.write_eps(inputpp=inputpp,energy_grid=energy_grid,name=name)
-        self.transfer_file=[]
+        self.set_eps(inputpp,energy_grid)
+        self.write_eps(name = name)
+        self.eps_file = name
         self.set_home()
 
     def wannier(self,win={},pw2wan={},name='win'):
+        """
+        Wannier calculation
+        """
         self.set_work()
-        self.pw2wann_params['seedname']=self.prefix
-
-        if('noncollin' in self.pw_system.keys()):
-            self.wannier_params['spinor']='.true.'
-
-        fermi=find_fermi()
-        self.wannier_params['dis_win_max'] = fermi+10        
-        self.wannier_params['dis_win_min'] = fermi-10
-        # for future implementation of projections
-        #self.default_wannier['projections'][:]=obtain_projections()
-        #
-        self.wannier_params['kpoints'] = None
-        self.wannier_params['projections'] = 'auto_projections'
-        self.wannier_params['num_bands'] = obtain_bands([self.wannier_params['dis_win_min'],
-                                                self.wannier_params['dis_win_max']]) 
-        self.wannier_params['num_wann'] = obtain_bands([self.wannier_params['dis_win_min'],
-                                                self.wannier_params['dis_win_max']]) 
-        self.wannier_params['atomic_positions'] = self.pw_atomic_positions['atomic_pos']
-        self.wannier_params['cell_parameters'] = self.pw_cell_parameters['lattice_vector']
-        for key in win.keys():
-           self.wannier_params[key]=win[key]
-        for key in pw2wan.keys():
-           self.pw2wann_params[key]=win[key]
-
-        self.write_wann(win=win,name=name)
-        self.transfer_file=[]
+        self.set_wannier(win,pw2wan)
+        self.write_wann(name=name)
+        self.wannier_file = name
         self.set_home()
 
     def pp(self):
-
+        """
+        Run PP for EPW if everything fails
+        """
         self.set_work()
         os.chdir('./epw')
-        print('current pwd',os.getcwd(),self.pw_control['prefix'])
         run_pp(self.prefix)
         self.set_home()
 
 
-    def filkf(self,path=[[0.5,0.0,0.5],
-                         [0.0,0.0,0.0],
-                         [0.5,0.25,0.75],
-                         [0.0,0.0,0.0]],
-             length=[10,10,10], name=None):                    
-        file = self.filkf_file
+    def pw(self,control,
+                  system,
+               electrons,
+                    ions,
+                    cell,
+                 kpoints,
+         cell_parameters,
+                 hubbard,
+                     fcp,
+                solvents,
+             occupations,
+       atomic_velocities,
+             constraints,
+           atomic_forces,
+                    rism,
+                   cards):
+        """ 
+        PW setup and setting with a changing state
+        """
+        self.set_control(control)
+        self.set_system(system)
+        self.set_electrons(electrons)
+        self.set_ions(ions)
+        self.set_cell(cell)
+        self.set_cell_parameters(cell_parameters)
+        self.set_kpoints(kpoints)
+       
+        if 'hubbard' in cards:
+            self.set_hubbard(hubbard)
+        if 'fcp' in cards:
+            self.set_fcp(fcp)
+        if 'solvents' in cards:
+            self.set_solvents(solvents)
+        if 'occupations' in cards:
+            self.set_occupations(occupations)
+        if 'atomic_velocities' in cards:
+            self.set_atomic_velocities(atomic_velocities)
+        if 'constraints' in cards:
+            self.constraints(constraints)
+        if 'atomic_forces' in cards:
+            self.atomic_forces(atomic_forces)
+        if 'atomic_velocties' in cards:
+            self.atomic_velocities(atomic_velocities)
+        if 'rism' in cards:
+            self.rism(rism)
 
-        # Give priority to the name passed to the method, if present
-        if name:
-            file = name
+    def save_PW(self):
+        """
+        Saves PW  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1={'system':pw_system,
+              'kpoints':pw_kpoints,
+              'control':pw_control,
+              'electrons':pw_electrons,
+              'atomic_species':pw_atomic_species,
+              'cell_parameters':pw_cell_parameters}
+        self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
-        if not file:
-            # No name was given and no filkf tag is present, so generate no file
-            return
 
-        K=path 
-        leng=length
-        K=k_path(K,leng)
+    def save_EPW(self):
+        """
+        Saves PW  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1={'epw_data':self.epw_params,
+               'refresh': '.true.'}
+        self._save_json('epw_save',dict1)#self.pw_system) 
+ 
+    def save_PH(self):
+        """
+        Saves PH  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1={'ph_params':ph_params}
+        self._save_json(self.ph_file+'_save',dict1)#self.pw_system) 
 
-        print('generating filkf:', file)
-        self.set_work()
-        np.savetxt(str(file), K, fmt='%1.3f',
-                  header=str(sum(length)-1*len(length))+' crystal', 
-                  comments='')
-        self.set_home()
+
+    def _save_json(self,folder,data):
+
+        self.save.folder = folder
+        self.save.data = data
+        self.save.save_state()
+
+    def _read_master(self):
+        
+        for file in glob.glob("*.json"):
+            #print(file)
+            self.save=Save_state(' ',' ')            
+            dict1=self._read_json(file.split('.json')[0])
+            #print(dict1.keys())
+            if('control' in dict1.keys()):
+             #   print(dict1['control']['calculation']) 
+                if(dict1['control']['calculation'] == '\'nscf\''):
+                    self.nscf_file = file.split('_')[0]
+                if(dict1['control']['calculation'] == '\'bands\''):
+                    self.nscf_file = file.split('_')[0]
+
+            if('ph_params' in  dict1.keys()):
+                self.ph_file = file.split('_')[0]
+
+            if('epw_params' in dict1.keys()):
+                self.epw_file = file.split('_')[0]                         
+
+        print(self.nscf_file,self.ph_file)
+
+    def read_PW(self):
+        """
+        Reads PW  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1=self._read_json(self.nscf_file+'_save')#self.pw_system) 
+        self.pw_kpoints = dict1['kpoints']
+
+    def read_PH(self):
+        """
+        Reads PH  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1=self._read_json(self.ph_file+'_save')#self.pw_system) 
+        self.ph_params = dict1['ph_params']
+
+    def read_EPW(self):
+        """
+        Reads PH  state
+        """
+        self.save=Save_state(' ',' ')
+        dict1=self._read_json('epw_save')#self.pw_system) 
+        self.epw_refresh = dict1['refresh']
+
+    def _read_json(self,folder):
+
+        self.save.folder = folder
+        return(self.save.read_state())
+
 
     ###### Shashi #######
     def bands(self,bands={},name='bands'):

@@ -7,7 +7,6 @@ def set_plot_bands(func,font=16):
     def inner(*args,**kwargs):
         
         font = 16
-
         if('fontsize' not in kwargs.keys()):
             fontsize=font
         else:
@@ -109,9 +108,8 @@ def plot_band_scf(fname):
 @set_plot_bands
 def plot_band_prod(*args,**kwargs):
     
-    Band=args['Band']
+    Band=args[0]
     ef0=kwargs['ef0']
-    leng=kwargs['leng']
     x=kwargs['x']
 
     t=0
@@ -155,7 +153,7 @@ def plot_band_prod(*args,**kwargs):
 
 @set_plot_bands
 def plot_band_freq(*args,**kwargs):
-    Band=args['Band']
+    Band=args[0]#['Band']
     x=kwargs['x']
 
     if(x == None):
