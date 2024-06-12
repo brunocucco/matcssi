@@ -91,7 +91,6 @@ class py_prepare(set_dir):
         sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
         sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
         sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
         sp.Popen('cp fbw.in ./fbw',shell=True)
         
     def prepare_outerbands(self):

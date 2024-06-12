@@ -191,46 +191,57 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             self.prep.prepare_bands()
             self.set_home()
+            
         elif(type_run=='nscf2supercond'):
             self.set_work()
             self.prep.prepare_nscf2supercond()
             self.set_home()
+            
         elif(type_run=='matdyn'):
             self.set_work()
             self.prep.prepare_matdyn()
             self.set_home()
+            
         elif(type_run=='phdos'):
             self.set_work()
             self.prep.prepare_phdos()
             self.set_home()
+            
         elif(type_run=='nscf_tetra'):
             self.set_work()
             self.prep.prepare_nscf_tetra()
             self.set_home()
+            
         elif(type_run=='dos'):
             self.set_work()
             self.prep.prepare_dos()
             self.set_home()
+            
         elif(type_run=='pdos'):
             self.set_work()
             self.prep.prepare_pdos()
             self.set_home()
+            
         elif(type_run=='fbw'):
             self.set_work()
             self.prep.prepare_fbw()
             self.set_home()
+            
         elif(type_run=='fbw_mu'):
             self.set_work()
             self.prep.prepare_fbw_mu()
             self.set_home()
+            
         elif(type_run=='nesting'):
             self.set_work()
             self.prep.prepare_nesting()
             self.set_home()
+            
         elif(type_run=='phselfen'):
             self.set_work()
             self.prep.prepare_phselfen()
             self.set_home()
+            
         elif(type_run=='epw_outerbands'):
             self.set_work()
             self.prep.prepare_outerbands()
@@ -308,57 +319,57 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
 
         elif(type_run=='bands'):
             self.set_work()
-            self.run_QE.run_bands()
+            self.run_QE.run_bands(name = infile)
             self.set_home()
 
         elif(type_run=='nscf2supercond'):
             self.set_work()
-            self.run_QE.run_nscf2supercond()
+            self.run_QE.run_nscf2supercond(name = infile)
             self.set_home()
 
         elif(type_run=='matdyn'):
             self.set_work()
-            self.run_QE.run_matdyn()
+            self.run_QE.run_matdyn(name = infile)
             self.set_home()
 
         elif(type_run=='phdos'):
             self.set_work()
-            self.run_QE.run_phdos()
+            self.run_QE.run_phdos(name = infile)
             self.set_home()
 
         elif(type_run=='dos'):
             self.set_work()
-            self.run_QE.run_dos()
+            self.run_QE.run_dos(name = infile)
             self.set_home()
 
         elif(type_run=='pdos'):
             self.set_work()
-            self.run_QE.run_pdos()
+            self.run_QE.run_pdos(name = infile)
             self.set_home()
 
         elif(type_run=='fbw'):
             self.set_work()
-            self.run_QE.run_fbw()
+            self.run_QE.run_fbw(name = infile)
             self.set_home()
 
         elif(type_run=='fbw_mu'):
             self.set_work()
-            self.run_QE.run_fbw_mu()
+            self.run_QE.run_fbw_mu(name = infile)
             self.set_home()
 
         elif(type_run=='nesting'):
             self.set_work()
-            self.run_QE.run_nesting()
+            self.run_QE.run_nesting(name = infile)
             self.set_home()
 
         elif(type_run=='phselfen'):
             self.set_work()
-            self.run_QE.run_phselfen()
+            self.run_QE.run_phselfen(name = infile)
             self.set_home()
 
         elif(type_run=='epw_outerbands'):
             self.set_work()
-            self.run_QE.run_epw_outerbands()
+            self.run_QE.run_epw_outerbands(name = infile)
             self.set_home()
             
         ############################

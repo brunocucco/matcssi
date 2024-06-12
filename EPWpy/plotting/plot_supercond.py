@@ -895,7 +895,7 @@ def gap_conv_aniso_real_imag(prefix, home, temp=10, font=12, calc_type='fsr'):
 ##anisotropic gap
 def gap_conv_aniso_imag(prefix, home, calc_type='fsr', temp=10, font=12):
     os.chdir(home)
-    fig = plt.figure(figsize=(6.5, 4.0))
+    fig = plt.figure(figsize=(4.5, 2.8))
     
     ax1 = fig.add_subplot(1,2,1)  
     
@@ -927,7 +927,7 @@ def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
     #directory path
     os.chdir(home)
     
-    fig = plt.figure(figsize=(5.5, 4.0))
+    fig = plt.figure(figsize=(4.5, 2.8))
     ax1 = fig.add_subplot(111)
     
     if calc_type == 'fbw':
@@ -975,7 +975,7 @@ def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
     plt.show()
     
 def gap_aniso_fsr_fbw(prefix, home, tempmax=30, font=12):
-    fig = plt.figure(figsize=(5.0, 4.0))
+    fig = plt.figure(figsize=(4.5, 2.8))
     ax1 = fig.add_subplot(111)
 
     types = ['fsr', 'fbw']
@@ -1049,7 +1049,7 @@ def gap_aniso_outerwin(prefix, home, ylim=(0, 5), tempmax=30, muc=0.25, mu=0.429
     plt.show()
     
 def gap_aniso_fsr_fbw_mu_temp(prefix, home, tempmax=30, font=12):
-    fig = plt.figure(figsize=(5.0, 4.0))
+    fig = plt.figure(figsize=(4.5, 3.0))
     ax1 = fig.add_subplot(111)
 
     types = ['fsr', 'fbw', 'fbw_mu']

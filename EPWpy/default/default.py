@@ -51,7 +51,7 @@ nq3=ph_params['nq3']
 
 epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
         'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.false.','epbread':'.false.',
-        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'\'crystal\'',
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,
         'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':None,'dis_froz_max':None,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}

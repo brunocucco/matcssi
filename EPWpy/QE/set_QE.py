@@ -168,7 +168,7 @@ class set_QE:
             
         if ('filqf' in epwin.keys()):
             self.filqf_file=epwin['filqf']
-            self.filqf_file=self.filkf_file.replace('\'','')
+            self.filqf_file=self.filqf_file.replace('\'','')
             self.transfer_file = [self.filqf_file]
         else:
             self.filqf_file = None
