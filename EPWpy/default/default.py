@@ -55,6 +55,7 @@ epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
         'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':None,'dis_froz_max':None,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
+card_params = {}
 
 q2r_params={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 

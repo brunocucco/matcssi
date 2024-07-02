@@ -46,7 +46,7 @@ class set_default_vals:
         self.pdos_input=pdos_input
         self.wannier_params = wannier_params
         self.pw2wann_params = pw2wann_params
-
+        self.card_params = card_params
 
     def default_checks(self, type_input):
         print(len(self.pw_atomic_species['mass']))

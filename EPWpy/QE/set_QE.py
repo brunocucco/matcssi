@@ -90,7 +90,13 @@ class set_QE:
 
         for key in cell_parameters.keys():
             self.pw_cell_parameters[key]=cell_parameters[key]
-        
+    def set_cards(self, cards):
+        for card in cards:
+            print(card)
+            self.card_params[card] = cards[card]
+            for key in cards[card].keys():
+                self.card_params[card][key]=cards[card][key]
+ 
     def set_phonons(self, phonons):
         """
         setting phonon attributes

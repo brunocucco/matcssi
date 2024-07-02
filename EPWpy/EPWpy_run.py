@@ -159,7 +159,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='epsilon_gaus.x -in'
+        self.util='epsilon_Gaus.x -in'
         if (self.env !='mpirun'):
             p1=self.runner()
 
@@ -248,7 +248,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'projwfc.x -in'
-        print("running electron PDOS calculation")
+        #print("running electron PDOS calculation")
         p1 = self.runner()
         
     @decorated_progress
@@ -258,7 +258,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        print("running FBW calculation")
+        #print("running FBW calculation")
         p1 = self.runner()
         
     @decorated_progress       
@@ -268,7 +268,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        print("running FBW+mu calculation")
+        #print("running FBW+mu calculation")
         p1 = self.runner()
         
     @decorated_progress   
@@ -278,7 +278,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        print("running epw calculation with Coulomb correction")
+        #print("running epw calculation with Coulomb correction")
         p1 = self.runner()
         
     @decorated_progress
@@ -298,7 +298,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        print("running phonon selfenenergy calculation")
+        #print("running phonon selfenenergy calculation")
         p1 = self.runner()
             
        ################  
@@ -379,8 +379,8 @@ class py_run:
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 
-        print(cmd)
-        print(os.getcwd())
+#        print(cmd)
+ #       print(os.getcwd())
         p1=sp.Popen(cmd, shell=True)
 
         if (self.env == 'serial'):

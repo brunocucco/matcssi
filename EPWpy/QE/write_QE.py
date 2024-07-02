@@ -105,6 +105,14 @@ class write_QE_files:
 
                         f.write(str(np.array(self.pw_cell_parameters['lattice_vector'])[i,j])+ '  ')
                     f.write('\n')
+            if (len(self.cards) != 0):
+                 for card in self.cards:
+                    f.write(card)
+                    f.write('\n')
+                    for key in self.card_params[card].keys():
+                        f.write(str(key)+' '+str(self.card_params[card][key]))
+                        f.write('\n')
+                        
         f.close()
 
     def write_ph(self, name='ph'):

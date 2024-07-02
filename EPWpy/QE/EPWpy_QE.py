@@ -75,7 +75,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
              constraints={},
            atomic_forces={},
                     rism={},
-                   cards=[],
+                   cards={},
                     name='scf'):
         """ 
         scf calculation preparation 
@@ -135,7 +135,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
              constraints={},
            atomic_forces={},
                     rism={},
-                   cards=[],
+                   cards={},
                    name='nscf'):
 
         """ 
@@ -267,10 +267,13 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.set_ions(ions)
         self.set_cell(cell)
         self.set_cell_parameters(cell_parameters)
-        self.set_kpoints(kpoints)
-       
-        if 'hubbard' in cards:
-            self.set_hubbard(hubbard)
+        self.set_kpoints(kpoints)      
+        self.cards = cards
+ 
+        #for card in cards:
+        if (len(cards) != 0):
+            self.set_cards(cards)
+        """
         if 'fcp' in cards:
             self.set_fcp(fcp)
         if 'solvents' in cards:
@@ -287,7 +290,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
             self.atomic_velocities(atomic_velocities)
         if 'rism' in cards:
             self.rism(rism)
-
+        """
     def save_PW(self):
         """
         Saves PW  state
@@ -299,6 +302,13 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
               'electrons':pw_electrons,
               'atomic_species':pw_atomic_species,
               'cell_parameters':pw_cell_parameters}
+
+        if (len(self.cards) !=0):
+
+            for card in cards:
+
+                dict1.update({card:cards[card]})
+
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
 
