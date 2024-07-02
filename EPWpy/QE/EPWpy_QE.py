@@ -305,9 +305,9 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         if (len(self.cards) !=0):
 
-            for card in cards:
+            for card in self.cards.keys():
 
-                dict1.update({card:cards[card]})
+                dict1.update({card:self.cards[card]})
 
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
