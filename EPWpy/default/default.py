@@ -6,8 +6,11 @@ pw_control={'calculation': '\'scf\'','verbosity':'\'low\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
 
 pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2,'ntyp': 1,
-                   'ecutwfc':100,'ecutrho':1200,
+                   'ecutwfc':100,'ecutrho':None,
                    'occupations':None, 'smearing':None, 'degauss':None}
+
+
+
 pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 pw_ions={'ion_dynamics':'\'bfgs\''}
 pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}

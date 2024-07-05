@@ -192,7 +192,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'bands.x -in'
-        print("running post-proc bands")
+        #print("running post-proc bands")
         self.runner()
         
     @decorated_progress
@@ -202,7 +202,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = '../EPW/bin/nscf2supercond.x -in'
-        print("running nscf2supercond to extract eigen energies")
+        #print("running nscf2supercond to extract eigen energies")
         self.runner()
         
     @decorated_progress
@@ -211,7 +211,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'matdyn.x -in'
-        print("running phonon bands calculation")
+        #print("running phonon bands calculation")
         p1 = self.runner()
         
     @decorated_progress
@@ -220,7 +220,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'matdyn.x -in'
-        print("running phonon dos calculation")
+        #print("running phonon dos calculation")
         p1 = self.runner()
         
     @decorated_progress
@@ -234,7 +234,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'dos.x -in'
-        print("running electron DOS calculation")
+        #print("running electron DOS calculation")
         p1 = self.runner()
         
     @decorated_progress        
@@ -288,7 +288,7 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        print("running nesting function calculation")
+        #print("running nesting function calculation")
         p1 = self.runner()
         
     @decorated_progress    

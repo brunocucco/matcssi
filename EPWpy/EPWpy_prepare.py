@@ -1,3 +1,13 @@
+from __future__ import annotations
+
+__author__= "Sabyasachi Tiwari, Shashi Mishra"
+__copyright__= "Copyright 2024, EPWpy project"
+__version__= "1.0"
+__maintainer__= "Sabyasachi Tiwari"
+__maintainer_email__= "sabyasachi.tiwari@austin.utexas.edu"
+__status__= "Production"
+__date__= "May 03, 2024"
+
 import numpy as np
 import os
 import subprocess as sp
@@ -26,13 +36,6 @@ class py_prepare(set_dir):
         self.makedir(name)
         self.run(f'{filename}','./scf')
 
-    def prepare_post_scf(self, name, filename):
-
-        self.makedir(name)
-        self.run_transfer(name)
-        self.run(f'{filename}',f'./{name}')
-        self.run('./scf/'+str(self.prefix)+'.save',f'./{name}')
-
     def prepare_nscf(self, name = 'nscf', filename = 'nscf.in'):
         """ 
         Transfer nscf files 
@@ -53,88 +56,80 @@ class py_prepare(set_dir):
         """ 
         Prepares a q2r calculation 
         """
-        self.run(f'{filename}','./ph')
+        self.run(f'{filename}','./{name}')
 
-    ### Shashi ####
-    def prepare_bands(self):
-        os.system('cp bands.in ./bs')
+    def prepare_bands(self, name = 'bs', filename = 'bands.in'):
+         """ 
+        Prepares a bamds calculation 
+        """
+        self.run(f'{filename}','./{name}')
 
-    def prepare_matdyn(self):
-        os.system('cp matdyn.in ./ph')
+    def prepare_matdyn(self, name = 'ph', filename = 'matdyn.in'):
+        """ 
+        Prepares a matdyn calculation 
+        """
+        self.run(f'{filename}','./{name}') 
         
-    def prepare_nscf2supercond(self):
-        os.system('cp nscf2supercond.in ./nscf')
+    def prepare_nscf2supercond(self, name = 'nscf', filename = 'nscf2supercond.in'):
+        """ 
+        Prepares a phdos calculation 
+        """
+        self.run(f'{filename}','./{name}')
+       
+    def prepare_phdos(self, name = 'ph', filename = 'phdos.in'):
+        """ 
+        Prepares a phdos calculation 
+        """
+        self.run(f'{filename}','./{name}')
         
-    def prepare_phdos(self):
-        os.system('cp phdos.in ./ph')
-        
-    def prepare_nscf_tetra(self):
-        self.makedir('nscf_tetra')
-        os.system('cp nscf.in ./nscf_tetra')
-        os.system('cp -r ./scf/'+str(self.prefix)+'.save ./nscf_tetra')
+    def prepare_nscf_tetra(self, name = 'nscf_tetra', filename = 'nscf.in'):
+        """
+        Prepares a nscf tetragonal calculation
+        """ 
+        self.prepare_post_scf(name, filename)
 
-    def prepare_dos(self, type_run='nscf_tetra'):
-        if type_run=='nscf':
-            os.system('cp dos.in ./nscf')
-        else:
-            os.system('cp dos.in ./nscf_tetra')
+    def prepare_dos(self, name = 'nscf_tetra', filename = 'dos.in'):
+         """ 
+        Prepares a dos calculation 
+        """
+        self.run(f'{filename}','./{name}')
             
-    def prepare_pdos(self, type_run='nscf_tetra'):
-        if type_run=='nscf':
-            os.system('cp pdos.in ./nscf')
-        else:
-            os.system('cp pdos.in ./nscf_tetra')
-            
-    def prepare_fbw(self):
-        self.makedir('fbw')
-        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw/',shell=True)
-        sp.Popen('cp ./epw/*.fmt ./fbw',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw',shell=True)
-        sp.Popen('cp fbw.in ./fbw',shell=True)
-        
-    def prepare_outerbands(self):
-        self.makedir('epw_outerbands')
-        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./epw_outerbands/',shell=True)
-        sp.Popen('cp ./epw/*.fmt ./epw_outerbands',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./epw_outerbands',shell=True)
-        sp.Popen('cp epw_outerbands.in ./epw_outerbands',shell=True)
-        
-    def prepare_fbw_mu(self):
-        self.makedir('fbw_mu')
-        sp.Popen('ln -sf ../epw/'+str(self.prefix)+'.ephmat/ ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/crystal.fmt ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/epwdata.fmt ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/vmedata.fmt ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/wigner.fmt ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/selecq.fmt ./fbw_mu/',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.a2f ./fbw_mu',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.dos ./fbw_mu',shell=True)
-        sp.Popen('cp fbw_mu.in ./fbw_mu',shell=True)
-        
-    def prepare_nesting(self):
-        self.makedir('nesting')
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.epmatwp ./nesting/',shell=True)
-        sp.Popen('cp ./epw/crystal.fmt ./nesting/',shell=True)
-        sp.Popen('cp ./epw/epwdata.fmt ./nesting/',shell=True)
-        sp.Popen('cp ./epw/vmedata.fmt ./nesting/',shell=True)
-        sp.Popen('cp ./epw/wigner.fmt ./nesting/',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.ukk ./nesting/',shell=True)
-        sp.Popen('cp ./ph/'+str(self.prefix)+'_band.kpt ./nesting/',shell=True)
-        sp.Popen('cp nesting.in ./nesting/',shell=True)
-        
-    def prepare_phselfen(self):
-        self.makedir('phselfen')
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.epmatwp ./phselfen/',shell=True)
-        sp.Popen('cp ./epw/crystal.fmt ./phselfen/',shell=True)
-        sp.Popen('cp ./epw/epwdata.fmt ./phselfen/',shell=True)
-        sp.Popen('cp ./epw/vmedata.fmt ./phselfen/',shell=True)
-        sp.Popen('cp ./epw/wigner.fmt ./phselfen/',shell=True)
-        sp.Popen('cp ./epw/'+str(self.prefix)+'.ukk ./phselfen/',shell=True)
-        sp.Popen('cp ./ph/'+str(self.prefix)+'_band.kpt ./phselfen/',shell=True)
-        sp.Popen('cp phselfen.in ./phselfen/',shell=True)
-        
-   ########
+    def prepare_pdos(self, name = 'nscf_tetra', filename = 'pdos.in'):
+        """ 
+        Prepares a pdos calculation 
+        """
+        self.run(f'{filename}','./{name}')
+
+          
+    def prepare_fbw(self, name = 'fbw', filename = 'fbw.in'):
+        """
+        Prepares FBW calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_outerbands(self, name = 'epw_outerbands', filename = 'epw_outerbands.in'):
+        """
+        Prepares outerbands calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_fbw_mu(self, name = 'fbw_mu', filename = 'fbw_mu.in'):
+        """
+        Prepares fbw mu calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_nesting(self, name = 'nesting', filename = 'nesting.in'):
+        """
+        Prepares nesting calculation
+        """
+        self.prepare_post_epw2(name,filename)
+       
+    def prepare_phselfen(self, name = 'phselfen', filename = 'phselfen.in'):
+        """
+        Prepares phselfen calculation
+        """
+        self.prepare_post_epw2(name,filename)
 
     def prepare_zg(self, name = 'zg', filename = 'zg.in'):
         """ 
@@ -194,18 +189,53 @@ class py_prepare(set_dir):
         self.run(str(self.prefix)+'.win',f'./{name}')
         self.run(str(self.prefix)+'.pw2wan',f'./{name}')
 
+
     def prepare_new(self):
         """ Prepares a new run on any type """
         self.makedir(self.folder_name)
         self.run_transfer(self.outfile)
         self.run(self.infile,self.outfile)
 
+    def prepare_post_scf(self, name, filename):
+
+        self.makedir(name)
+        self.run_transfer(name)
+        self.run(f'{filename}',f'./{name}')
+        self.run('./scf/'+str(self.prefix)+'.save',f'./{name}')
+
+
+    def prepare_post_epw(self, name, filename):
+        """
+        Prepares a post epw calculation outside epw folder
+        """
+        self.makedir(f'{name}')
+        self.link(f'../epw/{self.prefix}.ephmat',f'{name}')
+        self.run(f'./epw/*.fmt', '{name}')
+        self.run(f'./epw/{self.prefix}.a2f', f'{name}')
+        self.run(f'./epw/{self.prefix}.dos', f'{name}')
+        self.run(f'{filename}', f'{name}')        
+
+    def prepare_post_epw2(self, name, filename):
+        """
+        Prepares a post epw calculation outside epw folder
+        """
+        self.makedir(f'{name}')
+        self.run(f'../epw/{self.prefix}.epmatwp',f'{name}')
+        self.run(f'./epw/*.fmt', '{name}')
+        self.run(f'./epw/{self.prefix}.ukk', f'{name}')
+        self.run(f'./ph/{self.prefix}._band.kpt', f'{name}')
+        self.run(f'{filename}', f'{name}')        
+ 
     def run_transfer(self, name):
         """ Runner for file transfer """
         for file in self.files:
             if(file !=None):
                 self.run(file,f' ./{name}')
         
+    def link(self,infile,outfile):
+
+        sp.Popen('ln -sf '+str(infile)+'  '+str(outfile), shell=True).wait()
+
 
     def run(self,infile,outfile):
 

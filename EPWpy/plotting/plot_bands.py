@@ -13,15 +13,17 @@ def set_plot_bands(func,font=16):
             fontsize=kwargs['font']
 
         if('xlabel' not in kwargs.keys()):
-            plt.ylabel('Wavevector',fontsize=font)        
- 
+            plt.xlabel('Wavevector', fontsize = font)        
+        else:
+            plt.xlabel(kwargs['xlabel'], fontsize = font) 
+
         if('ylabel' not in kwargs.keys()):
             plt.ylabel('$E$ [eV]',fontsize=font)        
         else:
-            plt.ylabel(kwargs['ylabel'],fontsize=font)
+            plt.ylabel(kwargs['ylabel'], fontsize = font)
 
         if('xticks' not in kwargs.keys()): 
-            plt.xticks(fontsize=font)
+            plt.xticks(fontsize = font)
         else:
             if('leng' not in kwargs.keys()):
                 leng=np.linspace(0,1,len(kwargs['xticks']))
@@ -102,7 +104,7 @@ def plot_band_scf(fname):
     if(len(AA)>0):
         Band.append(AA)
     Band=np.array(Band)
-    print(np.shape(Band))
+    #print(np.shape(Band))
     return(Band)
 
 @set_plot_bands
