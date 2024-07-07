@@ -52,6 +52,8 @@ nq1=ph_params['nq3']
 nq2=ph_params['nq3']
 nq3=ph_params['nq3']
 
+ph_qpoints ={}
+
 epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
         'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.false.','epbread':'.false.',
         'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,

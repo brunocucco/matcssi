@@ -186,7 +186,6 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.prep.prepare_eps()
             self.set_home()
 
-        ### Shashi #####
         elif(type_run=='bands'):
             self.set_work()
             self.prep.prepare_bands()
@@ -246,15 +245,18 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             self.prep.prepare_outerbands()
             self.set_home()
-     ###############
 
     def run(self,procs, type_run = 'scf',
-                infile = None , name = None):
+                infile = None , name = None, parallelization = None):
         """ 
         Run utility of EPWpy
         """
         self.run_QE=py_run(procs,self.env,self.code)
         self.run_QE.serial = self.run_serial
+        self.run_QE.proc_set = None
+
+        if (parallelization != None):
+            self.run_QE.proc_set = parallelization
 
         if (infile == None):
             infile = type_run 
@@ -311,7 +313,6 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_eps(name = infile)
             self.set_home()
 
-        ### Shashi #####
         elif(type_run=='nscf_tetra'):
             self.set_work()
             self.run_QE.run_nscf_tetra()
@@ -372,7 +373,6 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_epw_outerbands(name = infile)
             self.set_home()
             
-        ############################
         elif(type_run=='wannier'):
             self.set_work()
             self.run_QE.run_wannier(name=self.prefix)

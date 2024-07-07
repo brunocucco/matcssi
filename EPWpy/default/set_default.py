@@ -33,6 +33,7 @@ class set_default_vals:
         self.pw_system['ntyp'] = len(pw_atomic_species['atomic_species'])
         self.pw_atomic_species['atoms'] = self.pw_system['nat']
         self.ph_params = ph_params
+        self.ph_qpoints = ph_qpoints
         self.q2r_params = q2r_params
         self.zg_params = zg_params
         self.eps_inputpp = eps_inputpp
@@ -126,15 +127,17 @@ class set_default_vals:
 
         self.prefix=self.pw_control['prefix']
        
-        if 'structure' in type_input.keys():
+        if ('structure' in type_input.keys()):
             self.structure = type_input['structure'] 
- 
             self.import_struct(type_input)
-        
+
+        if ('structure_mp' in type_input.keys()):
+            self.matid = type_input['structure_mp']       
+            self.import_struct(type_input)
 
         type_input = self.default_checks(type_input)
 
-        if 'pseudo_auto' in type_input.keys():
+        if ('pseudo_auto' in type_input.keys()):
             self.atomic_species = self.pw_atomic_species['atomic_species']
             pseudo, pseudo_dir = self.get_pseudo()
             self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
@@ -148,6 +151,9 @@ class set_default_vals:
 #    @decorated_structure
     def import_struct(self,type_input):
         self.pw_system['ibrav'] = 0
+        if ('structure_mp' in type_input.keys()):
+            self.get_poscar()            
+            self.structure = f'POSCAR_{self.matid}'
         atomic_pos,lattice_vec,atoms,atomic_species,natoms, lattice_constant = self.get_atom()
 
 

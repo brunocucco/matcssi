@@ -97,7 +97,7 @@ class set_QE:
             for key in cards[card].keys():
                 self.card_params[card][key]=cards[card][key]
  
-    def set_phonons(self, phonons):
+    def set_phonons(self, phonons, qpoints):
         """
         setting phonon attributes
         """
@@ -105,6 +105,9 @@ class set_QE:
         self.ph_params['fildvscf'] = f'\'dvscf\''
         for key in phonons:
             self.ph_params[key] = phonons[key] 
+
+        for key in qpoints:
+            self.ph_qpoints[key] = qpoints[key] 
 
     def set_wannier(self, win, pw2wan):
 

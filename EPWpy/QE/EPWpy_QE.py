@@ -26,6 +26,7 @@ from utilities.epw_pp import *
 from utilities.save_state import *
 from .PW_util import *
 from .set_QE import *
+from .PH_util import *
 from utilities.printing import *# printing
 
 
@@ -106,14 +107,15 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.scf_file = name
         self.set_home()	
 
-    def ph(self,phonons={},
+    def ph(self,phonons={}, 
+                qpoints={},
                 name='ph'):
         """ 
         Phonon calculation preparation 
         """
 
         self.set_work()
-        self.set_phonons(phonons)
+        self.set_phonons(phonons,qpoints)
         self.write_ph(name=name)
         self.ph_file = name
         self.save_PH()
@@ -273,24 +275,39 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         #for card in cards:
         if (len(cards) != 0):
             self.set_cards(cards)
-        """
-        if 'fcp' in cards:
-            self.set_fcp(fcp)
-        if 'solvents' in cards:
-            self.set_solvents(solvents)
-        if 'occupations' in cards:
-            self.set_occupations(occupations)
-        if 'atomic_velocities' in cards:
-            self.set_atomic_velocities(atomic_velocities)
-        if 'constraints' in cards:
-            self.constraints(constraints)
-        if 'atomic_forces' in cards:
-            self.atomic_forces(atomic_forces)
-        if 'atomic_velocties' in cards:
-            self.atomic_velocities(atomic_velocities)
-        if 'rism' in cards:
-            self.rism(rism)
-        """
+
+    def bands(self,bands={},name='bands'):
+        self.set_work()
+        self.write_bands(bands=bands,name=name)
+        self.set_home()
+        
+    def nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        self.set_work()
+        self.write_nscf2supercond(nscf2supercond=nscf2supercond,name=name)
+        self.set_home()
+
+    def matdyn(self,matdyn={},kpoints={},name='matdyn'):
+        self.set_work()
+        for key in kpoints.keys():
+            self.matdyn_kpoints[key]=kpoints[key]
+        self.write_matdyn(matdyn=matdyn,name=name)
+        self.set_home()
+        
+    def phdos(self,phdos={},name='phdos'):
+        self.set_work()
+        self.write_phdos(phdos=phdos,name=name)
+        self.set_home()
+
+    def dos(self,dos={},name='dos'):
+        self.set_work()
+        self.write_dos(dos=dos, name=name)
+        self.set_home()
+        
+    def pdos(self,pdos={},name='pdos'):
+        self.set_work()
+        self.write_pdos(pdos=pdos, name=name)
+        self.set_home()
+
     def save_PW(self):
         """
         Saves PW  state
@@ -312,6 +329,20 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
 
+    def PH_utilities(self):
+        """
+        Returns the PH utility class
+        """
+        self.ph_util = PH_properties(f'{self.prefix}/{self.ph_file}.in')
+        return(self.ph_util)
+
+    def PW_utilities(self):
+        """
+        Returns the PW utility class
+        """
+        self.pw_util = PW_properties(f'{self.prefix}/{self.scf_file}.in')
+        return(self.ph_util)
+    
     def save_EPW(self):
         """
         Saves PW  state
@@ -387,37 +418,3 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.save.folder = folder
         return(self.save.read_state())
 
-
-    ###### Shashi #######
-    def bands(self,bands={},name='bands'):
-        self.set_work()
-        self.write_bands(bands=bands,name=name)
-        self.set_home()
-        
-    def nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
-        self.set_work()
-        self.write_nscf2supercond(nscf2supercond=nscf2supercond,name=name)
-        self.set_home()
-
-    def matdyn(self,matdyn={},kpoints={},name='matdyn'):
-        self.set_work()
-        for key in kpoints.keys():
-            self.matdyn_kpoints[key]=kpoints[key]
-        self.write_matdyn(matdyn=matdyn,name=name)
-        self.set_home()
-        
-    def phdos(self,phdos={},name='phdos'):
-        self.set_work()
-        self.write_phdos(phdos=phdos,name=name)
-        self.set_home()
-
-    def dos(self,dos={},name='dos'):
-        self.set_work()
-        self.write_dos(dos=dos, name=name)
-        self.set_home()
-        
-    def pdos(self,pdos={},name='pdos'):
-        self.set_work()
-        self.write_pdos(pdos=pdos, name=name)
-        self.set_home()
-    #############

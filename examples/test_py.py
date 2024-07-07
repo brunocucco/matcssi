@@ -4,37 +4,56 @@ import sys
 sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
 print(str(os.getcwd())+'../EPWpy/')
 from EPWpy import *
-
+from utilities import k_gen
 
 
 QE='/workspace/Sabya/codes/q-e_fix/bin'
 QE='/workspace/Sabya/codes/q-e_fix/bin'
 
 
-silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+#silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+ #       code=QE,env='mpirun')
+silicon=EPWpy({'prefix':'\'si\'','structure_mp':"mp-149",'pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
         code=QE,env='mpirun')
+
 
 #silicon.ph()
 
 #
 
 silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
-silicon.prepare(4,type_run='scf')
+#silicon.prepare(4,type_run='scf')
 silicon.run_serial=True
-silicon.run(4,'scf')
+#silicon.run(4,'scf')
 
 silicon.file='si/scf/scf.out'
 
 silicon.get_QE_status()
+#silicon.filkf(path=[[0.5,0.5,0.5],
+ #       [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
+#
+K=[[0.0, 0.0, 0.0], [0.5, 0.0, 0.5], [0.5, 0.25, 0.75]]
+kx=[1,0,0]
+ky=[0,1,0]
+kz=[0,0,1]
+leng=[11,11]
+K=k_gen.k_path(K,leng,kx,ky,kz)
+silicon.ph_qpoints['qpoints']=K
 
 silicon.ph(phonons={'fildyn':'\'si.dyn\'',
                     'nq1':2,
                     'nq2':2,
                     'nq3':2,
-                    'fildvscf':'\'dvscf\''})
+                    'fildvscf':'\'dvscf\''},qpoints = {'nqs':22})
 silicon.prepare(4,type_run='ph')
-silicon.run(4,'ph')
+#silicon.run(4,'ph')
 silicon.file='si/ph/ph.out'
+
+silicon.ph_util = silicon.PH_utilities()
+silicon.ph_util.file = 'si/ph/ph.out'
+
+print(silicon.ph_util.eps_ph)
+print(silicon.ph_util.qpoints)
 
 silicon.get_QE_status()
 

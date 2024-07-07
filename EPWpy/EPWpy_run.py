@@ -40,41 +40,52 @@ class py_run:
     def run_scf(self,folder='./scf',name='scf'):
         """ Run scf calculation
         """
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+ 
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
 
     @decorated_progress
     def run_nscf(self,folder='./nscf',name='nscf'):
         """ Run nscf calculation
         """
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+ 
         namein = name+'.in'
         nameout = name+'.out'
         self.dir=folder 
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
     
     @decorated_progress
     def run_bs(self,folder='./bs',name='bs'):
         """ Run bandstructure calculation
         """
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
     
     @decorated_progress
@@ -82,13 +93,16 @@ class py_run:
         """ 
         Runner for phonon 
         """
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else
+            self.util='ph.x -pd .true. -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
 
     @decorated_progress
@@ -167,7 +181,6 @@ class py_run:
             self.env=str(self.env)+' -np '+str(self.procs)
             p1=self.runner()
 
-    #### Shashi######
     @decorated_progress
     def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
         namein = name+'.in'
@@ -379,8 +392,6 @@ class py_run:
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 
-#        print(cmd)
- #       print(os.getcwd())
         p1=sp.Popen(cmd, shell=True)
 
         if (self.env == 'serial'):

@@ -56,31 +56,31 @@ class py_prepare(set_dir):
         """ 
         Prepares a q2r calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
 
     def prepare_bands(self, name = 'bs', filename = 'bands.in'):
-         """ 
+        """ 
         Prepares a bamds calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
 
     def prepare_matdyn(self, name = 'ph', filename = 'matdyn.in'):
         """ 
         Prepares a matdyn calculation 
         """
-        self.run(f'{filename}','./{name}') 
+        self.run(f'{filename}',f'./{name}') 
         
     def prepare_nscf2supercond(self, name = 'nscf', filename = 'nscf2supercond.in'):
         """ 
         Prepares a phdos calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
        
     def prepare_phdos(self, name = 'ph', filename = 'phdos.in'):
         """ 
         Prepares a phdos calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
         
     def prepare_nscf_tetra(self, name = 'nscf_tetra', filename = 'nscf.in'):
         """
@@ -89,16 +89,16 @@ class py_prepare(set_dir):
         self.prepare_post_scf(name, filename)
 
     def prepare_dos(self, name = 'nscf_tetra', filename = 'dos.in'):
-         """ 
+        """ 
         Prepares a dos calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
             
     def prepare_pdos(self, name = 'nscf_tetra', filename = 'pdos.in'):
         """ 
         Prepares a pdos calculation 
         """
-        self.run(f'{filename}','./{name}')
+        self.run(f'{filename}',f'./{name}')
 
           
     def prepare_fbw(self, name = 'fbw', filename = 'fbw.in'):

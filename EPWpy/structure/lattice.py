@@ -3,6 +3,8 @@ import requests
 import os
 from .position_atoms import *
 from utilities.printing import *
+from mp_api.client import MPRester
+
 
 class lattice:
     """ 
@@ -15,6 +17,15 @@ class lattice:
         atom_pos,atom_pos2,lattice_vec,mat,materials,natoms,a = main_extract([0.0,0.0],self.structure,T=1)
         return(atom_pos,lattice_vec,mat,materials,natoms,a)
 
+    def get_poscar(self):
+
+        with MPRester("TOljhDNo0yfz6PF69vOTH5Br2PaTcsbI") as mpr:
+            docs = mpr.materials.summary.search(material_ids=[f'{self.matid}'], fields=["structure"])
+            structure = docs[0].structure
+            # -- Shortcut for a single Materials Project ID:
+            structure = mpr.get_structure_by_material_id(f'{self.matid}')
+            structure.to(fmt="POSCAR", filename=f'POSCAR_{self.matid}')
+          
     def get_pseudo(self,name='pseudo'):
         try:
             os.mkdir('pseudo')
@@ -55,6 +66,7 @@ class lattice:
 
         if(response.ok == False):
             print(f'pseudo not found for {atoms} in pseudodojo, please download manually')
+            print(f'Add tags pseudo_dir:<location of pseudo> and pseudo:[\'each species\'] in EPWpy object')
         else:
             print(f'pseudo found at pseudodojo : {found}')
         return(response)

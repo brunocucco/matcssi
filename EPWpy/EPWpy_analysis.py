@@ -7,8 +7,13 @@ from utilities.kramers_kronig import *
 
 class py_analysis:
     "analysis routine for EPW_py"
-    def __init__(self,data):    
-        self.data=data
+    def __init__(self,epw_file='epw',
+                      ph_file = 'ph', 
+                      pw_file = 'scf',data=None):    
+        self.data = data
+        self.epw_file = epw_file
+        self.pw_file = pw_file
+        self.ph_file = ph_file
 
     @property
     def alpha(self):
@@ -23,15 +28,15 @@ class py_analysis:
 
         if(self.type_run=='indabs'):
 
-            eps=np.loadtxt('epw/epsilon2_indabs_'+str(T)+'K.dat')
+            eps=np.loadtxt(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K.dat')
 
         if(self.type_run=='qdabs'):
 
-            eps=np.loadtxt('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat')
+            eps=np.loadtxt(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K_'+self.epw_params['meshnum']+'.dat')
 
         if(self.type_run=='dirabs'):
 
-            eps=np.loadtxt('epw/epsilon2_dirabs_'+str(T)+'K.dat')
+            eps=np.loadtxt(f'{self.epw_file}/epsilon2_dirabs_'+str(T)+'K.dat')
  
         alpha=eps[:,0]*eps[:,1]/(hbar*c*self.nr)
 
@@ -45,12 +50,13 @@ class py_analysis:
         T=self.temp
 
         if(self.type_run=='indabs'):
-            _,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+            _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
         if(self.type_run=='qdabs'):
-            _,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+            _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K_'+self.epw_params['meshnum']+'.dat',self.eps0,100)
         if(self.type_run=='dirabs'):                                                                                                
-            _,eps_real,_,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+            _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
         self.set_home()
+
         return(eps_real)
 
     @property

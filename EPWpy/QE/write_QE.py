@@ -125,7 +125,15 @@ class write_QE_files:
                 f.write('\n')
             f.write('\n')
             f.write('/\n')
-        
+            if (len(self.ph_qpoints) != 0):
+                nqs = self.ph_qpoints['nqs']
+                f.write(f'{nqs}\n')
+                for i in range(len(self.ph_qpoints['qpoints'])):
+                    for j in range(len(np.array(self.ph_qpoints['qpoints'])[i,:])):
+                        f.write(str(np.array(self.ph_qpoints['qpoints'])[i,j]))
+                        f.write(' ')
+ 
+                    f.write('\n')
         f.close()
 
     def write_q2r(self, name='q2r'):
@@ -135,11 +143,9 @@ class write_QE_files:
             for key in self.q2r_params.keys():
                 f.write(str(key)+' = '+str(self.q2r_params[key]))
                 f.write('\n')
-            f.write('/')
-            
+            f.write('/')            
         f.close()
 
-    #### Shashi ####
     def write_bands(self,bands={},name='bands'):
         with open(str(name)+'.in','w') as f:
 
