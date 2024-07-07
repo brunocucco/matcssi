@@ -45,7 +45,7 @@ class py_run:
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        else
+        else:
             self.util='pw.x -nk '+str(self.proc_set)+' -in '
  
         self.dir=folder 
@@ -62,7 +62,7 @@ class py_run:
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        else
+        else:
             self.util='pw.x -nk '+str(self.proc_set)+' -in '
  
         namein = name+'.in'
@@ -81,7 +81,7 @@ class py_run:
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        else
+        else:
             self.util='pw.x -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
@@ -98,7 +98,7 @@ class py_run:
             nt=int(nt)
             nk=int(nk)
             self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
-        else
+        else:
             self.util='ph.x -pd .true. -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'

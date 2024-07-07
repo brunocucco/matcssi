@@ -1,8 +1,9 @@
 import numpy as np
 import os
 import sys
-sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
-print(str(os.getcwd())+'../EPWpy/')
+sys.path.insert(0,str(os.getcwd())+'/../../EPWpy/src/')
+print(str(os.getcwd())+'/../../EPWpy/')
+import EPWpy
 from EPWpy import *
 from utilities import k_gen
 
