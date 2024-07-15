@@ -102,3 +102,4 @@ phdos_input={'asr': '\'crystal\'',
 
 dos_input={'prefix':pw_control['prefix']}
 pdos_input={'prefix':pw_control['prefix']}
+cards = {}

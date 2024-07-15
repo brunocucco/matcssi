@@ -2,6 +2,8 @@
 from __future__ import annotations
 import numpy as np
 import os
+from utilities.check_util import datatyp
+
 
 class write_QE_files:
     """
@@ -282,7 +284,8 @@ class write_QE_files:
             f.write('\n')
  
             for key in self.epw_params.keys():
-                if (self.epw_params[key] != None):
+
+                if (datatyp(self.epw_params[key]) != None):
                     if(key == 'mass'):
                         for i in range(len(self.epw_params[key])):
                             f.write('amass('+str(i+1)+') = '+str(self.epw_params[key][i]))
@@ -290,7 +293,8 @@ class write_QE_files:
 
                     elif(key == 'wdata'):
                         for i in range(len(self.epw_params[key])):
-                            f.write('wdata('+str(i+1)+') = '+self.epw_params[key][i])
+                            f.write(f'wdata({i+1}) = ')
+                            f.write(f'\'{self.epw_params[key][i]}\'')
                             f.write('\n')
 
                     elif(key == 'proj'):
@@ -301,6 +305,9 @@ class write_QE_files:
                         if (self.epw_params[key] !=None):
                             f.write(str(key)+' = '+str(self.epw_params[key]))
                             f.write('\n')
+                #else:
+
+                 #   print(datatyp(self.epw_params[key]), key, self.epw_params[key], type(self.epw_params[key]))
             f.write('/\n')
         f.close()
 

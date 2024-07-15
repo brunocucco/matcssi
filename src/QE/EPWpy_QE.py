@@ -182,7 +182,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         except FileNotFoundError: 
             print(f'PW PH files not found')
 
-        if(name !='epw1' or (name !='fbw') or (name !='fbw_mu')):
+        if((name !='epw1') or (name !='fbw') or (name !='fbw_mu')):
             try:
                 self.read_EPW()
             except FileNotFoundError:
@@ -270,7 +270,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.set_cell(cell)
         self.set_cell_parameters(cell_parameters)
         self.set_kpoints(kpoints)      
-        self.cards = cards
+        #self.cards = cards
  
         #for card in cards:
         if (len(cards) != 0):
@@ -313,12 +313,12 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         Saves PW  state
         """
         self.save=Save_state(' ',' ')
-        dict1={'system':pw_system,
-              'kpoints':pw_kpoints,
-              'control':pw_control,
-              'electrons':pw_electrons,
-              'atomic_species':pw_atomic_species,
-              'cell_parameters':pw_cell_parameters}
+        dict1={'system':self.pw_system,
+              'kpoints':self.pw_kpoints,
+              'control':self.pw_control,
+              'electrons':self.pw_electrons,
+              'atomic_species':self.pw_atomic_species,
+              'cell_parameters':self.pw_cell_parameters}
 
         if (len(self.cards) !=0):
 

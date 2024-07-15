@@ -54,6 +54,16 @@ def gen_POSCAR(lattice_vec,atom_pos,natoms,material):
       for i in range(len(atom_pos[:,0])):    
           f.write('    '+str(atom_pos[i,0])+'    '+str(atom_pos[i,1])+'    '+str(atom_pos[i,2])+'\n')
 
+def gen_xyz(atom_pos,natoms,mat):
+
+    with open('xyz','w') as f:
+      f.write(str(sum(natoms))+'\n')
+      f.write('Molecule (in Angstrom)\n')
+      for i in range(len(atom_pos[:,0])):    
+          f.write(str(mat[i])+'    '+str(atom_pos[i,0])+'    '+str(atom_pos[i,1])+'    '+str(atom_pos[i,2])+'\n')
+
+
+
 def dist(A,B):
     d=math.sqrt((A[0]-B[0])**2+(A[1]-B[1])**2+(A[2]-B[2])**2)
     return d

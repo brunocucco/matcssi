@@ -48,6 +48,8 @@ class set_default_vals:
         self.wannier_params = wannier_params
         self.pw2wann_params = pw2wann_params
         self.card_params = card_params
+        self.cards = cards
+
 
     def default_checks(self, type_input):
         print(len(self.pw_atomic_species['mass']))
@@ -134,6 +136,8 @@ class set_default_vals:
         if ('structure_mp' in type_input.keys()):
             self.matid = type_input['structure_mp']       
             self.import_struct(type_input)
+        if ('read_config' in type_input.keys()):
+            self.read_config(type_input)
 
         type_input = self.default_checks(type_input)
 
@@ -146,6 +150,11 @@ class set_default_vals:
         self.pseudo = self.pw_atomic_species['pseudo'] 
         self.prefix = self.pw_control['prefix']
 
+    def read_config(self, type_input):
+        """
+        Reads a configure file to build EPWpy calculation
+        """
+        pass
 
 
 #    @decorated_structure

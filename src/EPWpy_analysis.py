@@ -6,14 +6,20 @@ from utilities.constants import *
 from utilities.kramers_kronig import *
 
 class py_analysis:
-    "analysis routine for EPW_py"
-    def __init__(self,epw_file='epw',
-                      ph_file = 'ph', 
-                      pw_file = 'scf',data=None):    
+    """
+    Analysis class for EPW_py
+    """
+    def __init__(self,epw_fold='epw',
+                      ph_fold = 'ph', 
+                      scf_fold = 'scf',
+                      nscf_fold = 'nscf',  
+                      data=None): 
+   
         self.data = data
-        self.epw_file = epw_file
-        self.pw_file = pw_file
-        self.ph_file = ph_file
+        self.epw_fold = epw_fold
+        self.scf_fold = scf_fold
+        self.ph_fold = ph_fold
+        self.nscf_fold = nscf_fold     
 
     @property
     def alpha(self):
@@ -26,18 +32,15 @@ class py_analysis:
 
             print('key not found')
 
-        if(self.type_run=='indabs'):
+        if('lindabs' in self.epw_params.keys()):
 
-            eps=np.loadtxt(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K.dat')
-
-        if(self.type_run=='qdabs'):
-
-            eps=np.loadtxt(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K_'+self.epw_params['meshnum']+'.dat')
-
-        if(self.type_run=='dirabs'):
-
-            eps=np.loadtxt(f'{self.epw_file}/epsilon2_dirabs_'+str(T)+'K.dat')
+            eps = np.loadtxt(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K.dat')
+            #eps_dir = np.loadtxt(f'{self.epw_fold}/epsilon2_dirabs_'+str(T)+'K.dat')
  
+        if('loptabs' in self.epw_params.keys()):
+
+            eps = np.loadtxt(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K_'+self.epw_params['meshnum']+'.dat')
+
         alpha=eps[:,0]*eps[:,1]/(hbar*c*self.nr)
 
         self.set_home()
@@ -49,12 +52,11 @@ class py_analysis:
         self.set_work()    
         T=self.temp
 
-        if(self.type_run=='indabs'):
+        if('lindabs' in self.epw_params.keys()):
             _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
-        if(self.type_run=='qdabs'):
+
+        if('loptabs' in self.epw_params.keys()): 
             _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_indabs_'+str(T)+'K_'+self.epw_params['meshnum']+'.dat',self.eps0,100)
-        if(self.type_run=='dirabs'):                                                                                                
-            _,eps_real,_,_=calc_epr_real(f'{self.epw_file}/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
         self.set_home()
 
         return(eps_real)
@@ -65,13 +67,10 @@ class py_analysis:
         self.set_work()
 
         T=self.temp#default_epw_input['temps']
-
-        if(self.type_run=='indabs'):
-            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
-        if(self.type_run=='qdabs'):
-            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
-        if(self.type_run=='dirabs'):
-            nr,eps_real,_,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+        if('lindabs' in self.epw_params.keys()):
+            nr,eps_real,_,_=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if('loptabs' in self.epw_params.keys()):
+            nr,eps_real,_,_=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
         self.set_home()
 
         return(nr)
@@ -82,13 +81,10 @@ class py_analysis:
         self.set_work()
 
         T=self.temp#default_epw_input['temps']
-
-        if(self.type_run=='indabs'):
-            _,_,eps2,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
-        if(self.type_run=='qdabs'):
-            _,_,eps2,_=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
-        if(self.type_run=='dirabs'):
-            _,_,eps2,_=calc_epr_real('epw/epsilon2_dirabs_'+str(T)+'K.dat',self.eps0,100)
+        if('lindabs' in self.epw_params.keys()):
+            _,_,eps2,_=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if('loptabs' in self.epw_params.keys()):
+            _,_,eps2,_=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
         self.set_home()
 
         return(eps2)
@@ -98,12 +94,10 @@ class py_analysis:
 
         self.set_work()
         T=self.temp#default_epw_input['temps']
-        if(self.type_run=='indabs'):
-            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
-        if(self.type_run=='qdabs'):
-            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
-        if(self.type_run=='dirabs'):
-            _,_,_,omega=calc_epr_real('epw/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
+        if('lindabs' in self.epw_params.keys()):
+            _,_,_,omega=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K.dat',self.eps0,100)
+        if('loptabs' in self.epw_params.keys()):
+            _,_,_,omega=calc_epr_real(f'{self.epw_fold}/epsilon2_indabs_'+str(T)+'K_'+self.default_epw_input['meshnum']+'.dat',self.eps0,100)
         self.set_home()
 
         return(omega)
@@ -113,7 +107,7 @@ class py_analysis:
         self.set_work()
         T=self.temp
 
-        inv_tau=np.loadtxt('epw/inv_tau.fmt')
+        inv_tau=np.loadtxt(f'{self.epw_fold}/inv_tau.fmt')
         inv_tau[:,3]=inv_tau[:,3]*13.6
         inv_tau[:,4]=inv_tau[:,4]*20670.6944033
 
@@ -126,7 +120,7 @@ class py_analysis:
         self.set_work()
         T=self.temp
 
-        inv_tau=np.loadtxt('epw/inv_taucb.fmt')
+        inv_tau=np.loadtxt(f'{self.epw_fold}/inv_taucb.fmt')
         inv_tau[:,3]=inv_tau[:,3]*13.6
         inv_tau[:,4]=inv_tau[:,4]*20670.6944033
 
@@ -139,7 +133,7 @@ class py_analysis:
         self.set_work()
         T=self.temp
 
-        inv_tau=np.loadtxt('epw/inv_tauvb.fmt')
+        inv_tau=np.loadtxt(f'{self.epw_fold}/inv_tauvb.fmt')
         inv_tau[:,3]=inv_tau[:,3]*13.6
         inv_tau[:,4]=inv_tau[:,4]*20670.6944033
 
@@ -174,34 +168,34 @@ class py_analysis:
     @property
     def Eform(self):
         self.set_work()
-        Ef = read_plrn(f'epw/{self.epw_file}.out')
+        Ef = read_plrn(f'{self.epw_fold}/{self.epw_file}.out')
         self.set_home()
         return(Ef)    
        
     @property
     def ibte_mobility_e(self):
         self.set_work()
-        _,ibte_mob = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']))
+        _,ibte_mob = read_mobility(f'{self.epw_fold}/{self.epw_file}',float(self.epw_params['temps']))
         self.set_home()
         return(ibte_mob)              
 
     @property
     def serta_mobility_e(self):
         self.set_work()
-        serta_mob,_ = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']))        
+        serta_mob,_ = read_mobility(f'{self.epw_fold}/{self.epw_file}',float(self.epw_params['temps']))        
         return(serta_mob)
 
     @property
     def ibte_mobility_h(self):
         self.set_work()
-        _,ibte_mob = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']),typ='Hole')
+        _,ibte_mob = read_mobility(f'{self.epw_fold}/{self.epw_file}',float(self.epw_params['temps']),typ='Hole')
         self.set_home()
         return(ibte_mob)              
 
     @property
     def serta_mobility_h(self):
         self.set_work()
-        serta_mob,_ = read_mobility(f'epw/{self.epw_file}',float(self.epw_params['temps']),typ = 'Hole')        
+        serta_mob,_ = read_mobility(f'{self.epw_fold}/{self.epw_file}',float(self.epw_params['temps']),typ = 'Hole')        
         return(serta_mob)
 
 

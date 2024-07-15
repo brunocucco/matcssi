@@ -29,6 +29,19 @@ class py_prepare(set_dir):
         self.files = files
         self.folder_name = 'dummy'
 
+    def decorated_save(func):
+        """
+        Saves state
+        """
+        def inner(self,**kwargs):
+            fold = kwargs['name']
+            self.save = Save_state(' ',' ')
+            dict1={f'{util}':fold}
+            self._save_json('state',dict1)#self.pw_system) 
+            func(self,**kwargs)
+        return inner
+
+#    @decorated_save
     def prepare_scf(self, name = 'scf', filename = 'scf.in'):
         """ 
         Transfer file of scf 
@@ -249,4 +262,5 @@ class py_prepare(set_dir):
         except FileNotFoundError:
             prefix='\''+str(prefix)+'\''
             run_pp(prefix)
+
 

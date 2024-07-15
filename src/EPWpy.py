@@ -20,10 +20,11 @@ from QE.EPWpy_QE import *
 from default.set_default import *
 from structure.lattice import *
 from error_handling.error_handler import *
+from flow.transport import flow_manager
 import os
 import utilities
 
-class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run,py_analysis):
+class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_status, lattice):#, flow_manager):#(py_prepare,py_run,py_analysis):
     """ 
     EPWpy provides a python interface for codes including QE, BGW and EPW 
     ! 
@@ -127,11 +128,13 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
         self.prep=py_prepare(self.prefix,self.pseudo,self.transfer_file)
         if(type_run=='scf'):
             self.set_work()
+            self.scf_fold = name
             self.prep.prepare_scf(name, infile)
             self.set_home()
 
         elif(type_run=='nscf'):
             self.set_work()
+            self.nscf_fold = name
             self.prep.prepare_nscf(name, infile)
             self.set_home()	
 
@@ -142,6 +145,7 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
 
         elif(type_run=='ph'):
             self.set_work()
+            self.ph_fold = name
             self.prep.prepare_ph(name, infile)
             self.set_home()
 
@@ -149,6 +153,7 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             if (name == 'epw1'):
                 name = 'epw'
+                self.epw_fold = name
             self.prep.prepare_epw1(name, infile)
             self.set_home()
 
@@ -168,6 +173,8 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
 
         elif(type_run=='q2r'):
             self.set_work()            
+            if (name == 'q2r'):
+                name = self.ph_fold
             self.prep.prepare_q2r(name, infile)
             self.set_home()
 
@@ -402,5 +409,8 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_sigma(folder='./GW/sigma',name='sigma')
             self.set_home()
 
-
+        elif(type_run == 'transport'):
+            self.set_work()
+            self.transport_flow()
+            self.set_home()
 

@@ -3,6 +3,7 @@ import requests
 import os
 from .position_atoms import *
 from utilities.printing import *
+from utilities.display_struct import display_molecule
 from mp_api.client import MPRester
 
 
@@ -17,6 +18,24 @@ class lattice:
         atom_pos,atom_pos2,lattice_vec,mat,materials,natoms,a = main_extract([0.0,0.0],self.structure,T=1)
         return(atom_pos,lattice_vec,mat,materials,natoms,a)
 
+    def atom_cart(self):
+        atom_pos,atom_pos2,lattice_vec,mat,materials,natoms,a = main_extract([0.0,0.0],self.structure,T=1)
+        return(atom_pos2)
+
+    def get_xyz(self,supercell=[]):
+
+        atom_pos,lattice_vec,mat,materials,natoms,a = self.get_atom()   
+        atom_pos2 = self.atom_cart()
+        if(len(supercell) !=0):
+            atom_pos2,natoms,mat = get_supercell(atom_pos2,natoms,mat,supercell)
+        gen_xyz(atom_pos2,natoms,mat)
+       
+
+    def display_lattice(self,supercell=[]):
+            
+        self.get_xyz(supercell)
+        return(display_molecule())#self.atom_cart())
+
     def get_poscar(self):
 
         with MPRester("TOljhDNo0yfz6PF69vOTH5Br2PaTcsbI") as mpr:
@@ -25,6 +44,10 @@ class lattice:
             # -- Shortcut for a single Materials Project ID:
             structure = mpr.get_structure_by_material_id(f'{self.matid}')
             structure.to(fmt="POSCAR", filename=f'POSCAR_{self.matid}')
+
+
+
+        
           
     def get_pseudo(self,name='pseudo'):
         try:
@@ -70,3 +93,7 @@ class lattice:
         else:
             print(f'pseudo found at pseudodojo : {found}')
         return(response)
+
+def get_supercell(atom_pos2,natoms,mat,supercell):
+
+    pass
