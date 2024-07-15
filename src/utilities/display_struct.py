@@ -7,9 +7,19 @@ import dash_bio as dashbio
 from dash_bio.utils import xyz_reader
 
 
+def get_preset_view():   
+    preset={
+        'resolution': 400,
+        'ao': 0.1,
+        'outline': 1,
+        'atomScale': 0.25,
+        'relativeAtomScale': 0.33,
+        'bonds': True
+        }
+    return(preset)
+
 def read_xyz():
     with open('xyz','r') as f:
-
         data = f.read()#.replace('\n', '')
     return(data)
 
@@ -43,32 +53,38 @@ def display_atoms(atom_pos):
     plotly.offline.iplot(plot_figure)
     #plot_figure.show()
 
-def display_molecule():#atom_pos):
+def display_molecule(view={}):#atom_pos):
+
+    plotly.offline.init_notebook_mode()
+
 
     app = Dash(__name__)
 
 
-    data = read_xyz()# urlreq.urlopen(
-      #  'https://git.io/speck_methane.xyz'
-    #).read().decode('utf-8')
+    data = read_xyz()
+    #print(data)
+    
+    if (len(view) == 0):
+        set_view = get_preset_view()
+    else:
+        set_view = view
 
-    print(data)
-    print(type(data))
     data = xyz_reader.read_xyz(datapath_or_datastring=data, is_datafile=False)
 
     app.layout = html.Div([
         dcc.Dropdown(
             id='default-speck-preset-views',
             options=[
-                {'label': 'Default', 'value': 'default'},
-                {'label': 'Ball and stick', 'value': 'stickball'}
-            ],
-            value='default'
+                {'label': 'Ball and stick', 'value': 'stickball'},
+                {'label': 'Default', 'value': 'default'}
+           ],
+            value='stickball'
         ),
         dashbio.Speck(
         id='default-speck',
         data=data,
-        presetView = 'stickball'
+        view=set_view
+        #presetView = 'stickball'
         ),
         ])
     #print(data)
@@ -76,6 +92,7 @@ def display_molecule():#atom_pos):
     #app.run(debug=True)
     #app.run(jupyter_mode="external",port=1234)
     return(app)
+
 @callback(
         Output('default-speck', 'presetView'),
         Input('default-speck-preset-views', 'value')
