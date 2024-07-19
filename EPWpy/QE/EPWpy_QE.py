@@ -17,17 +17,17 @@ import numpy as np
 import argparse
 import os
 import glob
-from utilities.set_files import *
-from default.default import *
-from .write_QE import *
-from structure.lattice import *
-from utilities.k_gen import *
-from utilities.epw_pp import *
-from utilities.save_state import *
-from .PW_util import *
-from .set_QE import *
-from .PH_util import *
-from utilities.printing import *# printing
+from EPWpy.utilities.set_files import *
+from EPWpy.default.default import *
+from EPWpy.QE.write_QE import *
+from EPWpy.structure.lattice import *
+from EPWpy.utilities.k_gen import *
+from EPWpy.utilities.epw_pp import *
+from EPWpy.utilities.save_state import *
+from EPWpy.QE.PW_util import *
+from EPWpy.QE.set_QE import *
+from EPWpy.QE.PH_util import *
+from EPWpy.utilities.printing import *# printing
 
 
 class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):

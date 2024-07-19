@@ -5,7 +5,7 @@ import re
 import fnmatch
 import os
 
-from utilities.constants import CM2MEV
+from EPWpy.utilities.constants import CM2MEV
 
 def get_fermi(prefix):
     pattern = "Fermi | highest"

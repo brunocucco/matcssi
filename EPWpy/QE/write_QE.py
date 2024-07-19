@@ -2,7 +2,7 @@
 from __future__ import annotations
 import numpy as np
 import os
-from utilities.check_util import datatyp
+from EPWpy.utilities.check_util import datatyp
 
 
 class write_QE_files:

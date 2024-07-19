@@ -1,9 +1,9 @@
 import numpy as np
 #import scipy
 import os
-from utilities.set_files import *
-from utilities.constants import *
-from utilities.kramers_kronig import *
+from EPWpy.utilities.set_files import *
+from EPWpy.utilities.constants import *
+from EPWpy.utilities.kramers_kronig import *
 
 class py_analysis:
     """

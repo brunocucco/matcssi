@@ -1,7 +1,7 @@
 import numpy as np
 
-from EPWpy_prepare import py_prepare
-from EPWpy_run import py_run
+from EPWpy.EPWpy_prepare import py_prepare
+from EPWpy.EPWpy_run import py_run
 
 class flow_manager(py_prepare, py_run):
 

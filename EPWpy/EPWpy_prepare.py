@@ -11,9 +11,9 @@ __date__= "May 03, 2024"
 import numpy as np
 import os
 import subprocess as sp
-from utilities.set_files import*
-from utilities.epw_pp import *
-from utilities.printing import *
+from EPWpy.utilities.set_files import*
+from EPWpy.utilities.epw_pp import *
+from EPWpy.utilities.printing import *
 
 class py_prepare(set_dir):
     """

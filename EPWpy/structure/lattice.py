@@ -2,8 +2,8 @@ import numpy as np
 import requests
 import os
 from .position_atoms import *
-from utilities.printing import *
-from utilities.display_struct import display_molecule
+from EPWpy.utilities.printing import *
+from EPWpy.utilities.display_struct import display_molecule
 from mp_api.client import MPRester
 
 

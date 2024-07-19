@@ -1,6 +1,6 @@
 import numpy as np
-from default.default import *
-from utilities.printing import *
+from EPWpy.default.default import *
+from EPWpy.utilities.printing import *
 
 class set_default_vals:
 

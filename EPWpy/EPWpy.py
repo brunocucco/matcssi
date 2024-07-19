@@ -11,18 +11,18 @@ __date__= "May 03, 2024"
 
 import numpy as np
 import argparse
-from Logo import plot_logo
-from EPWpy_run import *
-from EPWpy_prepare import *
-from EPWpy_analysis import *
-from BGW.EPWpy_BGW import *
-from QE.EPWpy_QE import *
-from default.set_default import *
-from structure.lattice import *
-from error_handling.error_handler import *
-from flow.transport import flow_manager
+from .Logo import plot_logo
+from EPWpy.EPWpy_run import *
+from EPWpy.EPWpy_prepare import *
+from EPWpy.EPWpy_analysis import *
+from EPWpy.BGW.EPWpy_BGW import *
+from EPWpy.QE.EPWpy_QE import *
+from EPWpy.default.set_default import *
+from EPWpy.structure.lattice import *
+from EPWpy.error_handling.error_handler import *
+from EPWpy.flow.transport import flow_manager
 import os
-import utilities
+import EPWpy.utilities
 
 class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_status, lattice):#, flow_manager):#(py_prepare,py_run,py_analysis):
     """ 
