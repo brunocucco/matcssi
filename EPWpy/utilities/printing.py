@@ -33,7 +33,7 @@ def decorated_progress(func):
         print(f' Calculation: {definition} ',end=" ") 
         for i in range(11): print('--',end=" ") 
         print() 
-        with alive_bar(2, title = f'Running {definition}', monitor=False) as bar:  # your expected total
+        with alive_bar(2, title = f'Running {definition}', force_tty=True, monitor = False) as bar:  # your expected total
             bar()
             time.sleep(0.005)
             func(*args,**kwargs)    

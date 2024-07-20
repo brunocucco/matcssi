@@ -140,8 +140,12 @@ class py_analysis:
         self.set_home()
 
         return(inv_tau)
- 
-    
+
+    @property
+    def inv_taucb_freq(self):
+        self.set_work()
+        self.set_home()
+
     @property
     def abs_calc(self):
         system=self.system

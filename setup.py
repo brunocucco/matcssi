@@ -25,10 +25,6 @@ setup(
    packages=['EPWpy','EPWpy/QE','EPWpy/BGW','EPWpy/utilities','EPWpy/default','EPWpy/structure',
              'EPWpy/error_handling','EPWpy/flow','EPWpy/plotting','EPWpy/Abinit'],  #same as name
    install_requires=['wheel', 'alive-progress', 'dash','dash-bio'] #external packages as dependencies
-#   scripts=[
- #           'scripts/cool',
-  #          'scripts/skype',
-   #        ]
 )
 
 
