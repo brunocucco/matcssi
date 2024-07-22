@@ -12,6 +12,7 @@ import os
 from EPWpy.utilities.k_gen import *
 from EPWpy.utilities.epw_pp import *
 from EPWpy.utilities.save_state import *
+from EPWpy.utilities.printing import *
 from EPWpy.QE.PW_util import *
 
 
@@ -147,9 +148,8 @@ class set_QE:
             self.pw_bands[key] = bands[key]
  
     def set_zg(self, zg):
-        #zg_params['fildyn']=f'\'{self.prefix}.dyn\''
-        #zg_params['flfrc']=f'\'{self.prefix}.fc\''
-
+        zg_params['fildyn']=f'\'{self.prefix}.dyn\''
+        zg_params['flfrc']=f'\'{self.prefix}.fc\''
         for key in zg.keys():
             self.zg_params[key] = zg[key]
  
@@ -158,6 +158,13 @@ class set_QE:
         Setting EPW calculation
         """
         self.filkf_file = None
+        if (self.epw_restart == True):
+            self._set_epw_restart(epwin)
+
+        if ('assume_isolated' in self.pw_system.keys()):
+            self.epw_params['system_2d'] = 'dipole_sp'
+            self.epw_params['lpolar'] = '.true.'
+ 
         if ('refresh' in epwin.keys()):
             self._refresh_epw()
 
@@ -185,6 +192,15 @@ class set_QE:
 
         if ('clean_transport' in epwin.keys()):
             self._clean_transport()
+
+        if ('reset_transport' in epwin.keys()):
+            self._reset_transport()
+
+        if ('transport_calc' in epwin.keys()):
+            self._set_epw_transport(epwin)
+
+        if ('optics_calc' in epwin.keys()):
+            self._set_epw_optics(epwin)
          
         dict1={'mass':self.pw_atomic_species['mass'],
                'nk1':self.nk_1,
@@ -217,16 +233,29 @@ class set_QE:
                   comments='')
         self.set_home()
 
+    def _set_epw_restart(self,epwin):
+        """
+        Setting epw variables for a restart
+        """
+        self.epw_params.update({'epwread':'.true.',
+                                'epbread':'.false.',
+                                'epwwrite':'.false.',
+                                'wannierize':'.false.'})        
     def _refresh_epw(self):
-
+        """
+        Minor refresh for EPW
+        """
         for key in self.epw_params.keys():
             if(key == 'mass'):
                 continue
             else:
                 if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
-    def _hard_refresh(self):
 
+    def _hard_refresh(self):
+        """
+        Hard reset for EPW
+        """
         for key in self.epw_params.keys():
             if(key == 'mass'):
                 continue
@@ -240,7 +269,7 @@ class set_QE:
 
     def _clean_transport(self):
         """
-        Clean ttransport 
+        Clean transport 
         """
         os.system('rm -r ./epw/Fsparse* ')            
         os.system('rm -r ./epw/Fepmatkq* ')            
@@ -248,6 +277,56 @@ class set_QE:
         os.system(f'rm -r ./epw/{self.prefix}.epmatkqcb1 ')            
         os.system(f'rm -r ./epw/restart.fmt ')            
         os.system(f'rm -r ./epw/sparse* ')            
+        self.epw_params['clean_transport'] = None
+
+    def _reset_transport(self):
+        """
+        remove restart transport 
+        """
+        os.system(f'rm -r ./epw/restart.fmt ')            
+        self.epw_params['reset_transport'] = None
+
+    @decorated_warning_transport
+    def _set_epw_transport(self,epwin):
+        """
+        sets parameters for a transport calculation
+        """
+        self.epw_params.update({'scattering':'.true.',
+                        'int_mob':'.false.',
+                        'carrier':'.true.',
+                        'iterative_bte':'.true.',
+                        'degaussw':0.0,
+                        'ncarrier':'-1E13',
+                        'fsthick':0.3})
+
+        if (epwin['transport_calc'] == 'electron'):
+            self.epw_params.update({'ncarrier':'1E13'})
+
+        elif(epwin['transport_calc'] == 'hole'):
+            self.epw_params.update({'ncarrier':'-1E13'})
+
+        elif(epwin['transport_calc'] == 'intrinsic'):
+            self.epw_params.update({'int_mob':'.true.'})
+ 
+        if ('ncarrier' in epwin.keys()):
+            self.epw_params['ncarrier'] = epwin['ncarrier']
+
+            
+        self.epw_params['transport_calc'] = None
+
+    @decorated_warning_optics
+    def _set_epw_optics(self,epwin):
+        """
+        sets parameters for an optics calculation
+        """
+        self.epw_params.update({'loptabs':'.true.',
+                            'omegamin':0.005,
+                            'omegamax':3.2,
+                            'omegastep':0.05,
+                            'degaussw':0.05,
+                            'efermi_read':'.true.',
+                            'fermi_energy':find_fermi(f'{self.scf_fold}/{self.scf_file}.out')+0.1})
+        self.epw_params['optics_calc'] = None
 
     @property
     def nk_1(self):

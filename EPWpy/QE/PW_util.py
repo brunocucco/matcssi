@@ -65,8 +65,12 @@ def find_fermi(file='scf/scf.out'):
         for line in f:
             if 'highest occupied level (ev)' in line:
                 fermi=float(line.split()[-1])
-
                 break
+
+            if 'Fermi energy' in line:
+                fermi=float(line.split()[-2])
+                break
+
     return(fermi)
 
 def obtain_bands(energy_range,file='nscf/nscf.out',arr=None,type_c=1):

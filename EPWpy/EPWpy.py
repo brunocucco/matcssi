@@ -11,7 +11,7 @@ __date__= "May 03, 2024"
 
 import numpy as np
 import argparse
-from .Logo import plot_logo
+from EPWpy.Logo import plot_logo
 from EPWpy.EPWpy_run import *
 from EPWpy.EPWpy_prepare import *
 from EPWpy.EPWpy_analysis import *

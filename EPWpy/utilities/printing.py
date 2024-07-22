@@ -77,3 +77,44 @@ def decorated_warning(func):
         func(*args,**kwargs)    
     return inner
 
+def decorated_warning_transport(func):
+    def inner(*args, **kwargs):
+        func(*args,**kwargs)    
+        try:
+            for i in range(12): print('--',end=" ") 
+            print('Warning',end=" ")
+            for i in range(13): print('--',end=" ")             
+            print()
+            print('You have chosen transport calculation with values below')
+            print(f'ncarrier: ', args[0].__dict__['epw_params']['ncarrier'])
+            print(f'int_mob: ', args[0].__dict__['epw_params']['int_mob'])
+            print(f'scattering: ', args[0].__dict__['epw_params']['scattering'])
+            print(f'degaussw: ', args[0].__dict__['epw_params']['degaussw'],'(adaptive smearing)')
+            for i in range(30): print('--',end=" ") 
+            print()
+ 
+        except KeyError:
+            pass
+    return inner
+
+def decorated_warning_optics(func):
+    def inner(*args, **kwargs):
+        func(*args,**kwargs)    
+        try:
+            for i in range(12): print('--',end=" ") 
+            print('Warning',end=" ")
+            for i in range(13): print('--',end=" ")             
+            print()
+            print('You have chosen optics calculation with values below')
+            print(f'loptabs: ', args[0].__dict__['epw_params']['loptabs'])
+            print(f'omegamax: ', args[0].__dict__['epw_params']['omegamax'],' eV')
+            print(f'omegamin: ', args[0].__dict__['epw_params']['omegamin'],' eV')
+            print(f'omegastep: ', args[0].__dict__['epw_params']['omegastep'],' eV')
+            print(f'efermi_read: ', args[0].__dict__['epw_params']['efermi_read'])
+            print(f'fermi_energy: ', args[0].__dict__['epw_params']['fermi_energy'],' eV')
+            for i in range(30): print('--',end=" ") 
+            print() 
+        except KeyError:
+            pass
+    return inner
+
