@@ -52,7 +52,6 @@ class set_QE:
         for key in system.keys():
             self.pw_system[key]=system[key]
 
-
     def set_ions(self, ions):
 
         for key in ions.keys():
@@ -88,9 +87,19 @@ class set_QE:
             self.pw_kpoints['grid'] = kpoints['grid']
     
     def set_cell_parameters(self, cell_parameters):
-
+        """
+        sets cell_parameters
+        """
         for key in cell_parameters.keys():
             self.pw_cell_parameters[key]=cell_parameters[key]
+
+        if(setcell == True):
+
+            if (self.pw_control['calculation'] != 'scf'):
+                PW_ut = PW_properties(f'{self.scf_file}/scf.out')
+                param = 0.529177 
+                self.pw_cell_parameters['lattice_vector'] = PW_ut.lattice_vec*param
+ 
     def set_cards(self, cards):
         for card in cards:
             print(card)
@@ -111,7 +120,9 @@ class set_QE:
             self.ph_qpoints[key] = qpoints[key] 
 
     def set_wannier(self, win, pw2wan):
-
+        """
+        Sets the variables for a Wannier function calculation
+        """
         self.pw2wann_params['seedname']=self.prefix
         #
         if('noncollin' in self.pw_system.keys()):
@@ -131,6 +142,15 @@ class set_QE:
                                                 self.wannier_params['dis_win_max']]) 
         self.wannier_params['atomic_positions'] = self.pw_atomic_positions['atomic_pos']
         self.wannier_params['cell_parameters'] = self.pw_cell_parameters['lattice_vector']
+        try:
+            if (np.sum(self.wannier_params['cell_parameters'].astype(float)[:,0]) == 0):
+                self.set_cell_parameters()
+ 
+        except ValueError:
+
+            self.set_cell_parameters(cell_parameters={},setcell = True)
+        self.wannier_params['cell_parameters'] = self.pw_cell_parameters['lattice_vector']
+ 
         for key in win.keys():
            self.wannier_params[key]=win[key]
         for key in pw2wan.keys():
@@ -158,17 +178,12 @@ class set_QE:
         Setting EPW calculation
         """
         self.filkf_file = None
+        self._set_from_pw()
+
         if (self.epw_restart == True):
-            self._set_epw_restart(epwin)
+            self._set_epw_restart(epwin)        
 
-        if ('assume_isolated' in self.pw_system.keys()):
-            self.epw_params['system_2d'] = 'dipole_sp'
-            self.epw_params['lpolar'] = '.true.'
- 
-        if ('refresh' in epwin.keys()):
-            self._refresh_epw()
-
-        elif (self.epw_refresh != None):
+        if (('refresh' in epwin.keys()) | (self.epw_refresh != None)):
             self._refresh_epw()
 
         if ('hard_refresh' in epwin.keys()):
@@ -310,10 +325,22 @@ class set_QE:
  
         if ('ncarrier' in epwin.keys()):
             self.epw_params['ncarrier'] = epwin['ncarrier']
-
             
         self.epw_params['transport_calc'] = None
 
+    @decorated_warning_pw
+    def _set_from_pw(self):
+        """
+        sets parameters from pw calculation
+        """
+        if ('assume_isolated' in self.pw_system.keys()):
+            self.epw_params['system_2d'] = '\'dipole_sp\''
+            self.epw_params['lpolar'] = '.true.'
+
+        if ('epsil' in self.ph_params.keys()):
+            if (self.ph_params['epsil'] == '.true.'):
+                self.epw_params['lpolar'] = '.true.'
+ 
     @decorated_warning_optics
     def _set_epw_optics(self,epwin):
         """

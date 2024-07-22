@@ -64,9 +64,9 @@ def decorated_warning(func):
         try:
             warn = args[0].__dict__['epw_refresh']
             if (warn !=None):
-                for i in range(12): print('--',end=" ") 
+                for i in range(13): print('--',end=" ") 
                 print('Warning',end=" ")
-                for i in range(13): print('--',end=" ")             
+                for i in range(14): print('--',end=" ")             
                 print()
                 print('Refreshing EPW input (remove refresh from epw_save.json if not needed)')
                 for i in range(30): print('--',end=" ") 
@@ -77,13 +77,30 @@ def decorated_warning(func):
         func(*args,**kwargs)    
     return inner
 
+def decorated_warning_pw(func):
+    def inner(*args, **kwargs):
+        func(*args,**kwargs)    
+        try:
+            for i in range(13): print('--',end=" ") 
+            print('Info',end=" ")
+            for i in range(14): print('--',end=" ")             
+            print()
+            print('Based on previous pw and ph calculations some parameters are set below')
+            print(f'lpolar: ', args[0].__dict__['epw_params']['lpolar'],'(related to epsil in ph)')
+            print(f'system_2d: ', args[0].__dict__['epw_params']['system_2d'],'related to assume_isolated in pw')
+            for i in range(30): print('--',end=" ") 
+            print()
+        except KeyError:
+            pass
+    return inner
+
 def decorated_warning_transport(func):
     def inner(*args, **kwargs):
         func(*args,**kwargs)    
         try:
-            for i in range(12): print('--',end=" ") 
-            print('Warning',end=" ")
-            for i in range(13): print('--',end=" ")             
+            for i in range(13): print('--',end=" ") 
+            print('Info',end=" ")
+            for i in range(14): print('--',end=" ")             
             print()
             print('You have chosen transport calculation with values below')
             print(f'ncarrier: ', args[0].__dict__['epw_params']['ncarrier'])
@@ -92,7 +109,6 @@ def decorated_warning_transport(func):
             print(f'degaussw: ', args[0].__dict__['epw_params']['degaussw'],'(adaptive smearing)')
             for i in range(30): print('--',end=" ") 
             print()
- 
         except KeyError:
             pass
     return inner
@@ -101,9 +117,9 @@ def decorated_warning_optics(func):
     def inner(*args, **kwargs):
         func(*args,**kwargs)    
         try:
-            for i in range(12): print('--',end=" ") 
-            print('Warning',end=" ")
-            for i in range(13): print('--',end=" ")             
+            for i in range(13): print('--',end=" ") 
+            print('Info',end=" ")
+            for i in range(14): print('--',end=" ")             
             print()
             print('You have chosen optics calculation with values below')
             print(f'loptabs: ', args[0].__dict__['epw_params']['loptabs'])
