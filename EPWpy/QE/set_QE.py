@@ -86,7 +86,7 @@ class set_QE:
             self.pw_kpoints['kpoints']=k
             self.pw_kpoints['grid'] = kpoints['grid']
     
-    def set_cell_parameters(self, cell_parameters):
+    def set_cell_parameters(self, cell_parameters, setcell = False):
         """
         sets cell_parameters
         """
@@ -182,6 +182,8 @@ class set_QE:
 
         if (self.epw_restart == True):
             self._set_epw_restart(epwin)        
+        else:
+            self._set_epw_start(epwin)        
 
         if (('refresh' in epwin.keys()) | (self.epw_refresh != None)):
             self._refresh_epw()
@@ -256,6 +258,16 @@ class set_QE:
                                 'epbread':'.false.',
                                 'epwwrite':'.false.',
                                 'wannierize':'.false.'})        
+
+    def _set_epw_start(self,epwin):
+        """
+        Setting epw variables for a restart
+        """
+        self.epw_params.update({'epwread':'.false.',
+                                'epbread':'.false.',
+                                'epwwrite':'.true.',
+                                'wannierize':'.true.'})        
+ 
     def _refresh_epw(self):
         """
         Minor refresh for EPW
@@ -264,7 +276,7 @@ class set_QE:
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                if (key not in ['elph','epwread','epwwrite','epbread','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
 
     def _hard_refresh(self):

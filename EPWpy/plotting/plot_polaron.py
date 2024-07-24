@@ -1,6 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
+from mayavi import mlab
+from mayavi.mlab import *
 
 def plot_Ank_Bqv(mode, pathfile, sympoints, file):
 
@@ -131,4 +133,38 @@ def plot_EvsNk(ucell_volume, Nk, Eform):
 
     #plt.savefig("E_vs_nk.pdf")
     plt.show()
-    plt.close
+    plt.close()
+
+
+def plot_dtau(x,y,z,u,v,w,mat,connections):
+    """
+    For plotting dtau using psir_plrn.xsf
+    """
+    mlab.figure(1, bgcolor=(0, 0, 0), size=(650, 650))
+    mlab.clf()
+    prev_mat = mat[0]
+    n=2
+    colr=[(1,0,0),(0,1,1),(1,1,1)]
+    matn = []
+    for i in range(len(mat)):
+        if (prev_mat == mat[i]):
+            matn.append(n)
+        else:
+            prev_mat = mat[i]
+            n +=1
+
+            matn.append(n)
+
+    matn = np.array(matn)
+        
+
+    src = mlab.points3d(x,y,z, matn, scale_factor=0.5, resolution=10)
+    src.mlab_source.dataset.lines = np.array(connections)
+
+    tube = mlab.pipeline.tube(src, tube_radius=0.15)
+    tube.filter.radius_factor = 1.
+    #tube.filter.vary_radius = 'vary_radius_by_scalar'
+    mlab.pipeline.surface(tube, color=(0.8, 0.8, 0))
+    mlab.quiver3d(x, y, z, u, v, w)
+    mlab.show()
+
