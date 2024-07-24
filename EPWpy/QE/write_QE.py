@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import os
 from EPWpy.utilities.check_util import datatyp
-
+from EPWpy.structure.lattice import lattice
 
 class write_QE_files:
     """
@@ -33,6 +33,9 @@ class write_QE_files:
             for key in self.pw_system.keys():
                 if(self.pw_system[key] != None):
                     f.write(str(key)+' = '+str(self.pw_system[key]))
+                    f.write('\n')
+                if (str(key) == 'ecutwfc') and (self.pw_system['ecutwfc'] == None):
+                    f.write(str(key)+' = '+str(self.get_ecutwfc()))
                     f.write('\n')
             f.write('/\n')
 

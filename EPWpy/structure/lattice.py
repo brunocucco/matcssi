@@ -77,6 +77,23 @@ class lattice:
             pseudos.append(str(atoms)+'_r.upf')
         return(pseudos, str(cwd)+'/pseudo/')
 
+    def get_ecutwfc(self):
+        atom_list = ["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V",
+                    "Cr","Mn","Fe","Co","Ni","Cu","Zn","Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr","Nb","Mo","Tc","Ru","Rh",
+                    "Pd","Ag","Cd","In","Sn","Sb","Te","I","Xe","Cs","Ba","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg","Tl","Pb",
+                    "Bi","Po"]
+        ecut_list = ["36","45","37","44","38","41","42","42","42","34","44","42","20","18","22","26","29","33","37","34","39","42",
+                    "42","47","48","45","48","49","46","42","40","39","42","43","23","26","23","34","36","33","41","40","42","42",
+                    "44","41","41","51","35","36","40","40","35","34","25","22","29","29","37","36","37","34","42","38","33","31",
+                    "28","33","32"]
+        cutoff_array = []
+        for atoms in self.atomic_species:
+            atom_index = atom_list.index(atoms)
+            atom_cutoff = ecut_list[atom_index]
+            cutoff_array.append(int(atom_cutoff))
+        ecutwfc = max(cutoff_array)
+        return ecutwfc
+
     def get_response(self, atoms):
         """
         Get the response from pseudodojo website
