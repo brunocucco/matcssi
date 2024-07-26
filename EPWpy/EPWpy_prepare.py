@@ -155,6 +155,7 @@ class py_prepare(set_dir):
         self.run(f'{filename}',f'./{name}')
         self.run('./scf/'+str(self.prefix)+'.save','./zg')
         self.run('./ph/_ph0',f'./{name}')
+        self.run('./ph/*dyn*',f'./{name}')
         self.run('./ph/*.fc',f'./{name}')
         self.run('./scf/scf.in',f'./{name}')
 
@@ -162,7 +163,10 @@ class py_prepare(set_dir):
         """ 
         Prepares epsilon.x calculation for QE 
         """
-        self.prepare_post_scf(name, filename)
+        self.makedir(name)
+        self.run(f'{filename}',f'./{name}')
+        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run('./nscf/*wfc*',f'./{name}')
  
     def prepare_epw1(self, name = 'epw', filename='epw1.in'):
         """ 
@@ -215,7 +219,6 @@ class py_prepare(set_dir):
         self.run_transfer(name)
         self.run(f'{filename}',f'./{name}')
         self.run('./scf/'+str(self.prefix)+'.save',f'./{name}')
-
 
     def prepare_post_epw(self, name, filename):
         """
