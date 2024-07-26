@@ -172,7 +172,13 @@ class set_QE:
         zg_params['flfrc']=f'\'{self.prefix}.fc\''
         for key in zg.keys():
             self.zg_params[key] = zg[key]
- 
+
+    def set_eps(self, inputpp, energy_grid):
+        for key in inputpp.keys():
+           self.eps_inputpp[key]=inputpp[key]
+        for key in energy_grid.keys():
+           self.eps_energy_grid[key]=energy_grid[key]
+
     def set_epw(self, epwin):
         """
         Setting EPW calculation
