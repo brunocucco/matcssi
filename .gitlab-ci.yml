@@ -8,7 +8,7 @@ build:epwpy:
     - apt-get -yq install mpich python3-pip
     - ln -sf /usr/bin/python3.8 /usr/bin/python3
     - which python3
-    - pip3 install cython pytest requests alive_progress
+    - pip3 install cython pytest requests alive_progress plotly dash dash-bio
     - python3 -m pip install numpy==1.18.5
     - cd test-suite
     - mkdir build 
