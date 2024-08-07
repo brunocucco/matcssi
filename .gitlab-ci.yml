@@ -9,7 +9,8 @@ build:epwpy:
     - ln -sf /usr/bin/python3.8 /usr/bin/python3
     - which python3
     - python3 -m pip install numpy==1.18.5
-    - pip3 install cython pytest requests alive_progress plotly dash-bio
+    - pip install --upgrade pip
+    - pip install cython pytest requests alive_progress plotly dash-bio
     - cd test-suite
     - mkdir build 
     - cd build
