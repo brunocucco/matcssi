@@ -3,6 +3,7 @@ import os
 import sys
 sys.path.insert(0,str(os.getcwd())+'/../')
 print(str(os.getcwd())+'../EPWpy/')
+from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
 import pytest
