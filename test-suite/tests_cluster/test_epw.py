@@ -30,11 +30,11 @@ def test_epw():
     silicon.prepare(1,type_run='nscf')
     silicon.run(1,type_run='nscf')
     
-    silicon.epw(epwin={'wdata':['\'guiding_centres = .true.\'',
-                            '\'dis_num_iter = 100\'',
-                            '\'num_print_cycles  = 10\'',
-                            '\'dis_mix_ratio = 1\'',
-                            '\'use_ws_distance = T\''],
+    silicon.epw(epwin={'wdata':['guiding_centres = .true.',
+                            'dis_num_iter = 100',
+                            'num_print_cycles  = 10',
+                            'dis_mix_ratio = 1',
+                            'use_ws_distance = T'],
                             'proj':['\'Si : sp3\''],
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',
