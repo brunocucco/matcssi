@@ -2,6 +2,59 @@
 import numpy as np
 
 
+def get_connections(x,y,z):
+
+    connections = list()
+
+    for i in range(len(x)):
+        for j in range(len(x)):
+
+            dist = np.sqrt((x[i]-x[j])**2+(y[i]-y[j])**2+(z[i]-z[j])**2)
+            if(dist < 2.5):
+                connections.append((i,j))
+    return(connections)
+
+def read_dtau(filein):
+    """
+    reads the dtau
+    """
+    t = 0
+    data=[]
+    x=[]
+    y=[]
+    z=[]
+    u=[]
+    v=[]
+    w=[]
+    ilength = np.zeros((3,1),dtype=int)
+    nline = 1000
+    mat = []
+    with open(filein, 'r') as f:
+        for line in f:
+            if (t == 10):
+                nline = int(line.split()[0])
+                print(nline)
+            if((t>10) & (t<=10+nline)):
+                mat.append(int(line.split()[0]))
+                x.append(float(line.split()[1]))
+                y.append(float(line.split()[2]))
+                z.append(float(line.split()[3]))
+                u.append(float(line.split()[4]))
+                v.append(float(line.split()[5]))
+                w.append(float(line.split()[6]))
+
+            t +=1
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    u = np.array(u)
+    v = np.array(v)
+    w = np.array(w)
+    mat = np.array(mat)
+    connections = np.array(get_connections(x,y,z))
+#   
+    return(x,y,z,u,v,w,connections,mat)
+
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
     G=np.zeros((nbnd,nbnd,nmode,nk,nq),dtype=float)

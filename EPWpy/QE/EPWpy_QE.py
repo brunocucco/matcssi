@@ -16,16 +16,19 @@ __date__= "May 03, 2024"
 import numpy as np
 import argparse
 import os
-from utilities.set_files import *
-from default.default import *
-from .write_QE import *
-from structure.lattice import *
-from utilities.k_gen import *
-from utilities.epw_pp import *
-from utilities.save_state import *
-from .PW_util import *
-from .set_QE import *
-from utilities.printing import *# printing
+import glob
+from EPWpy.utilities.set_files import *
+from EPWpy.default.default import *
+from EPWpy.QE.write_QE import *
+from EPWpy.structure.lattice import *
+from EPWpy.utilities.k_gen import *
+from EPWpy.utilities.epw_pp import *
+from EPWpy.utilities.save_state import *
+from EPWpy.QE.PW_util import *
+from EPWpy.QE.set_QE import *
+from EPWpy.QE.PH_util import *
+from EPWpy.utilities.printing import *# printing
+
 
 class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
     """
@@ -47,6 +50,17 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         self.default_values()
         self.set_values(type_input)
+        self._read_master()
+    
+
+    def reset(self):
+        """
+        Reset for a calculation
+        """
+        print('obtaining nscf and ph attributes')
+        self.set_work()
+        self._read_master()
+        self.set_home()
 
     def scf(self,control={},
                   system={},
@@ -63,7 +77,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
              constraints={},
            atomic_forces={},
                     rism={},
-                   cards=[],
+                   cards={},
                     name='scf'):
         """ 
         scf calculation preparation 
@@ -94,17 +108,19 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.scf_file = name
         self.set_home()	
 
-    def ph(self,phonons={},
+    def ph(self,phonons={}, 
+                qpoints={},
                 name='ph'):
         """ 
         Phonon calculation preparation 
         """
 
         self.set_work()
-        self.set_phonons(phonons)
+        self.set_phonons(phonons,qpoints)
         self.write_ph(name=name)
         self.ph_file = name
         self.save_PH()
+        
         self.set_home()
 
     def nscf(self,control={},
@@ -122,7 +138,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
              constraints={},
            atomic_forces={},
                     rism={},
-                   cards=[],
+                   cards={},
                    name='nscf'):
 
         """ 
@@ -165,9 +181,13 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
             self.read_PW()
             self.read_PH()
         except FileNotFoundError: 
-            pass
+            print(f'PW PH files not found')
 
-        if(name !='epw1'):
+        if((name =='epw1') or (name =='fbw') or (name =='fbw_mu')):
+            self.epw_restart = False
+
+        else:
+            self.epw_restart = True
             try:
                 self.read_EPW()
             except FileNotFoundError:
@@ -208,16 +228,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.write_eps(name = name)
         self.eps_file = name
         self.set_home()
-
-    def bands(self,bands={},name='bands'):
-        """ 
-        bandstructure calculation 
-        """
-        self.set_work()
-        self.set_band(bands)
-        self.write_bands(name = name)
-        self.bands_file = name
-        self.home()
 
     def wannier(self,win={},pw2wan={},name='win'):
         """
@@ -264,40 +274,80 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.set_ions(ions)
         self.set_cell(cell)
         self.set_cell_parameters(cell_parameters)
-        self.set_kpoints(kpoints)
-       
-        if 'hubbard' in cards:
-            self.set_hubbard(hubbard)
-        if 'fcp' in cards:
-            self.set_fcp(fcp)
-        if 'solvents' in cards:
-            self.set_solvents(solvents)
-        if 'occupations' in cards:
-            self.set_occupations(occupations)
-        if 'atomic_velocities' in cards:
-            self.set_atomic_velocities(atomic_velocities)
-        if 'constraints' in cards:
-            self.constraints(constraints)
-        if 'atomic_forces' in cards:
-            self.atomic_forces(atomic_forces)
-        if 'atomic_velocties' in cards:
-            self.atomic_velocities(atomic_velocities)
-        if 'rism' in cards:
-            self.rism(rism)
+        self.set_kpoints(kpoints)      
+        #self.cards = cards
+ 
+        #for card in cards:
+        if (len(cards) != 0):
+            self.set_cards(cards)
+
+    def bands(self,bands={},name='bands'):
+        self.set_work()
+        self.write_bands(bands=bands,name=name)
+        self.set_home()
+        
+    def nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        self.set_work()
+        self.write_nscf2supercond(nscf2supercond=nscf2supercond,name=name)
+        self.set_home()
+
+    def matdyn(self,matdyn={},kpoints={},name='matdyn'):
+        self.set_work()
+        for key in kpoints.keys():
+            self.matdyn_kpoints[key]=kpoints[key]
+        self.write_matdyn(matdyn=matdyn,name=name)
+        self.set_home()
+        
+    def phdos(self,phdos={},name='phdos'):
+        self.set_work()
+        self.write_phdos(phdos=phdos,name=name)
+        self.set_home()
+
+    def dos(self,dos={},name='dos'):
+        self.set_work()
+        self.write_dos(dos=dos, name=name)
+        self.set_home()
+        
+    def pdos(self,pdos={},name='pdos'):
+        self.set_work()
+        self.write_pdos(pdos=pdos, name=name)
+        self.set_home()
 
     def save_PW(self):
         """
         Saves PW  state
         """
         self.save=Save_state(' ',' ')
-        dict1={'system':pw_system,
-              'kpoints':pw_kpoints,
-              'control':pw_control,
-              'electrons':pw_electrons,
-              'atomic_species':pw_atomic_species,
-              'cell_parameters':pw_cell_parameters}
+        dict1={'system':self.pw_system,
+              'kpoints':self.pw_kpoints,
+              'control':self.pw_control,
+              'electrons':self.pw_electrons,
+              'atomic_species':self.pw_atomic_species,
+              'cell_parameters':self.pw_cell_parameters}
+
+        if (len(self.cards) !=0):
+
+            for card in self.cards.keys():
+
+                dict1.update({card:self.cards[card]})
+
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
+
+    def PH_utilities(self):
+        """
+        Returns the PH utility class
+        """
+        self.ph_util = PH_properties(f'{self.prefix}/{self.ph_file}.in')
+        return(self.ph_util)
+
+    def PW_utilities(self):
+        """
+        Returns the PW utility class
+        """
+        self.pw_util = PW_properties(f'{self.prefix}/{self.scf_file}.in')
+        return(self.ph_util)
+    
     def save_EPW(self):
         """
         Saves PW  state
@@ -321,6 +371,28 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.save.folder = folder
         self.save.data = data
         self.save.save_state()
+
+    def _read_master(self):
+        
+        for file in glob.glob("*.json"):
+            #print(file)
+            self.save=Save_state(' ',' ')            
+            dict1=self._read_json(file.split('.json')[0])
+            #print(dict1.keys())
+            if('control' in dict1.keys()):
+             #   print(dict1['control']['calculation']) 
+                if(dict1['control']['calculation'] == '\'nscf\''):
+                    self.nscf_file = file.split('_')[0]
+                if(dict1['control']['calculation'] == '\'bands\''):
+                    self.nscf_file = file.split('_')[0]
+
+            if('ph_params' in  dict1.keys()):
+                self.ph_file = file.split('_')[0]
+
+            if('epw_params' in dict1.keys()):
+                self.epw_file = file.split('_')[0]                         
+
+        print(self.nscf_file,self.ph_file)
 
     def read_PW(self):
         """
@@ -350,5 +422,4 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         self.save.folder = folder
         return(self.save.read_state())
-
 
