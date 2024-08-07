@@ -12,7 +12,7 @@ __date__= "May 03, 2024"
 import numpy as np
 import os
 import subprocess as sp
-from utilities.printing import *
+from EPWpy.utilities.printing import *
 
 class py_run:
     """ 
@@ -34,47 +34,58 @@ class py_run:
         self.procs=procs
         self.env=env
         self.code=code
-        self.serial=False
+        self.serial=True
 
     @decorated_progress
     def run_scf(self,folder='./scf',name='scf'):
         """ Run scf calculation
         """
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else:
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+ 
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
 
     @decorated_progress
     def run_nscf(self,folder='./nscf',name='nscf'):
         """ Run nscf calculation
         """
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else:
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+ 
         namein = name+'.in'
         nameout = name+'.out'
         self.dir=folder 
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
     
     @decorated_progress
     def run_bs(self,folder='./bs',name='bs'):
         """ Run bandstructure calculation
         """
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else:
+            self.util='pw.x -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
     
     @decorated_progress
@@ -82,13 +93,16 @@ class py_run:
         """ 
         Runner for phonon 
         """
+        if (self.proc_set != None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else:
+            self.util='ph.x -pd .true. -nk '+str(self.proc_set)+' -in '
         self.dir=folder 
-        nt,nk=self.set_processors(self.procs)
-        nt=int(nt)
-        nk=int(nk)
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
         self.runner()
 
     @decorated_progress
@@ -137,7 +151,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='zg.x -in '
+        self.util='ZG.x -in '
         self.runner()
 
     @decorated_progress
@@ -148,7 +162,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='q2r.x '
+        self.util='q2r.x -in '
         self.runner()
 
     @decorated_progress
@@ -159,7 +173,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
-        self.util='epsilon_gaus.x -in'
+        self.util='epsilon_Gaus.x -in'
         if (self.env !='mpirun'):
             p1=self.runner()
 
@@ -168,16 +182,139 @@ class py_run:
             p1=self.runner()
 
     @decorated_progress
+    def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):
+        namein = name+'.in'
+        nameout = name+'.out'
+        nt, nk = self.set_processors(self.procs)
+        nt = int(nt)
+        nk = int(nk)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+ 
+        #print("running nscf with "+str(nk)+' nk and '+str(nt)+" tasks")
+        p1 = self.runner()
+        if(self.serial):
+            p1.wait()
+            
+    @decorated_progress
     def run_bands(self,folder='./bs',name='bands'):
-        """ 
-        Runner for bands 
-        """
-        self.dir=folder 
-        self.filein=name+'.in'
-        self.fileout=name+'.out'
-        self.util='bands.x -in'
+        """ Runner for bands """
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'bands.x -in'
+        #print("running post-proc bands")
         self.runner()
+        
+    @decorated_progress
+    def run_nscf2supercond(self,folder='./nscf',name='nscf2supercond'):
+        """ Runner for nscf2supercond """
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = '../EPW/bin/nscf2supercond.x -in'
+        #print("running nscf2supercond to extract eigen energies")
+        self.runner()
+        
+    @decorated_progress
+    def run_matdyn(self, folder='./ph', name='matdyn'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
+        #print("running phonon bands calculation")
+        p1 = self.runner()
+        
+    @decorated_progress
+    def run_phdos(self, folder='./ph', name='phdos'):
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'matdyn.x -in'
+        #print("running phonon dos calculation")
+        p1 = self.runner()
+        
+    @decorated_progress
+    def run_dos(self, type_run='nscf_tetra', folder='./nscf_tetra', name='dos'):
+        if type_run == 'nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
 
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'dos.x -in'
+        #print("running electron DOS calculation")
+        p1 = self.runner()
+        
+    @decorated_progress        
+    def run_pdos(self,type_run='nscf_tetra',folder='./nscf_tetra',name='pdos'):
+        if type_run=='nscf':
+            folder = './nscf'
+        else:
+            folder = './nscf_tetra'
+
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'projwfc.x -in'
+        #print("running electron PDOS calculation")
+        p1 = self.runner()
+        
+    @decorated_progress
+    def run_fbw(self, folder='./fbw', name='fbw'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        #print("running FBW calculation")
+        p1 = self.runner()
+        
+    @decorated_progress       
+    def run_fbw_mu(self, folder='./fbw_mu', name='fbw_mu'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        #print("running FBW+mu calculation")
+        p1 = self.runner()
+        
+    @decorated_progress   
+    def run_epw_outerbands(self, folder='./epw_outerbands', name='epw_outerbands'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        #print("running epw calculation with Coulomb correction")
+        p1 = self.runner()
+        
+    @decorated_progress
+    def run_nesting(self, folder='./nesting', name='nesting'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        #print("running nesting function calculation")
+        p1 = self.runner()
+        
+    @decorated_progress    
+    def run_phselfen(self, folder='./phselfen', name='phselfen'):
+        nk = int(self.procs)
+        self.dir = folder
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'epw.x -nk '+str(nk)+' -in '
+        #print("running phonon selfenenergy calculation")
+        p1 = self.runner()
+            
+       ################  
     @decorated_progress
     def run_wannier(self,folder='./wannier',name='win'):
         """ 
@@ -248,11 +385,18 @@ class py_run:
         Main runner 
         """
         os.chdir(self.dir)
-#        print(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout)
-        if (self.env == 'mpirun'):
-            self.env=str(self.env)+' -np '+str(self.procs)
 
-        p1=sp.Popen(self.env+' '+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout,shell=True)
+        cmd = None
+        if self.env:
+            cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+        else:
+            cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
+
+        p1=sp.Popen(cmd, shell=True)
+
+        if (self.env == 'serial'):
+
+            p1=sp.Popen('/'+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout, shell=True)
 
         if(self.serial):
             p1.wait()
@@ -262,7 +406,4 @@ class py_run:
         if(np.sqrt(procs)%2==0):
             return(np.sqrt(procs),np.sqrt(procs))
         else:
-            return(1,procs)					
-
-
-
+            return(1,procs)                    

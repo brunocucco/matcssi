@@ -11,11 +11,9 @@ import pytest
 def test_scf():
     benchmark=-16.88017346
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -37,12 +35,10 @@ def test_scf():
 def test_nscf():
     benchmark=6.1269
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun')
+            code=QE,env='mpirun -np 1')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root')
@@ -67,8 +63,6 @@ def test_nscf():
 def test_ph():
     benchmark=33.887647624
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
@@ -125,6 +119,9 @@ def test_epw():
                             '\'num_print_cycles  = 10\'',
                             '\'dis_mix_ratio = 1\'',
                             '\'use_ws_distance = T\''],
+                            'dis_win_max':'18',
+                            'dis_froz_max':'10',
+                            'nbndsub': '8',
                             'proj':['\'Si : sp3\''],
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',
@@ -149,7 +146,6 @@ def test_epw():
                    'epbread':'.false.',
                    'epwwrite': '.false.',
                    'epwread':'.true.',
-                   'etf_mem': '1',
                    'wannierize':'.false.',
                    'omegamin':0.05,
                    'omegamax':4.0,

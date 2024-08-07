@@ -2,6 +2,8 @@
 from __future__ import annotations
 import numpy as np
 import os
+from EPWpy.utilities.check_util import datatyp
+from EPWpy.structure.lattice import lattice
 
 class write_QE_files:
     """
@@ -31,6 +33,9 @@ class write_QE_files:
             for key in self.pw_system.keys():
                 if(self.pw_system[key] != None):
                     f.write(str(key)+' = '+str(self.pw_system[key]))
+                    f.write('\n')
+                if (str(key) == 'ecutwfc') and (self.pw_system['ecutwfc'] == None):
+                    f.write(str(key)+' = '+str(self.get_ecutwfc()))
                     f.write('\n')
             f.write('/\n')
 
@@ -105,6 +110,14 @@ class write_QE_files:
 
                         f.write(str(np.array(self.pw_cell_parameters['lattice_vector'])[i,j])+ '  ')
                     f.write('\n')
+            if (len(self.cards) != 0):
+                 for card in self.cards:
+                    f.write(card)
+                    f.write('\n')
+                    for key in self.card_params[card].keys():
+                        f.write(str(key)+' '+str(self.card_params[card][key]))
+                        f.write('\n')
+                        
         f.close()
 
     def write_ph(self, name='ph'):
@@ -117,7 +130,15 @@ class write_QE_files:
                 f.write('\n')
             f.write('\n')
             f.write('/\n')
-        
+            if (len(self.ph_qpoints) != 0):
+                nqs = self.ph_qpoints['nqs']
+                f.write(f'{nqs}\n')
+                for i in range(len(self.ph_qpoints['qpoints'])):
+                    for j in range(len(np.array(self.ph_qpoints['qpoints'])[i,:])):
+                        f.write(str(np.array(self.ph_qpoints['qpoints'])[i,j]))
+                        f.write(' ')
+ 
+                    f.write('\n')
         f.close()
 
     def write_q2r(self, name='q2r'):
@@ -127,18 +148,111 @@ class write_QE_files:
             for key in self.q2r_params.keys():
                 f.write(str(key)+' = '+str(self.q2r_params[key]))
                 f.write('\n')
-            f.write('/')
-            
+            f.write('/')            
         f.close()
 
-    def write_bands(self, name='bands'):
+    def write_bands(self,bands={},name='bands'):
         with open(str(name)+'.in','w') as f:
 
             f.write('&BANDS\n')
             for key in self.pw_bands.keys():
-                f.write(str(key)+' = '+str(self.pw_bands[key]))
-                f.write('\n')
+                if(key not in bands.keys()):
+                    f.write(str(key)+' = '+str(self.pw_bands[key]))
+                    f.write('\n')
+            for key in bands.keys():
+                    f.write(str(key)+' = '+str(bands[key]))
+                    f.write('\n')
             f.write('/')
+            
+    def write_nscf2supercond(self,nscf2supercond={},name='nscf2supercond'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&BANDS\n')
+            for key in self.nscf_supercond.keys():
+                if(key not in nscf2supercond.keys()):
+                    f.write(str(key)+' = '+str(self.nscf_supercond[key]))
+                    f.write('\n')
+            for key in nscf2supercond.keys():
+                    f.write(str(key)+' = '+str(nscf2supercond[key]))
+                    f.write('\n')
+            f.write('/')
+
+    def write_matdyn(self,matdyn={},name='matdyn'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&input\n')
+            for key in self.matdyn_input.keys():
+                if (key not in matdyn.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.matdyn_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.matdyn_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.matdyn_input[key]))
+                        f.write('\n')
+            for key in matdyn.keys():
+                    f.write(str(key)+' = '+str(matdyn[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+
+            if ('dos' not in matdyn or matdyn['dos'] == '.false.'):
+                f.write(str(len(self.matdyn_kpoints['kpoints'])))
+                f.write('\n')
+                for i in range(len(self.matdyn_kpoints['kpoints'])):
+                    for j in range(len(np.array(self.matdyn_kpoints['kpoints'])[i,:])):
+                        f.write(str(np.array(self.matdyn_kpoints['kpoints'])[i,j]))
+                        f.write(' ')
+                    f.write('\n')
+        f.close()
+        
+        
+    def write_phdos(self,phdos={},name='phdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&input\n')
+            for key in self.phdos_input.keys():
+                if (key not in phdos.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.phdos_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.phdos_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.phdos_input[key]))
+                        f.write('\n')
+            for key in phdos.keys():
+                    f.write(str(key)+' = '+str(phdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
+
+    def write_dos(self, dos={}, name='dos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&dos\n')
+            for key in self.dos_input.keys():
+                if (key not in dos.keys()):
+                    f.write(str(key)+' = '+str(self.dos_input[key]))
+                    f.write('\n')
+            for key in dos.keys():
+                    f.write(str(key)+' = '+str(dos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
+        
+    def write_pdos(self, pdos={}, name='pdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&projwfc\n')
+            for key in self.pdos_input.keys():
+                if (key not in pdos.keys()):
+                    f.write(str(key)+' = '+str(self.pdos_input[key]))
+                    f.write('\n')
+            for key in pdos.keys():
+                    f.write(str(key)+' = '+str(pdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
 
     def write_zg(self, name='zg'):
 
@@ -173,7 +287,8 @@ class write_QE_files:
             f.write('\n')
  
             for key in self.epw_params.keys():
-                if (self.epw_params[key] != None):
+
+                if (datatyp(self.epw_params[key]) != None):
                     if(key == 'mass'):
                         for i in range(len(self.epw_params[key])):
                             f.write('amass('+str(i+1)+') = '+str(self.epw_params[key][i]))
@@ -181,7 +296,8 @@ class write_QE_files:
 
                     elif(key == 'wdata'):
                         for i in range(len(self.epw_params[key])):
-                            f.write('wdata('+str(i+1)+') = '+self.epw_params[key][i])
+                            f.write(f'wdata({i+1}) = ')
+                            f.write(f'\'{self.epw_params[key][i]}\'')
                             f.write('\n')
 
                     elif(key == 'proj'):
@@ -192,6 +308,9 @@ class write_QE_files:
                         if (self.epw_params[key] !=None):
                             f.write(str(key)+' = '+str(self.epw_params[key]))
                             f.write('\n')
+                #else:
+
+                 #   print(datatyp(self.epw_params[key]), key, self.epw_params[key], type(self.epw_params[key]))
             f.write('/\n')
         f.close()
 
