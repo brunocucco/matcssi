@@ -1,8 +1,7 @@
 import numpy as np
 import os
 import sys
-sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
-print(str(os.getcwd())+'../EPWpy/')
+sys.path.insert(0,str(os.getcwd())+'/../')
 from EPWpy import *
 from test_extract import *
 import pytest
@@ -13,7 +12,7 @@ def test_nscf():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     system = 'nscf'
-    silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+    silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root -np 1', system = system)
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})

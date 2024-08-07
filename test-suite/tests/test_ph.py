@@ -1,8 +1,9 @@
 import numpy as np
 import os
 import sys
-sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
-print(str(os.getcwd())+'../EPWpy/')
+sys.path.insert(0,str(os.getcwd())+'/../')
+print(str(os.getcwd())+'../')
+from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
 import pytest
@@ -15,12 +16,13 @@ def test_ph():
     QE=cwd+'/build/q-e/bin'
     QE='/workspace/Sabya/codes/q-e_fix/bin'   
     system = 'ph' 
-    try:
-        silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1', system = 'ph')
-    except:
-        silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+   # try:
+    silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+            code=QE,env='mpirun ', system = 'ph')
+#    except:
+ #       silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+  #          code=QE,env='mpirun --allow-run-as-root')
+
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
