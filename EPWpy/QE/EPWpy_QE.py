@@ -183,15 +183,16 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         except FileNotFoundError: 
             print(f'PW PH files not found')
 
-        if((name !='epw1') or (name !='fbw') or (name !='fbw_mu')):
+        if((name =='epw1') or (name =='fbw') or (name =='fbw_mu')):
+            self.epw_restart = False
+
+        else:
             self.epw_restart = True
             try:
                 self.read_EPW()
             except FileNotFoundError:
                 self.epw_refresh = None
-        else:
-            self.epw_restart = False
-
+ 
         self.set_epw(epwin)
         self.write_epw(name)
         self.save_EPW()         
