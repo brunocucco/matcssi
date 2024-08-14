@@ -1,8 +1,9 @@
 import numpy as np
 import os
 import sys
-sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
+sys.path.insert(0,str(os.getcwd())+'/../')
 print(str(os.getcwd())+'../EPWpy/')
+from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
 import pytest
@@ -13,7 +14,7 @@ def test_epw():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     system_n = 'epw_indabs'
-    silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
+    silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             code=QE,env='mpirun --allow-run-as-root -np 1', system = system_n)
     
     silicon.run_serial=True 
@@ -29,11 +30,11 @@ def test_epw():
     silicon.prepare(1,type_run='nscf')
     silicon.run(1,type_run='nscf')
     
-    silicon.epw(epwin={'wdata':['\'guiding_centres = .true.\'',
-                            '\'dis_num_iter = 100\'',
-                            '\'num_print_cycles  = 10\'',
-                            '\'dis_mix_ratio = 1\'',
-                            '\'use_ws_distance = T\''],
+    silicon.epw(epwin={'wdata':['guiding_centres = .true.',
+                            'dis_num_iter = 100',
+                            'num_print_cycles  = 10',
+                            'dis_mix_ratio = 1',
+                            'use_ws_distance = T'],
                             'proj':['\'Si : sp3\''],
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',

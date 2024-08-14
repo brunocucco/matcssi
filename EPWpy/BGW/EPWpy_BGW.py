@@ -12,13 +12,13 @@ __date__= "May 03, 2024"
 import numpy as np
 import subprocess as sp
 import os
-from utilities.set_files import *
-from default.default import *
-from utilities.k_gen import *
-from utilities.Band import *
-from .BGW_set_links import *
-from .write_BGW import write_BGW_files
-from .write_QE_BGW import *
+from EPWpy.utilities.set_files import *
+from EPWpy.default.default import *
+from EPWpy.utilities.k_gen import *
+from EPWpy.utilities.Band import *
+from EPWpy.BGW.BGW_set_links import *
+from EPWpy.BGW.write_BGW import write_BGW_files
+from EPWpy.BGW.write_QE_BGW import *
 
 class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
     """

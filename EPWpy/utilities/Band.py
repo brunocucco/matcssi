@@ -40,6 +40,10 @@ def extract_band_scf(fname):
 
                 if((L[0]=='Writing')&(L[2]=='to')):
                     dec=1000
+                if('Writing output data file' in line):
+                    dec=1000
+
+
             if((len(line.split())>1) & (dec==0)):    
 
                 if(line.split()[0] !='k'):
@@ -55,8 +59,9 @@ def extract_band_scf(fname):
                     KK=[]
             L=line.split()
             if(len(L)>2):
-                if((L[0]=='End')&(L[2]=='band')):
+                if((L[0] == 'End')&(L[2] == 'band')):
                     dec=0
+
     if(len(AA)>0):
         Band.append(AA)
     Band=np.array(Band)

@@ -1,6 +1,6 @@
 import numpy as np
-from utilities.read_QE import *
-from utilities.printing import *
+from EPWpy.utilities.read_QE import *
+from EPWpy.utilities.printing import *
 
 class job_status:
 
