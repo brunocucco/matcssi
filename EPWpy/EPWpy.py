@@ -11,19 +11,20 @@ __date__= "May 03, 2024"
 
 import numpy as np
 import argparse
-from Logo import plot_logo
-from EPWpy_run import *
-from EPWpy_prepare import *
-from EPWpy_analysis import *
-from BGW.EPWpy_BGW import *
-from QE.EPWpy_QE import *
-from default.set_default import *
-from structure.lattice import *
-from error_handling.error_handler import *
+from EPWpy.Logo import plot_logo
+from EPWpy.EPWpy_run import *
+from EPWpy.EPWpy_prepare import *
+from EPWpy.EPWpy_analysis import *
+from EPWpy.BGW.EPWpy_BGW import *
+from EPWpy.QE.EPWpy_QE import *
+from EPWpy.default.set_default import *
+from EPWpy.structure.lattice import *
+from EPWpy.error_handling.error_handler import *
+from EPWpy.flow.transport import flow_manager
 import os
-import utilities
+import EPWpy.utilities
 
-class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#(py_prepare,py_run,py_analysis):
+class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_status, lattice):#, flow_manager):#(py_prepare,py_run,py_analysis):
     """ 
     EPWpy provides a python interface for codes including QE, BGW and EPW 
     ! 
@@ -95,7 +96,7 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
         self.code=code
         self.home=os.getcwd()
         self.env=env
-        os.system('mkdir '+self.system)
+        os.system('mkdir -p '+self.system)
         self.default_values()
         self.set_values(type_input)
 
@@ -127,11 +128,13 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
         self.prep=py_prepare(self.prefix,self.pseudo,self.transfer_file)
         if(type_run=='scf'):
             self.set_work()
+            self.scf_fold = name
             self.prep.prepare_scf(name, infile)
             self.set_home()
 
         elif(type_run=='nscf'):
             self.set_work()
+            self.nscf_fold = name
             self.prep.prepare_nscf(name, infile)
             self.set_home()	
 
@@ -142,6 +145,7 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
 
         elif(type_run=='ph'):
             self.set_work()
+            self.ph_fold = name
             self.prep.prepare_ph(name, infile)
             self.set_home()
 
@@ -149,6 +153,7 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.set_work()
             if (name == 'epw1'):
                 name = 'epw'
+                self.epw_fold = name
             self.prep.prepare_epw1(name, infile)
             self.set_home()
 
@@ -168,6 +173,8 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
 
         elif(type_run=='q2r'):
             self.set_work()            
+            if (name == 'q2r'):
+                name = self.ph_fold
             self.prep.prepare_q2r(name, infile)
             self.set_home()
 
@@ -186,13 +193,77 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.prep.prepare_eps()
             self.set_home()
 
+        elif(type_run=='bands'):
+            self.set_work()
+            self.prep.prepare_bands()
+            self.set_home()
+            
+        elif(type_run=='nscf2supercond'):
+            self.set_work()
+            self.prep.prepare_nscf2supercond()
+            self.set_home()
+            
+        elif(type_run=='matdyn'):
+            self.set_work()
+            self.prep.prepare_matdyn()
+            self.set_home()
+            
+        elif(type_run=='phdos'):
+            self.set_work()
+            self.prep.prepare_phdos()
+            self.set_home()
+            
+        elif(type_run=='nscf_tetra'):
+            self.set_work()
+            self.prep.prepare_nscf_tetra()
+            self.set_home()
+            
+        elif(type_run=='dos'):
+            self.set_work()
+            self.prep.prepare_dos()
+            self.set_home()
+            
+        elif(type_run=='pdos'):
+            self.set_work()
+            self.prep.prepare_pdos()
+            self.set_home()
+            
+        elif(type_run=='fbw'):
+            self.set_work()
+            self.prep.prepare_fbw()
+            self.set_home()
+            
+        elif(type_run=='fbw_mu'):
+            self.set_work()
+            self.prep.prepare_fbw_mu()
+            self.set_home()
+            
+        elif(type_run=='nesting'):
+            self.set_work()
+            self.prep.prepare_nesting()
+            self.set_home()
+            
+        elif(type_run=='phselfen'):
+            self.set_work()
+            self.prep.prepare_phselfen()
+            self.set_home()
+            
+        elif(type_run=='epw_outerbands'):
+            self.set_work()
+            self.prep.prepare_outerbands()
+            self.set_home()
+
     def run(self,procs, type_run = 'scf',
-                infile = None , name = None):
+                infile = None , name = None, parallelization = None):
         """ 
         Run utility of EPWpy
         """
         self.run_QE=py_run(procs,self.env,self.code)
         self.run_QE.serial = self.run_serial
+        self.run_QE.proc_set = None
+
+        if (parallelization != None):
+            self.run_QE.proc_set = parallelization
 
         if (infile == None):
             infile = type_run 
@@ -249,11 +320,66 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_eps(name = infile)
             self.set_home()
 
+        elif(type_run=='nscf_tetra'):
+            self.set_work()
+            self.run_QE.run_nscf_tetra()
+            self.set_home()	
+
         elif(type_run=='bands'):
             self.set_work()
             self.run_QE.run_bands(name = infile)
             self.set_home()
 
+        elif(type_run=='nscf2supercond'):
+            self.set_work()
+            self.run_QE.run_nscf2supercond(name = infile)
+            self.set_home()
+
+        elif(type_run=='matdyn'):
+            self.set_work()
+            self.run_QE.run_matdyn(name = infile)
+            self.set_home()
+
+        elif(type_run=='phdos'):
+            self.set_work()
+            self.run_QE.run_phdos(name = infile)
+            self.set_home()
+
+        elif(type_run=='dos'):
+            self.set_work()
+            self.run_QE.run_dos(name = infile)
+            self.set_home()
+
+        elif(type_run=='pdos'):
+            self.set_work()
+            self.run_QE.run_pdos(name = infile)
+            self.set_home()
+
+        elif(type_run=='fbw'):
+            self.set_work()
+            self.run_QE.run_fbw(name = infile)
+            self.set_home()
+
+        elif(type_run=='fbw_mu'):
+            self.set_work()
+            self.run_QE.run_fbw_mu(name = infile)
+            self.set_home()
+
+        elif(type_run=='nesting'):
+            self.set_work()
+            self.run_QE.run_nesting(name = infile)
+            self.set_home()
+
+        elif(type_run=='phselfen'):
+            self.set_work()
+            self.run_QE.run_phselfen(name = infile)
+            self.set_home()
+
+        elif(type_run=='epw_outerbands'):
+            self.set_work()
+            self.run_QE.run_epw_outerbands(name = infile)
+            self.set_home()
+            
         elif(type_run=='wannier'):
             self.set_work()
             self.run_QE.run_wannier(name=self.prefix)
@@ -283,5 +409,8 @@ class EPWpy(set_default_vals, py_BGW, py_QE, py_analysis, job_status, lattice):#
             self.run_QE.run_sigma(folder='./GW/sigma',name='sigma')
             self.set_home()
 
-
+        elif(type_run == 'transport'):
+            self.set_work()
+            self.transport_flow()
+            self.set_home()
 
