@@ -21,6 +21,8 @@ from EPWpy.default.set_default import *
 from EPWpy.structure.lattice import *
 from EPWpy.error_handling.error_handler import *
 from EPWpy.flow.transport import flow_manager
+from EPWpy.flow.transport import *
+
 import os
 import EPWpy.utilities
 
@@ -91,12 +93,15 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         The EPWpy is a utility that wraps EPW 
         """
         self.transfer_file=[]
+        self.dont_do = []
         self.epwpy_logo()
         self.system=system
         self.code=code
         self.home=os.getcwd()
         self.env=env
+
         os.system('mkdir -p '+self.system)
+
         self.default_values()
         self.set_values(type_input)
 
@@ -261,6 +266,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.run_QE=py_run(procs,self.env,self.code)
         self.run_QE.serial = self.run_serial
         self.run_QE.proc_set = None
+        self.procs = procs
 
         if (parallelization != None):
             self.run_QE.proc_set = parallelization
@@ -410,7 +416,10 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_home()
 
         elif(type_run == 'transport'):
-            self.set_work()
+            #self.fm = flow_manager(self)
+
+            self.set_work()            
+            #self.fm.transport_flow()
             self.transport_flow()
             self.set_home()
 

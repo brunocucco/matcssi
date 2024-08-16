@@ -282,25 +282,25 @@ class write_QE_files:
         f.close()
 
     def write_epw(self, name='epw'):
+        
         with open(str(name)+'.in', 'w') as f:
             f.write('&inputepw')
             f.write('\n')
  
             for key in self.epw_params.keys():
-
                 if (datatyp(self.epw_params[key]) != None):
-                    if(key == 'mass'):
+                    if (key == 'mass'):
                         for i in range(len(self.epw_params[key])):
                             f.write('amass('+str(i+1)+') = '+str(self.epw_params[key][i]))
                             f.write('\n')
 
-                    elif(key == 'wdata'):
+                    elif (key == 'wdata'):
                         for i in range(len(self.epw_params[key])):
                             f.write(f'wdata({i+1}) = ')
                             f.write(f'\'{self.epw_params[key][i]}\'')
                             f.write('\n')
 
-                    elif(key == 'proj'):
+                    elif (key == 'proj'):
                         for i in range(len(self.epw_params[key])):
                             f.write('proj('+str(i+1)+') = '+self.epw_params[key][i])
                             f.write('\n')

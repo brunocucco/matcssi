@@ -197,21 +197,8 @@ class set_QE:
         if ('hard_refresh' in epwin.keys()):
             self._hard_refresh()
 
-        if ('filkf' in epwin.keys()):
-            self.filkf_file = epwin['filkf']
-            self.filkf_file = self.filkf_file.replace('\'','') 
-            self.transfer_file = [self.filkf_file]
-        else:
-            self.filkf_file = None
-            self.epw_params['band_plot'] = None
-            
-        if ('filqf' in epwin.keys()):
-            self.filqf_file=epwin['filqf']
-            self.filqf_file=self.filqf_file.replace('\'','')
-            self.transfer_file = [self.filqf_file]
-        else:
-            self.filqf_file = None
-            self.epw_params['band_plot'] = None 
+        if ('band_plot' in epwin.keys()):
+            epwin = self._set_epw_band(epwin)
 
         if ('clean_transport' in epwin.keys()):
             self._clean_transport()
@@ -234,10 +221,8 @@ class set_QE:
                'nq3':self.ph_params['nq3']}
 
         self.epw_params.update(dict1)
-
         for key in epwin.keys():
             self.epw_params[key] = epwin[key] 
-            
 
     def filkf(self,path=[[0.5,0.0,0.5],
                          [0.0,0.0,0.0],
@@ -273,7 +258,60 @@ class set_QE:
                                 'epbread':'.false.',
                                 'epwwrite':'.true.',
                                 'wannierize':'.true.'})        
- 
+    def _set_epw_band(self,epwin):
+        """
+        sets default value for epw band calculation
+        """
+        if ('path' in epwin.keys()):
+            path = epwin['path']            
+        else:
+            path = self._get_default_path()
+        if ('length' in epwin.keys()):
+            length = epwin['length']
+        else:
+            length = self._get_default_length(path)
+
+        if ('filkf' in epwin.keys()):
+            self.filkf_file = epwin['filkf']
+            self.filkf_file = self.filkf_file.replace('\'','') 
+        else:
+            self.filkf_file = 'filkf.txt'
+        self.transfer_file = [self.filkf_file]
+            
+        if ('filqf' in epwin.keys()):
+            self.filqf_file = epwin['filqf']
+            self.filqf_file = self.filqf_file.replace('\'','')
+        else:
+            self.filqf_file =  'filkf.txt'
+        self.transfer_file = [self.filqf_file]
+        self.filkf(path,length)
+
+        self.epw_params['filkf'] = f'\'{self.filkf_file}\''
+        self.epw_params['filqf'] = f'\'{self.filqf_file}\''
+
+        epwin['path'] = None
+        epwin['length'] = None 
+
+        return(epwin)
+
+    def _get_default_path(self):
+        """
+        should be able to get bandpath based on symmetry in future
+        """
+        path=[[0.5,0.0,0.5],
+              [0.0,0.0,0.0],
+              [0.5,0.25,0.75],
+              [0.0,0.0,0.0]]
+        return path
+
+    def _get_default_length(self, path=[]):
+        leng = []
+        for i in range(len(path)-1):
+            leng.append(51)
+        print(np.shape(path))
+        print(leng)
+        return(leng)
+
     def _refresh_epw(self):
         """
         Minor refresh for EPW

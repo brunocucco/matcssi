@@ -1,6 +1,7 @@
 import numpy as np
 import time
 from alive_progress import alive_bar
+import sys
 
 def decorated_init_print(func):
     def inner(*args, **kwargs):
@@ -21,6 +22,7 @@ def decorated_status(func):
         for i in range(30): print('--',end=" ")
         print() 
     return inner
+
 
 def decorated_progress(func):
     def inner(*args, **kwargs):
@@ -77,17 +79,51 @@ def decorated_warning(func):
         func(*args,**kwargs)    
     return inner
 
+def decorated_exit(func):
+    def inner(*args, **kwargs):
+        for i in range(13): print('--',end=" ") 
+        print(' Exit ',end=" ")
+        for i in range(14): print('--',end=" ")             
+        print()
+        func(*args,**kwargs)    
+        for i in range(30): print('--',end=" ") 
+        print()
+        sys.exit()
+    return inner
+
+def decorated_info(func):
+    def inner(*args, **kwargs):
+        for i in range(13): print('--',end=" ") 
+        print(' Info ',end=" ")
+        for i in range(14): print('--',end=" ")             
+        print()
+        func(*args,**kwargs)    
+        for i in range(30): print('--',end=" ") 
+        print()
+    return inner
+
+
+
+
 def decorated_warning_pw(func):
     def inner(*args, **kwargs):
         func(*args,**kwargs)    
         try:
+            X=args[0].__dict__['epw_params']['lpolar']
+            try:
+                Y=args[0].__dict__['epw_params']['system_2d']
+            except KeyError:
+                pass
             for i in range(13): print('--',end=" ") 
             print('Info',end=" ")
             for i in range(14): print('--',end=" ")             
             print()
             print('Based on previous pw and ph calculations some parameters are set below')
             print(f'lpolar: ', args[0].__dict__['epw_params']['lpolar'],'(related to epsil in ph)')
-            print(f'system_2d: ', args[0].__dict__['epw_params']['system_2d'],'related to assume_isolated in pw')
+            try:
+                print(f'system_2d: ', args[0].__dict__['epw_params']['system_2d'],'related to assume_isolated in pw')
+            except KeyError:
+                pass
             for i in range(30): print('--',end=" ") 
             print()
         except KeyError:
