@@ -67,9 +67,7 @@ class flow_manager(py_prepare, py_run):
         self.run(self.procs,'epw2')
 
         return(None)
-
-       
-
+    
     def _set_epwin_transport(self,data):
 
         nkf1 = data['nkf1']
