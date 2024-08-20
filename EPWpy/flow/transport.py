@@ -183,7 +183,7 @@ class flow_manager(py_prepare, py_run):
 
         return(data)
 
-     def _set_fine_optics(self):
+    def _set_fine_optics(self):
         try:
             if (self.epw_params['nkf1'] == None):
                 self.EPWpy_exit('no fine grid defined in EPW')              
