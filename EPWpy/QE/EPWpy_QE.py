@@ -185,7 +185,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         if((name =='epw1') or (name =='fbw') or (name =='fbw_mu')):
             self.epw_restart = False
-
         else:
             self.epw_restart = True
             try:

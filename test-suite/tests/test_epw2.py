@@ -43,13 +43,7 @@ def test_epw():
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',
                             'filqf':'\'LGX.txt\'',
-                            'eig_read':'false',    
-                            'nk1':4,
-                            'nk2':4,
-                            'nk3':4,
-                            'nq1':2,
-                            'nq2':2,
-                            'nq3':2},
+                            'eig_read':'false'},
             name='epw1')
     silicon.filkf(path=[[0.5,0.5,0.5],
            [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
@@ -81,13 +75,7 @@ def test_epw():
                    'lpolar':'.true.',
                    'fsthick': 5.5,
                    'temps':300 ,
-                   'degaussw':0.1,
-                   'nk1':4,
-                   'nk2':4,
-                   'nk3':4,
-                   'nq1':2,
-                   'nq2':2,
-                   'nq3':2},
+                   'degaussw':0.1},
             name='epw2')
 
     silicon.prepare(1,type_run='epw2')

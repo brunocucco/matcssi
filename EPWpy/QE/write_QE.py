@@ -282,7 +282,7 @@ class write_QE_files:
         f.close()
 
     def write_epw(self, name='epw'):
-        
+#        print(os.getcwd(),name)        
         with open(str(name)+'.in', 'w') as f:
             f.write('&inputepw')
             f.write('\n')

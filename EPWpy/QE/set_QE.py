@@ -230,6 +230,14 @@ class set_QE:
                          [0.0,0.0,0.0]],
              length=[10,10,10], name='filkf.txt'):                    
         self.set_work()
+        self._set_filkf(path, length, name)
+        self.set_home()
+
+    def _set_filkf(self,path=[[0.5,0.0,0.5],
+                         [0.0,0.0,0.0],
+                         [0.5,0.25,0.75],
+                         [0.0,0.0,0.0]],
+             length=[10,10,10], name='filkf.txt'):                    
         K=path 
         kx=[1,0,0]
         ky=[0,1,0]
@@ -239,7 +247,7 @@ class set_QE:
         np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
                   header=str(sum(length)-1*len(length))+' crystal', 
                   comments='')
-        self.set_home()
+
 
     def _set_epw_restart(self,epwin):
         """
@@ -284,7 +292,7 @@ class set_QE:
         else:
             self.filqf_file =  'filkf.txt'
         self.transfer_file = [self.filqf_file]
-        self.filkf(path,length)
+        self._set_filkf(path,length)
 
         self.epw_params['filkf'] = f'\'{self.filkf_file}\''
         self.epw_params['filqf'] = f'\'{self.filqf_file}\''
