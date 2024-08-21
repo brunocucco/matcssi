@@ -95,37 +95,24 @@ class lattice:
         return ecutwfc
 
     def get_response(self, atoms):
+        pseudo_type = self.pseudo_typ
         """
         Get the response from pseudodojo website
         """ 
-        url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.3/'+str(atoms)+'/'+str(atoms)+'_r.upf'#/As/As-d_r.upf
-        response = requests.get(url)
-        found = f'ONCVPSP-PBE-FR-PDv0.3/{atoms}_r.upf' 
-
-        if(response.ok == False):
-            url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.3/'+str(atoms)+'/'+str(atoms)+'-sp_r.upf'
-            found = f'ONCVPSP-PBE-FR-PDv0.3/{atoms}_sp-r.upf'
+        for orbital in self.pseudo_orbitals:
+#            url = f'https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-{pseudo_type}/{atoms}/{atoms}{orbital}.upf'#/As/As-d_r.upf
+            url = f'https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-{pseudo_type}/master/{atoms}/{atoms}{orbital}.upf'#/As/As-d_r.upf
+            print(url) 
             response = requests.get(url)
-
-        if(response.ok == False):
-            url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.4/'+str(atoms)+'/'+str(atoms)+'-d_r.upf'
-            found = f'ONCVPSP-PBE-FR-PDv0.4/{atoms}_d-r.upf'
-            response = requests.get(url)
-
-        if(response.ok == False):
-            url='https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-PBE-FR-PDv0.4/'+str(atoms)+'/'+str(atoms)+'-s_r.upf'
-            found = f'ONCVPSP-PBE-FR-PDv0.3/{atoms}-s_r.upf'
-            response = requests.get(url)
-        
-
+            if (response.ok == True):
+                found = f'ONCVPSP-{pseudo_type}/{atoms}{orbital}.upf' 
+                break               
         if(response.ok == False):
             print(f'pseudo not found for {atoms} in pseudodojo, please download manually')
             print(f'Add tags pseudo_dir:<location of pseudo> and pseudo:[\'each species\'] in EPWpy object')
         else:
             print(f'pseudo found at pseudodojo : {found}')
         return(response)
-
-
 
 def get_supercell(atom_pos2,natoms,mat,lattice_vec,a,supercell):
     """
