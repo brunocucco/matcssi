@@ -55,7 +55,16 @@ class PW_properties:
                    'coords':  self.atomic_positions}
         return(Structure) 
                     
-
+def total_energy(file='scf/scf.out'):
+    """ 
+    Finds total energy
+    """
+    with open(file,'r') as f:
+        for line in f:
+            if 'total energy' in line:
+                tot=float(line.split()[-2])
+                break
+    return(tot)
 
 def find_fermi(file='scf/scf.out'):
     """ Finds fermi level """
