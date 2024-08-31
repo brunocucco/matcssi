@@ -40,13 +40,13 @@ class py_run:
     def run_scf(self,folder='./scf',name='scf'):
         """ Run scf calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+            self.util='pw.x '+str(self.proc_set)+' -in '
  
         self.dir=folder 
         self.filein=name+'.in'
@@ -57,13 +57,13 @@ class py_run:
     def run_nscf(self,folder='./nscf',name='nscf'):
         """ Run nscf calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+            self.util='pw.x '+str(self.proc_set)+' -in '
  
         namein = name+'.in'
         nameout = name+'.out'
@@ -76,13 +76,13 @@ class py_run:
     def run_bs(self,folder='./bs',name='bs'):
         """ Run bandstructure calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+            self.util='pw.x '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -93,13 +93,13 @@ class py_run:
         """ 
         Runner for phonon 
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='ph.x -pd .true. -nk '+str(self.proc_set)+' -in '
+            self.util='ph.x '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -392,6 +392,8 @@ class py_run:
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 
+        if (self.verbosity > 1):
+            print('running: ',cmd)
         p1=sp.Popen(cmd, shell=True)
 
         if (self.env == 'serial'):

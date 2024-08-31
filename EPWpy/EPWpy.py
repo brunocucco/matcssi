@@ -99,7 +99,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.code=code
         self.home=os.getcwd()
         self.env=env
-
+        
         os.system('mkdir -p '+self.system)
 
         self.default_values()
@@ -107,6 +107,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         self.Run = py_run(1,self.env,self.code)
         self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])      
+        self.verbosity = 1
 
     def epwpy_logo(self):
         """
@@ -265,10 +266,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         """
         self.run_QE=py_run(procs,self.env,self.code)
         self.run_QE.serial = self.run_serial
-        self.run_QE.proc_set = None
         self.procs = procs
-
+        self.run_QE.verbosity = self.verbosity
+        self.run_QE.proc_set = None
+        
         if (parallelization != None):
+            print('parallelization chosen: ', parallelization)
             self.run_QE.proc_set = parallelization
 
         if (infile == None):

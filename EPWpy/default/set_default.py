@@ -50,7 +50,6 @@ class set_default_vals:
         self.card_params = card_params
         self.cards = cards
 
-
     def default_checks(self, type_input):
         print(len(self.pw_atomic_species['mass']))
         if (len(self.pw_atomic_species['mass']) == 0):
@@ -65,7 +64,9 @@ class set_default_vals:
 
     @decorated_structure
     def set_values(self,type_input):
-        """ Fills default keys with values provided by user """
+        """ 
+        Fills default keys with values provided by user 
+        """
         for key in type_input.keys():
             if key in self.pw_control:
                 self.pw_control[key] = type_input[key]

@@ -30,6 +30,148 @@ def read_dtau(filein):
     nline = 1000
     mat = []
     with open(filein, 'r') as f:
+
+
+        for line in f:
+
+            if (t == 10):
+                nline = int(line.split()[0])
+                print(nline)
+            if((t>10) & (t<=10+nline)):
+                mat.append(int(line.split()[0]))
+                x.append(float(line.split()[1]))
+                y.append(float(line.split()[2]))
+                z.append(float(line.split()[3]))
+                u.append(float(line.split()[4]))
+                v.append(float(line.split()[5]))
+                w.append(float(line.split()[6]))
+
+            t +=1
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    u = np.array(u)
+    v = np.array(v)
+    w = np.array(w)
+    mat = np.array(mat)
+    connections = np.array(get_connections(x,y,z))
+   
+    return(x,y,z,u,v,w,connections,mat)
+
+def read_psir_plrn(filein):
+    """
+    reads the psir_plrn
+    """
+    t = 0
+    data=[]
+    x=[]
+    y=[]
+    z=[]
+    u=[]
+    v=[]
+    w=[]
+    ilength = np.zeros((3,1),dtype=int)
+    lattice_vec = np.zeros((3,3),dtype = float)
+    nline = 1000
+    mat = []
+    grid = list()
+    Density=[]
+    base =1e12
+    base2=2e12
+    mat = []
+    with open(filein, 'r') as f:
+        for line in f:
+            if ((t > 5) & (t<9)):
+                print(line.split())
+                lattice_vec[t-6,:] = np.array(line.split()[:]).astype(float)
+
+            if (t == 10):
+                nline = int(line.split()[0])
+                print(nline)
+
+            if ((t>10) & (t<=10+nline)):
+               # print(line.split()[0])
+                mat.append(int(line.split()[0]))
+                x.append(float(line.split()[1]))
+                y.append(float(line.split()[2]))
+                z.append(float(line.split()[3]))
+                u.append(float(line.split()[4]))
+                v.append(float(line.split()[5]))
+                w.append(float(line.split()[6]))
+
+            if (t == 10+nline+6):
+                base = 10+nline+10
+                for d in line.split():
+                    grid.append(int(d))
+                base2 = grid[0]*grid[1]*grid[2]
+
+            if ((t > base) & (t < base+base2-1)): 
+                try:
+                    for data in line.split():
+                        Density.append(float(data))    
+                except ValueError:
+                    break
+            #dd +=1
+            t +=1
+
+    Dense = np.zeros((grid[0],grid[1],grid[2]),dtype =  float)
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    u = np.array(u)
+    v = np.array(v)
+    w = np.array(w)
+    mat = np.array(mat)
+
+    Grid = np.zeros((grid[0],grid[1],grid[2],3),dtype = float)
+    xx,yy,zz = np.mgrid[0:1:int(grid[0])*1j,0:1:grid[1]*1j,0:1:grid[2]*1j]
+
+    t = 0
+    pts = []
+    #print(np.shape(Dense))
+    #print(len(Density))
+    for i in range(grid[0]):
+        for j in range(grid[1]):
+            for k in range(grid[2]):
+                Grid[i,j,k,:] = lattice_vec[0,:]*xx[i,j,k]+lattice_vec[1,:]*yy[i,j,k]+lattice_vec[2,:]*zz[i,j,k]
+                Dense[i,j,k] = Density[t]
+                pts.append(Grid[i,j,k,:])
+                t +=1
+
+            
+    connections = np.array(get_connections(x,y,z))
+    Data = {'mat':mat,
+            'x':x,
+            'y':y,
+            'z':z,
+            'u':u,
+            'v':v,
+            'w':w,
+            'Dense':Dense,
+            'Grid':Grid,
+            'pts':pts,
+            'Density':Density,
+            'connections':connections}
+
+    return(Data)
+
+
+def read_wfc(filein):
+    """
+    reads the psir_plrn
+    """
+    t = 0
+    data=[]
+    x=[]
+    y=[]
+    z=[]
+    u=[]
+    v=[]
+    w=[]
+    ilength = np.zeros((3,1),dtype=int)
+    nline = 1000
+    mat = []
+    with open(filein, 'r') as f:
         for line in f:
             if (t == 10):
                 nline = int(line.split()[0])
@@ -52,8 +194,8 @@ def read_dtau(filein):
     w = np.array(w)
     mat = np.array(mat)
     connections = np.array(get_connections(x,y,z))
-#   
     return(x,y,z,u,v,w,connections,mat)
+
 
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
