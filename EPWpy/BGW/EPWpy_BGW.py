@@ -19,6 +19,7 @@ from EPWpy.utilities.Band import *
 from EPWpy.BGW.BGW_set_links import *
 from EPWpy.BGW.write_BGW import write_BGW_files
 from EPWpy.BGW.write_QE_BGW import *
+from EPWpy.QE.PW_util import find_fermi
 
 class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
     """
@@ -98,38 +99,43 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
         self.set_home()
 
     def kernel(self, kernel={}):
-        """prepare kernel calculation"""
-
+        """
+        prepare kernel calculation
+        """
+        print('Kernel calculation')
         self.set_work()
         (self.nk1,self.nk2,self.nk3) = self.BGW_init['grid_co']
-        self.BGW_kernel['band_index_min'] = 1
-        self.BGW_kernel['band_index_max'] = self.BGW_epsilon['number_bands']
+        self.BGW_kernel['number_val_bands'] = self.nbnd_val
+        self.BGW_kernel['number_cond_bands'] = self.nbnd_cond
+        self.BGW_kernel['screening_semiconductor'] = ' '
 
-        for key in sigma.keys():    
-            self.BGW_sigma[key] = sigma[key]
+        for key in kernel.keys():    
+            self.BGW_kernel[key] = kernel[key]
+        print(self.BGW_kernel)
         self.write_kernel()
         sp.Popen('cp -r kernel.inp GW/kernel/',shell=True)
         self.set_home()
 
     def absorption(self, absorption={}):
-        """prepare kernel calculation"""
-
+        """
+        prepare absorption calculation
+        """
         self.set_work()
         (self.nk1,self.nk2,self.nk3) = self.BGW_init['grid_co']
-        self.BGW_absorption['number_cond_bands_coarse'] = nbnd_co_bgw
-        self.BGW_absorption['number_val_bands_coarse']  = nbnd_co_bgw
+        self.BGW_absorption['number_cond_bands_coarse'] = self.nbnd_val
+        self.BGW_absorption['number_val_bands_coarse']  = self.nbnd_cond
 
-        for key in sigma.keys():    
-            self.BGW_sigma[key] = sigma[key]
-        self.write_kernel()
-        sp.Popen('cp -r kernel.inp GW/kernel/',shell=True)
+        for key in absorption.keys():    
+            self.BGW_absorption[key] = absorption[key]
+        self.write_absorption()
+        sp.Popen('cp -r absorption.inp GW/absorption/',shell=True)
         self.set_home()
 
-
         
-    def prepare_wfn(self,kpoints={'grid':[6,6,6]},control={},system={},electrons={},cell={},pw2bgw={}):
+    def prepare_wfn(self,kpoints={'grid':[6,6,6]},control={},system={},electrons={},cell={},pw2bgw={},filename ='GW/wfn'):
         self.set_work()
-        self.changedir('GW/wfn')
+        self.wfn_filename = filename
+        self.changedir(self.wfn_filename)
 
         if 'grid' in kpoints.keys():
             (self.nk1,self.nk2,self.nk3)=kpoints['grid']
@@ -151,9 +157,10 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
 
-    def prepare_wfnq(self,kpoints={'grid':[6,6,6],'shift':[0.0,0.0,0.001]},control={},system={},electrons={},cell={},pw2bgw={}):
+    def prepare_wfnq(self,kpoints={'grid':[6,6,6],'shift':[0.0,0.0,0.001]},control={},system={},electrons={},cell={},pw2bgw={},filename = 'GW/wfnq'):
         self.set_work()
-        self.changedir('GW/wfnq')
+        self.wfnq_filename = filename
+        self.changedir(self.wfnq_filename)
 
         if 'grid' in kpoints.keys():
             (self.nk1,self.nk2,self.nk3) = kpoints['grid']
@@ -181,9 +188,10 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
 
-    def prepare_wfnfi(self,kpoints={'grid':[6,6,6]},control={},system={},electrons={},cell={},pw2bgw={}):
+    def prepare_wfnfi(self,kpoints={'grid':[6,6,6]},control={},system={},electrons={},cell={},pw2bgw={},filename='GW/wfnfi'):
         self.set_work()
-        self.changedir('GW/wfnfi')
+        self.wfnfi_filename = filename
+        self.changedir(self.wfnfi_filename)
 
         if 'grid' in kpoints.keys():
             (self.nk1,self.nk2,self.nk3) = kpoints['grid']
@@ -257,6 +265,41 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
             return(len(Bands[0,:])-1)
         except FileNotFoundError:
             return(None)
+        self.set_home()
+
+    @property
+    def nbnd_cond(self):
+        self.set_work()
+        try:
+            Bands = extract_band_scf('GW/wfn/wfn.out')
+            ef = find_fermi(f'{self.scf_fold}/{self.scf_file}')
+            minband = self.BGW_sigma['band_index_min']
+            maxband = self.BGW_sigma['band_index_max']
+            nband = maxband - minband
+            print('nband',nband)
+            print('Fermi',ef)
+            for i in range(nband):
+                if (min(Bands[:,minband+i-1]) > ef):
+                    print('minband',minband+i-1)
+                    return(minband+i-1)
+        except FileNotFoundError:
+            print('no prior coarse grid calculation')
+        self.set_home()
+
+    @property
+    def nbnd_val(self):
+        self.set_work()
+        try:
+            Bands = extract_band_scf('GW/wfn/wfn.out')
+            ef = find_fermi(f'{self.scf_fold}/{self.scf_file}')
+            minband = self.BGW_sigma['band_index_min']
+            maxband = self.BGW_sigma['band_index_max']
+            nband = maxband - minband
+            for i in range(nband):
+                if (min(Bands[:,minband+i-1]) > ef):
+                    return(minband+i-2)
+        except FileNotFoundError:
+            print('no prior coarse grid calculation')
         self.set_home()
 
     @property
