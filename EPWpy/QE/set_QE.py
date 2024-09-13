@@ -184,7 +184,7 @@ class set_QE:
         Setting EPW calculation
         """
         self.filkf_file = None
-        self._set_from_pw()
+        self._set_from_pw(epwin)
 
         if (self.epw_restart == True):
             self._set_epw_restart(epwin)        
@@ -328,7 +328,7 @@ class set_QE:
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['elph','epwread','epwwrite','epbread','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                if (key not in ['lpolar','system_2d','elph','epwread','epwwrite','epbread','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
 
     def _hard_refresh(self):
@@ -339,7 +339,7 @@ class set_QE:
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                if (key not in ['lpolar','system_2d','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
         self.epw_params['elph'] = '.true.'
         self.epw_params['epwread'] = '.false.'
@@ -393,12 +393,13 @@ class set_QE:
         self.epw_params['transport_calc'] = None
 
     @decorated_warning_pw
-    def _set_from_pw(self):
+    def _set_from_pw(self, epwin):
         """
         sets parameters from pw calculation
         """
         if ('assume_isolated' in self.pw_system.keys()):
-            self.epw_params['system_2d'] = '\'dipole_sp\''
+            if (('system_2d' not in epw_params.keys()) & ('system_2d' not in epwin.keys())):
+                self.epw_params['system_2d'] = '\'dipole_sp\''
             self.epw_params['lpolar'] = '.true.'
 
         if ('epsil' in self.ph_params.keys()):

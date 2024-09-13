@@ -15,15 +15,16 @@ class flow_manager(py_prepare, py_run):
         def inner(self):
 
             self.run_serial = True
+            #print(self.flow_parallelization)
             self.prepare(1,type_run = 'scf')
             if ('scf' not  in self.dont_do):
-                self.run(self.procs,type_run = 'scf')
+                self.run(self.procs,type_run = 'scf',parallelization = self.flow_parallelization[0])
             self.prepare(1,type_run = 'nscf')
             if ('nscf' not  in self.dont_do):
-                self.run(self.procs,type_run = 'nscf')
+                self.run(self.procs,type_run = 'nscf',parallelization = self.flow_parallelization[1])
             self.prepare(1,type_run = 'ph')
-            if ('nscf' not  in self.dont_do):
-                self.run(self.procs,type_run = 'ph')
+            if ('ph' not  in self.dont_do):
+                self.run(self.procs,type_run = 'ph',parallelization = self.flow_parallelization[2])
             func(self)
 
         return inner
@@ -172,7 +173,7 @@ class flow_manager(py_prepare, py_run):
             data['efermi_read'] = None
 
         if ('fermi_energy' in self.epw_params.keys()):
-            data['fermi_energy'] = self.epw_params['fermi-energy']
+            data['fermi_energy'] = self.epw_params['fermi_energy']
         else:
             data['fermi_energy'] = find_fermi(f'{self.prefix}/{self.scf_fold}/{self.scf_file}.out')
 
@@ -180,6 +181,8 @@ class flow_manager(py_prepare, py_run):
             data['fsthick'] = self.epw_params['fsthick']
         else:
             data['fsthick'] = 0.5             
+        if ('etf_mem' in self.epw_params.keys()):
+            data['etf_mem'] = self.epw_params['etf_mem']
 
         return(data)
 

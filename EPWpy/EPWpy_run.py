@@ -311,10 +311,8 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running phonon selfenenergy calculation")
         p1 = self.runner()
             
-       ################  
     @decorated_progress
     def run_wannier(self,folder='./wannier',name='win'):
         """ 

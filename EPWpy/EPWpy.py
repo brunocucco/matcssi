@@ -260,7 +260,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_home()
 
     def run(self,procs, type_run = 'scf',
-                infile = None , name = None, parallelization = None):
+                infile = None , name = None, parallelization = None, flow_parallelization=[]):
         """ 
         Run utility of EPWpy
         """
@@ -269,9 +269,10 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.procs = procs
         self.run_QE.verbosity = self.verbosity
         self.run_QE.proc_set = None
-        
+        #self.flow_parallelization = flow_parallelization
         if (parallelization != None):
-            print('parallelization chosen: ', parallelization)
+            if (self.verbosity > 1):
+                print('parallelization chosen: ', parallelization)
             self.run_QE.proc_set = parallelization
 
         if (infile == None):
@@ -420,7 +421,9 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         elif(type_run == 'transport'):
             #self.fm = flow_manager(self)
-
+            self.flow_parallelization = flow_parallelization
+            if (len(self.flow_parallelization) == 0):
+                self.flow_parallelization=[None, None, None]
             self.set_work()            
             #self.fm.transport_flow()
             self.transport_flow()

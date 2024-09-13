@@ -52,14 +52,21 @@ class set_default_vals:
 
     def default_checks(self, type_input):
         print(len(self.pw_atomic_species['mass']))
-        if (len(self.pw_atomic_species['mass']) == 0):
-            mass=[]
-            for _ in range(len(self.pw_atomic_species['atomic_species'])):
-                mass.append(1.0)
-            self.pw_atomic_species['mass'] = mass
-            print('mass',self.pw_atomic_species['mass'])
+     #   if (len(self.pw_atomic_species['mass']) == 0):
+      #      mass=[]
+       #     for _ in range(len(self.pw_atomic_species['atomic_species'])):
+        #        mass.append(1.0)
+         #   self.pw_atomic_species['mass'] = mass
+          #  print('mass',self.pw_atomic_species['mass'])
         if (len(self.pw_atomic_species['pseudo']) == 0):
             type_input.update({'pseudo_auto': True})
+
+        if (self.pw_system['ecutwfc'] == None):
+           self.pw_system['ecutwfc']  = self.get_ecutwfc()
+
+        if (len(self.pw_atomic_species['mass']) == 0):
+           self.pw_atomic_species['mass']  = self.get_mass()
+
         return(type_input) 
 
     @decorated_structure
@@ -137,6 +144,7 @@ class set_default_vals:
         if ('structure_mp' in type_input.keys()):
             self.matid = type_input['structure_mp']       
             self.import_struct(type_input)
+
         if ('read_config' in type_input.keys()):
             self.read_config(type_input)
 
@@ -164,7 +172,6 @@ class set_default_vals:
         """
         pass
 
-
 #    @decorated_structure
     def import_struct(self,type_input):
         self.pw_system['ibrav'] = 0
@@ -186,7 +193,7 @@ class set_default_vals:
         self.pw_cell_parameters['cell_type'] = 'angstrom'
 
         if(len(self.pw_atomic_species['mass']) < len(atomic_species)) :
-            self.pw_atomic_species['mass']=np.ones((len(atomic_species),1),dtype=float)[:,0] 
+            self.pw_atomic_species['mass']= self.get_mass()
 
         self.print_struct()
 
