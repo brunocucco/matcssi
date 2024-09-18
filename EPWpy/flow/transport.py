@@ -183,7 +183,10 @@ class flow_manager(py_prepare, py_run):
             data['fsthick'] = 0.5             
         if ('etf_mem' in self.epw_params.keys()):
             data['etf_mem'] = self.epw_params['etf_mem']
-
+            self.epw_params['etf_mem'] = 0
+        if ('mp_mesh_k' in self.epw_params.keys()):
+            data['mp_mesh_k'] = self.epw_params['mp_mesh_k']
+            del self.epw_params['mp_mesh_k']
         return(data)
 
     def _set_fine_optics(self):
