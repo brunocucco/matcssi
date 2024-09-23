@@ -259,8 +259,8 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.prep.prepare_outerbands()
             self.set_home()
 
-    def run(self,procs, type_run = 'scf',
-                infile = None , name = None, parallelization = None, flow_parallelization=[]):
+    def run(self,procs, type_run = 'scf', infile = None , name = None, 
+                parallelization = None, flow_parallelization=[], flavor = 'cplx'):
         """ 
         Run utility of EPWpy
         """
@@ -411,12 +411,22 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         elif(type_run=='epsilon'):
             self.set_work()
-            self.run_QE.run_epsilon(folder='./GW/epsilon',name='epsilon')
+            self.run_QE.run_epsilon(folder='./GW/epsilon',name='epsilon',flavor = flavor)
             self.set_home()
 
         elif(type_run=='sigma'):
             self.set_work()
-            self.run_QE.run_sigma(folder='./GW/sigma',name='sigma')
+            self.run_QE.run_sigma(folder='./GW/sigma',name='sigma',flavor = flavor)
+            self.set_home()
+
+        elif(type_run=='kernel'):
+            self.set_work()
+            self.run_QE.run_kernel(folder='./GW/kernel',name='kernel',flavor = flavor)
+            self.set_home()
+
+        elif(type_run=='absorption'):
+            self.set_work()
+            self.run_QE.run_absorption(folder='./GW/absorption',name='absorption',flavor = flavor)
             self.set_home()
 
         elif(type_run == 'transport'):

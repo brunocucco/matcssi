@@ -341,7 +341,7 @@ class py_run:
         """ 
         Runner for pw2BGW 
         """
-        self.dir=folder 
+        self.dir = folder 
  
         if(name !=None):
             pw2bgw=name
@@ -349,12 +349,13 @@ class py_run:
             pw2bgw=self.prefix
         self.filein=pw2bgw+'.pw2bgw'
         self.fileout=pw2bgw+'.out'
-        self.util='pw2bgw.x -in'
+        self.util='pw2bgw.x -pd .true. -in'
         self.runner()
 
+    @decorated_progress 
     def run_epsilon(self,folder=' ',name=None, flavor='cplx'):
 
-        os.chdir(folder)
+        self.dir = folder
         if(name !=None):
             eps_file=name
         else:
@@ -364,9 +365,10 @@ class py_run:
         self.fileout=eps_file+'.out'
         self.util='epsilon.'+str(flavor)+'.x -in'
         self.runner()
- 
+
+    @decorated_progress
     def run_sigma(self,folder=' ',name=None,flavor='cplx'):
-        os.chdir(folder)
+        self.dir = folder
 
         if(name !=None):
             eps_file=name
@@ -376,6 +378,33 @@ class py_run:
         self.fileout=eps_file+'.out'
         self.util='sigma.'+str(flavor)+'.x -in'
         self.runner()
+
+    @decorated_progress
+    def run_kernel(self,folder=' ',name=None,flavor='cplx'):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='kernel'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='kernel.'+str(flavor)+'.x -in'
+        self.runner()
+
+    @decorated_progress
+    def run_absorption(self,folder=' ',name=None,flavor='cplx'):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='absorption'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='absorption.'+str(flavor)+'.x -in'
+        self.runner()
+
 
 #    @decorated_progress
     def runner(self):

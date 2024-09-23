@@ -27,6 +27,7 @@ class write_BGW_files:
             f.write('end\n')
             
         f.close()
+
     def write_sigma(self,sigmain={}):
         with open('sigma.inp', 'w') as f:
             for key in self.BGW_sigma.keys():
@@ -34,13 +35,32 @@ class write_BGW_files:
                     f.write(str(key)+' '+str(self.BGW_sigma[key])+'\n')
             for key in sigmain.keys():
                     f.write(str(key)+' '+str(sigmain[key])+'\n')
-            f.write('begin qpoints\n')
+            f.write('begin kpoints\n')
             for j in range(len(self.GW_k[:,0])):
                 for l in range(3):
                     f.write(' '+str(self.GW_k[j,l])+'  ')
                 f.write('1.0'+'\n')
             f.write('end\n')
         f.close()
+
+    def write_kernel(self,kernelin={}):
+        with open('kernel.inp', 'w') as f:
+            for key in self.BGW_kernel.keys():
+                if(key not in kernelin):
+                    f.write(str(key)+' '+str(self.BGW_kernel[key])+'\n')
+            for key in kernelin.keys():
+                    f.write(str(key)+' '+str(kernelin[key])+'\n')
+        f.close()
+
+    def write_absorption(self,absorptionin={}):
+        with open('absorption.inp', 'w') as f:
+            for key in self.BGW_absorption.keys():
+                if(key not in absorptionin):
+                    f.write(str(key)+' '+str(self.BGW_absorption[key])+'\n')
+            for key in absorptionin.keys():
+                    f.write(str(key)+' '+str(absorptionin[key])+'\n')
+        f.close()
+
     def write_pw2bgw(self,pw2bgw={}):
         prefix=self.prefix.replace('\'','')
         with open(str(prefix)+'.pw2bgw','w') as f:
