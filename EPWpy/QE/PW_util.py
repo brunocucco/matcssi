@@ -54,7 +54,10 @@ class PW_properties:
                    'species': self.species,
                    'coords':  self.atomic_positions}
         return(Structure) 
-                    
+    @property
+    def efermi(self) -> None:
+        return(find_fermi(file=f'{self.scf_fold}/{self.scf_file}.out'))
+                
 def total_energy(file='scf/scf.out'):
     """ 
     Finds total energy
