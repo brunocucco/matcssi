@@ -137,7 +137,6 @@ class lattice:
         Get the response from pseudodojo website
         """ 
         for orbital in self.pseudo_orbitals:
-#            url = f'https://raw.githubusercontent.com/abinit/pseudo_dojo/master/pseudo_dojo/pseudos/ONCVPSP-{pseudo_type}/{atoms}/{atoms}{orbital}.upf'#/As/As-d_r.upf
             url = f'https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-{pseudo_type}/master/{atoms}/{atoms}{orbital}.upf'#/As/As-d_r.upf
             print(url) 
             response = requests.get(url)

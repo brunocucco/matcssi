@@ -35,7 +35,8 @@ class set_default_vals:
         self.ph_params = ph_params
         self.ph_qpoints = ph_qpoints
         self.q2r_params = q2r_params
-        self.zg_params = zg_params
+        self.zg_inputzg = zg_inputzg
+        self.zg_inputazg = zg_inputazg
         self.eps_inputpp = eps_inputpp
         self.eps_energy_grid = eps_energy_grid
         self.pw_bands = pw_bands
@@ -108,8 +109,13 @@ class set_default_vals:
             if key in self.q2r_params:
                 self.q2r_params[key] = type_input[key]
         for key in type_input.keys():
-            if key in self.zg_params:
-                self.zg_params[key] = type_input[key]
+#            if key in self.zg_params:
+ #               self.zg_params[key] = type_input[key]
+            if key in self.zg_inputzg:
+                self.zg_inputzg[key] = type_input[key]
+        for key in type_input.keys():
+            if key in self.zg_inputazg:
+                self.zg_inputazg[key] = type_input[key]
         for key in type_input.keys():
             if key in self.eps_inputpp:
                self.eps_inputpp[key] = type_input[key]
@@ -144,7 +150,6 @@ class set_default_vals:
         if ('structure_mp' in type_input.keys()):
             self.matid = type_input['structure_mp']       
             self.import_struct(type_input)
-
         if ('read_config' in type_input.keys()):
             self.read_config(type_input)
 

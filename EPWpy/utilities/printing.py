@@ -102,9 +102,6 @@ def decorated_info(func):
         print()
     return inner
 
-
-
-
 def decorated_warning_pw(func):
     def inner(*args, **kwargs):
         func(*args,**kwargs)    

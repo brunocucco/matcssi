@@ -115,9 +115,21 @@ class set_QE:
         self.ph_params['fildvscf'] = f'\'dvscf\''
         for key in phonons:
             self.ph_params[key] = phonons[key] 
+    def set_eps(self, inputpp, energy_grid):
+        """
+        setup eps
+        """
+        self.eps_inputpp['prefix']=f'\'{self.prefix}\'' 
+        for key in inputpp.keys():
+            self.eps_inputpp[key] = inputpp[key]
+
+        for key in energy_grid.keys():
+            self.eps_energy_grid[key] = energy_grid[key]
+         
 
         for key in qpoints:
             self.ph_qpoints[key] = qpoints[key] 
+
 
     def set_wannier(self, win, pw2wan):
         """
@@ -167,7 +179,23 @@ class set_QE:
         for key in bands.keys():
             self.pw_bands[key] = bands[key]
  
-    def set_zg(self, zg):
+    def set_zg(self, inputzg, inputazg):
+        """
+        Preparing EPW/ZG calculation
+        """
+        zg_inputzg['fildyn']=f'\'{self.prefix}.dyn\''
+        zg_inputzg['flfrc']=f'\'{self.prefix}.fc\''
+
+        for key in inputzg.keys():
+            self.zg_inputzg[key] = inputzg[key]
+
+        for key in inputazg.keys():
+            self.zg_inputazg[key] = inputazg[key]
+
+    def set_zg_o(self, zg):
+        """ 
+        keeping this as legacy in case!
+        """
         zg_params['fildyn']=f'\'{self.prefix}.dyn\''
         zg_params['flfrc']=f'\'{self.prefix}.fc\''
         for key in zg.keys():
@@ -202,6 +230,23 @@ class set_QE:
 
         if ('clean_transport' in epwin.keys()):
             self._clean_transport()
+
+
+        if ('filkf' in epwin.keys()):
+            self.filkf_file = epwin['filkf']
+            self.filkf_file = self.filkf_file.replace('\'','') 
+            self.transfer_file = [self.filkf_file]
+        else:
+            self.filkf_file = None
+            self.epw_params['band_plot'] = None
+            
+        if ('filqf' in epwin.keys()):
+            self.filqf_file=epwin['filqf']
+            self.filqf_file=self.filqf_file.replace('\'','')
+            self.transfer_file = [self.filqf_file]
+        else:
+            self.filqf_file = None
+            self.epw_params['band_plot'] = None 
 
         if ('reset_transport' in epwin.keys()):
             self._reset_transport()
@@ -247,7 +292,6 @@ class set_QE:
         np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
                   header=str(sum(length)-1*len(length))+' crystal', 
                   comments='')
-
 
     def _set_epw_restart(self,epwin):
         """
@@ -320,6 +364,7 @@ class set_QE:
         print(leng)
         return(leng)
 
+ 
     def _refresh_epw(self):
         """
         Minor refresh for EPW

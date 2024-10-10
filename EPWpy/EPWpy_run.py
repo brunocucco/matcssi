@@ -64,7 +64,6 @@ class py_run:
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
             self.util='pw.x '+str(self.proc_set)+' -in '
- 
         namein = name+'.in'
         nameout = name+'.out'
         self.dir=folder 

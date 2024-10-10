@@ -31,7 +31,6 @@ def read_dtau(filein):
     mat = []
     with open(filein, 'r') as f:
 
-
         for line in f:
 
             if (t == 10):
@@ -195,8 +194,6 @@ def read_wfc(filein):
     mat = np.array(mat)
     connections = np.array(get_connections(x,y,z))
     return(x,y,z,u,v,w,connections,mat)
-
-
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
     G=np.zeros((nbnd,nbnd,nmode,nk,nq),dtype=float)

@@ -64,9 +64,10 @@ card_params = {}
 
 q2r_params={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 
-zg_params={'flfrc':'\'si.fc\'','asr':q2r_params['zasr'],'amass(1)':28.08,'atm_zg(1)':'\'Si\'',
-    'flscf':'\'scf.in\'','T':0.00,'dim1':3,'dim2':3,'dim3':3,'compute_error':'.true.','synch':'.true.','error_thresh':0.02,
-    'niters':30000,'incl_qA':'.false'}
+zg_inputzg={'flfrc':'\'SPECIFY\'','asr':q2r_params['zasr'],
+    'flscf':'\'scf.in\'','T':0.00,'dim1':3,'dim2':3,'dim3':3,'compute_error':'.true.','synch':'.true.','error_thresh':0.4,
+    'niters':3000,'incl_qA':'.true.','ASDM':'.false.'}
+zg_inputazg={}
 
 eps_inputpp={'prefix':pw_control['prefix'],'outdir':pw_control['outdir'],'calculation':'\'eps\''}
 eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.03','wmin':'0.2','wmax':'4.5','nw':'600','shift':'0.0'}

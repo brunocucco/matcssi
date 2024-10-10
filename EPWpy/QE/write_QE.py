@@ -176,6 +176,83 @@ class write_QE_files:
                     f.write(str(key)+' = '+str(nscf2supercond[key]))
                     f.write('\n')
             f.write('/')
+            
+    def write_matdyn(self,matdyn={},name='matdyn'):
+        with open(str(name)+'.in','w') as f:
+
+            f.write('&input\n')
+            for key in self.matdyn_input.keys():
+                if (key not in matdyn.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.matdyn_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.matdyn_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.matdyn_input[key]))
+                        f.write('\n')
+            for key in matdyn.keys():
+                    f.write(str(key)+' = '+str(matdyn[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+
+            if ('dos' not in matdyn or matdyn['dos'] == '.false.'):
+                f.write(str(len(self.matdyn_kpoints['kpoints'])))
+                f.write('\n')
+                for i in range(len(self.matdyn_kpoints['kpoints'])):
+                    for j in range(len(np.array(self.matdyn_kpoints['kpoints'])[i,:])):
+                        f.write(str(np.array(self.matdyn_kpoints['kpoints'])[i,j]))
+                        f.write(' ')
+                    f.write('\n')
+        f.close()
+        
+        
+    def write_phdos(self,phdos={},name='phdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&input\n')
+            for key in self.phdos_input.keys():
+                if (key not in phdos.keys()):
+                    if(key=='mass'):
+                        for i in range(len(self.phdos_input[key])):
+                            f.write('amass('+str(i+1)+') = '+str(self.phdos_input[key][i]))
+                            f.write('\n')
+                    else:
+                        f.write(str(key)+' = '+str(self.phdos_input[key]))
+                        f.write('\n')
+            for key in phdos.keys():
+                    f.write(str(key)+' = '+str(phdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
+
+    def write_dos(self, dos={}, name='dos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&dos\n')
+            for key in self.dos_input.keys():
+                if (key not in dos.keys()):
+                    f.write(str(key)+' = '+str(self.dos_input[key]))
+                    f.write('\n')
+            for key in dos.keys():
+                    f.write(str(key)+' = '+str(dos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
+        
+    def write_pdos(self, pdos={}, name='pdos'):
+        with open(str(name)+'.in','w') as f:
+            f.write('&projwfc\n')
+            for key in self.pdos_input.keys():
+                if (key not in pdos.keys()):
+                    f.write(str(key)+' = '+str(self.pdos_input[key]))
+                    f.write('\n')
+            for key in pdos.keys():
+                    f.write(str(key)+' = '+str(pdos[key]))
+                    f.write('\n')
+
+            f.write('/\n')
+        f.close()
 
     def write_matdyn(self,matdyn={},name='matdyn'):
         with open(str(name)+'.in','w') as f:
@@ -255,11 +332,16 @@ class write_QE_files:
         f.close()
 
     def write_zg(self, name='zg'):
-
         with open(str(name)+'.in','w') as f:
+
             f.write('&input\n')
-            for key in self.zg_params.keys():
-                f.write(str(key)+' = '+str(self.zg_params[key]))
+            for key in self.zg_inputzg.keys():
+                f.write(str(key)+' = '+str(self.zg_inputzg[key]))
+                f.write('\n')
+            f.write('/\n')
+            f.write('&A_ZG\n')
+            for key in self.zg_inputazg.keys():
+                f.write(str(key)+' = '+str(self.zg_inputazg[key]))
                 f.write('\n')
             f.write('/')
 

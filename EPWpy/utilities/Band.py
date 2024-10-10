@@ -58,6 +58,7 @@ def extract_band_scf(fname):
             if(len(L)>2):
                 if (('End of band' in line) | ('End of self-consistent' in line)):
                     dec=0
+
     if(len(AA)>0):
         Band.append(AA)
     Band=np.array(Band)
