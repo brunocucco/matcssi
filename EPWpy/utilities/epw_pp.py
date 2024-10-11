@@ -53,7 +53,7 @@ def hasSOC(prefix):
 # Check if the calculation includes PAW
 def hasPAW(prefix):
     fname = prefix+'.save/data-file-schema.xml'
-    print(os.getcwd())
+    #nprint(os.getcwd())
     try:
         xmldoc = minidom.parse(fname)
         item = xmldoc.getElementsByTagName('paw')[0]
@@ -63,6 +63,19 @@ def hasPAW(prefix):
 
     except FileNotFoundError: 
         return(False)
+
+# check if the calculation include Hubbard correction
+def hasdftU(prefix):
+    fname = prefix+'.save/data-file-schema.xml'
+
+    xmldoc = minidom.parse(fname)
+
+    if (xmldoc.getElementsByTagName('lda_plus_u_kind')) == [] :
+        ldftU = False
+    else :
+        ldftU = True
+
+    return ldftU
 
 # Check if the calculation used .fc or .fc.xml files
 def hasfc(prefix):
@@ -107,13 +120,16 @@ def isSEQ(prefix):
     return lseq
 def run_pp(user_input):
 
-    print(os.getcwd())
+    #print(os.getcwd())
     prefix = str(user_input)
 
     XML = hasXML(prefix)
 
 # Test if PAW
     PAW = hasPAW(prefix)
+
+# Test if dftU
+    dftU = hasdftU(prefix)
 
 # Test if fc
     fc = hasfc(prefix)
@@ -155,6 +171,10 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.dvscf_paw* save/'+prefix +
                                   '.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.dnsscf* save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.dnsbare* save/'+prefix+'.dnsbare_q'+label)
+                        os.system('cp '+prefix+'.save/occup.txt save/'+prefix+'.occup')
                 else:
                     os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                               '.dvscf* save/'+prefix+'.dvscf_q'+label)
@@ -162,6 +182,11 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                                   '.dvscf_paw* save/'+prefix+'.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsscf* save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsbare* save/'+prefix+'.dnsbare_q'+label)
             # Case without XML files
             else:
                 os.system('cp '+prefix+'.dyn'+str(iqpt)+' save/'+prefix+'.dyn_q' +
@@ -175,6 +200,10 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.dvscf_paw save/'+prefix +
                                   '.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.dnsbare save/'+prefix+'.dnsbare_q'+label)
+                        os.system('cp '+prefix+'.save/occup.txt save/'+prefix+'.occup')
                 else:
                     os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                               '.dvscf save/'+prefix+'.dvscf_q'+label)
@@ -182,6 +211,11 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                                   '.dvscf_paw save/'+prefix+'.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsbare save/'+prefix+'.dnsbare_q'+label)
         else:
             # Case with XML format
             if XML:
@@ -197,6 +231,10 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.dvscf_paw1 save/'+prefix +
                                   '.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.dnsbare save/'+prefix+'.dnsbare_q'+label)
+                        os.system('cp '+prefix+'.save/occup.txt save/'+prefix+'.occup')
                 else:
                     os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                               '.dvscf1 save/'+prefix+'.dvscf_q'+label)
@@ -204,6 +242,11 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                                   '.dvscf_paw1 save/'+prefix+'.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsbare save/'+prefix+'.dnsbare_q'+label)
             # Case without XML format
             else:
                 os.system('cp '+prefix+'.dyn'+str(iqpt)+' save/'+prefix+'.dyn_q' +
@@ -217,6 +260,10 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.dvscf_paw1 save/'+prefix +
                                   '.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.dnsbare save/'+prefix+'.dnsbare_q'+label)
+                        os.system('cp '+prefix+'.save/occup.txt save/'+prefix+'.occup')
                 else:
                     os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                               '.dvscf1 save/'+prefix+'.dvscf_q'+label)
@@ -224,3 +271,8 @@ def run_pp(user_input):
                     if PAW:
                         os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
                                   '.dvscf_paw1 save/'+prefix+'.dvscf_paw_q'+label)
+                    if dftU:
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsscf save/'+prefix+'.dnsscf_q'+label)
+                        os.system('cp _ph0/'+prefix+'.q_'+str(iqpt)+'/'+prefix +
+                                  '.dnsbare save/'+prefix+'.dnsbare_q'+label)

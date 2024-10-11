@@ -24,8 +24,6 @@ class structure:
             self.materials,\ 
             self.natoms, \
             self.lattice_const = self.atomic_positions()
- 
-            
 
     def atomic_position(self):
 

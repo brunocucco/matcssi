@@ -1,6 +1,62 @@
 import numpy as np
 
 
+class PW_properties:
+    """
+    This class comprises of PW properties
+    attributes
+    ..nbnd :: number of bands
+    ..nbnd_energy :: number of bands in a given energy range
+    ..lattice_vec :: cell parameters from PW calculation
+    ..fermi_level :: fermi level or highest occupied band
+    ..atomic_positions :: atomic positions in an array
+    ..band_scf :: scf bandstructure array  
+    """
+    def __init__(self, file: str, 
+                       energy_range: float = None
+                        ):
+        self.file = file
+        self.energy_range = energy_range
+    
+    @property
+    def nbnd(self) -> int:
+
+        bands = band_scf(self.file)
+        return(len(bands[0,:]))
+
+    @property
+    def nbnd_energy(self) -> int:
+        if (energy_range == None):
+            raise Exception("Energy range not specified for obtaining bands")
+        else:
+            nbnd_energy,_=obtain_bands(self.energy_range,self.file)
+        return(nbnd_energy)
+
+    @property
+    def lattice_vec(self) -> None:
+        return(obtain_cell_parameters(self.file)) 
+    
+    @property
+    def atomic_positions(self) -> None:
+    
+        _,atomic_positions,*_=read_scf(self.file)
+        return(atomic_positions)
+
+    @property
+    def species(self):
+
+        species,*_ = read_scf(self.file)
+        return(species)
+
+    @property
+    def Structure(self) -> dict:
+        Structure={'lattice': self.lattice_vec,
+                   'species': self.species,
+                   'coords':  self.atomic_positions}
+        return(Structure) 
+                    
+
+
 def find_fermi(file='scf/scf.out'):
     """ Finds fermi level """
 
@@ -9,18 +65,30 @@ def find_fermi(file='scf/scf.out'):
         for line in f:
             if 'highest occupied level (ev)' in line:
                 fermi=float(line.split()[-1])
-
                 break
+
+            if 'Fermi energy' in line:
+                fermi=float(line.split()[-2])
+                break
+
     return(fermi)
 
-def obtain_bands(energy_range,file='nscf/nscf.out'):
-    """ Returns total number of bands in energy_range provided """
-    band=band_scf(file)
+def obtain_bands(energy_range,file='nscf/nscf.out',arr=None,type_c=1):
+    """ 
+    Returns total number of bands in energy_range provided 
+    """
+
+    if (type_c == 1):
+        band = band_scf(file)
+    else:
+        band = arr
     tot=0
+    band_ind=[]
     for i in range(len(band[:,0])):
-        if((max(band[i,:]) > energy_range[0]) and (min(band[i,:]) < energy_range[1])):
+        if((max(band[i,:]) > energy_range[0]) & (min(band[i,:]) < energy_range[1])):
             tot +=1
-    return(tot)   
+            band_ind.append(i) 
+    return(tot,band_ind)   
 
 def obtain_cell_parameters(file='scf/relax.out'):
     """ Returns cell parameters """
@@ -40,7 +108,9 @@ def obtain_cell_parameters(file='scf/relax.out'):
     return(A*a)
 
 def obtain_atomic_positions(natoms,file='nscf/nscf.out'):
-    """ Returns atomic positions and species """
+    """ 
+    Returns atomic positions and species 
+    """
     species=[]
     atom_pos=np.zeros((natoms,3),dtype=float)    
     with open(file,'r') as f:
@@ -100,7 +170,9 @@ def band_scf(fname):
     return(Band)
 
 def read_scf(filename):
-    """ Reads the SCF file """
+    """ 
+    Reads the SCF file 
+    """
     atomic_labels = []
     atomic_positions = []
     cell_param = []
@@ -143,11 +215,3 @@ def read_scf(filename):
 
     return(atomic_labels, np.array(atomic_positions), np.array(cell_param), add_param)
 
-
-if __name__=='__main__':
-   # fermi=find_fermi()
-   # tot=obtain_bands([5,10])
-   # obtain_cell_parameters()
-    species,atom_pos=obtain_atomic_positions(6,'relax.out')
-   
-    print(species,atom_pos)

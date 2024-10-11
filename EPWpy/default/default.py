@@ -6,8 +6,11 @@ pw_control={'calculation': '\'scf\'','verbosity':'\'low\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
 
 pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2,'ntyp': 1,
-                   'ecutwfc':100,'ecutrho':1200,
+                   'ecutwfc':None,'ecutrho':None,
                    'occupations':None, 'smearing':None, 'degauss':None}
+
+
+
 pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 pw_ions={'ion_dynamics':'\'bfgs\''}
 pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
@@ -15,9 +18,13 @@ pw_bands={'prefix':'\'si\'',
                   'outdir':pw_control['outdir'],
                    'filband': '\'bands.dat\'',
                    'lsym': '.false.'}
+nscf_supercond={'prefix':'\'si\'',
+            'outdir':pw_control['outdir'],
+            'filband': '\'bands.dat\''}
+
 iondynamics=False
 celldynamics=False
-pw_atomic_species={'pseudo':['Si.UPF'],'mass':[28.08],'atomic_species':['si']}
+pw_atomic_species={'pseudo':[],'mass':[],'atomic_species':[]}
 atomic_pos=np.zeros((pw_system['nat'],3),dtype=float)
 atomic_pos[0,:]=0.00
 atomic_pos[1,:]=0.25    
@@ -45,24 +52,29 @@ nq1=ph_params['nq3']
 nq2=ph_params['nq3']
 nq3=ph_params['nq3']
 
+ph_qpoints ={}
+
 epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
-        'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.true.','epbread':'.false.',
-        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,'asr_typ':'\'crystal\'',
-        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':18,'dis_froz_max':10,
+        'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.false.','epbread':'.false.',
+        'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,
+        'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':None,'dis_froz_max':None,
         'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
+card_params = {}
 
 q2r_params={'fildyn': '\'si.dyn\'','flfrc': '\'si.fc\'','zasr':'\'crystal\''}
 
-zg_params={'flfrc':'\'si.fc\'','asr':q2r_params['zasr'],'amass(1)':28.08,'atm_zg(1)':'\'Si\'',
-    'flscf':'\'scf.in\'','T':0.00,'dim1':3,'dim2':3,'dim3':3,'compute_error':'.true.','synch':'.true.','error_thresh':0.02,
-    'niters':30000,'incl_qA':'.false'}
+zg_inputzg={'flfrc':'\'SPECIFY\'','asr':q2r_params['zasr'],
+    'flscf':'\'scf.in\'','T':0.00,'dim1':3,'dim2':3,'dim3':3,'compute_error':'.true.','synch':'.true.','error_thresh':0.4,
+    'niters':3000,'incl_qA':'.true.','ASDM':'.false.'}
+zg_inputazg={}
 
 eps_inputpp={'prefix':pw_control['prefix'],'outdir':pw_control['outdir'],'calculation':'\'eps\''}
 eps_energy_grid={'smeartype':'\'gauss\'','intersmear':'0.03','wmin':'0.2','wmax':'4.5','nw':'600','shift':'0.0'}
 
 wannier_params={'num_iter':100}
-pw2wann_params={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.true.'}
+pw2wann_params={'outdir':'\'./\'','write_amn':'.true.','write_mmn':'.true.','write_unk':'.false.'}
+
 BGW_init={'nbnd':100,'shift':[0.0,0.0,0.001],'grid_co':[6,6,6],'grid_fi':[6,6,6]}
 BGW_epsilon={'frequency_dependence': 0,'epsilon_cutoff':25}
 BGW_sigma={'screening_semiconductor': ' '}
@@ -74,3 +86,21 @@ BGW_pw2bgw={'real_or_complex':2,'wfng_flag':'.true.','wfng_file':'wfn.cplx','wfn
                     'vxcg_flag':'.false.','vxcg_file':'vxc.cplx','vxc_flag':'.true.','vxc_file':'vxc.dat','vxc_diag_nmin': 1,'vxc_diag_nmax':nbnd_BGW,
                     'vxc_offdiag_nmin':0,'vxc_offdiag_nmax':0,'wfng_dk1':0,'wfng_dk2':0,'wfng_dk3':0}
 
+matdyn_input={'asr': '\'crystal\'',
+                      'mass':pw_atomic_species['mass'],
+                      'flfrc':q2r_params['flfrc'],
+                      'flfrq':str(pw_control['prefix'][:-1])+'.freq\'',
+                      'q_in_band_form': '.true.',
+                      'q_in_cryst_coord': '.true.',
+                      'dos': '.false.'}
+matdyn_kpoints={}
+
+phdos_input={'asr': '\'crystal\'',
+                      'mass':pw_atomic_species['mass'],
+                      'flfrc':q2r_params['flfrc'],
+                      'flfrq':str(pw_control['prefix'][:-1])+'.freq\'',
+                      'dos': '.true.'}
+
+dos_input={'prefix':pw_control['prefix']}
+pdos_input={'prefix':pw_control['prefix']}
+cards = {}

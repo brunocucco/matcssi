@@ -1,21 +1,40 @@
+#
+from __future__ import annotations
+
+__author__= "Sabyasachi Tiwari"
+__copyright__= "Copyright 2024, EPWpy project"
+__version__= "1.0"
+__maintainer__= "Sabyasachi Tiwari"
+__maintainer_email__= "sabyasachi.tiwari@austin.utexas.edu"
+__status__= "Production"
+__date__= "May 03, 2024"
+
 import numpy as np
 import subprocess as sp
 import os
-from utilities.set_files import *
-from utilities.write_files import *
-from default.default import *
-from utilities.k_gen import *
-from utilities.Band import *
-from .BGW_init import *
+from EPWpy.utilities.set_files import *
+from EPWpy.default.default import *
+from EPWpy.utilities.k_gen import *
+from EPWpy.utilities.Band import *
+from EPWpy.BGW.BGW_set_links import *
+from EPWpy.BGW.write_BGW import write_BGW_files
+from EPWpy.BGW.write_QE_BGW import *
 
-class py_BGW(set_dir, write_files):
-    """This is the class that interacts with BerkeleyGW"""
+class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
+    """
+    This is the class that interacts with BerkeleyGW
+    **
+    To do: create flow
+    **
+    """
     def __init__(self,structure):
 
          self.inp=structure
        
     def GW(self,GW={}):
-        """ Prepares GW calculations """
+        """ 
+        Prepares GW calculations 
+        """
         self.prepare_GW()
         self.BGW_init = BGW_init
         self.BGW_pw2bgw = BGW_pw2bgw
@@ -25,24 +44,28 @@ class py_BGW(set_dir, write_files):
         self.BGW_kernel = BGW_kernel
         self.BGW_absorption = BGW_absorption
         self.BGW_epsilon['number_bands'] = self.nbnd_co
+
         if(self.nbnd_co == None):
             print('Manually set the number of bands in epsilon')
             self.BGW_epsilon['number_bands'] = BGW_init['nbnd']
         self.pw_control['calculation'] ='\'bands\''
         self.prepare_link()
+
         for key in GW.keys():
             if(key in self.BGW_init.keys()):
                 self.BGW_init[key] = GW[key]         
             
     def epsilon(self,epsilon={},type_calc=1):
-        """prepare epsilon calculation"""
+        """
+        prepare epsilon calculation
+        """
 
         if (type_calc==1):
             print('Preparing ESPRESSO files, else use type_calc=2')
-            self.prepare_wfn(kpoints={'grid':self.BGW_init['grid_co']}) 
-            self.prepare_wfnq(kpoints={'grid':self.BGW_init['grid_co'],
+            self.prepare_wfn(kpoints = {'grid':self.BGW_init['grid_co']}) 
+            self.prepare_wfnq(kpoints = {'grid':self.BGW_init['grid_co'],
                                        'shift':self.BGW_init['shift']}) 
-            self.prepare_wfnfi(kpoints={'grid':self.BGW_init['grid_fi']}) 
+            self.prepare_wfnfi(kpoints = {'grid':self.BGW_init['grid_fi']}) 
         self.set_work()
         print('shifted grid',self.shift, self.GW_k[0,:3])
         for i in range(len(self.GW_k[:,0])):
@@ -56,8 +79,9 @@ class py_BGW(set_dir, write_files):
         self.set_home()    
 
     def sigma(self,sigma={}):
-        """prepare sigma calculation"""
-
+        """
+        prepare sigma calculation
+        """
         self.set_work()
         (self.nk1,self.nk2,self.nk3) = self.BGW_init['grid_co']
         self.BGW_sigma['band_index_min'] = 1
@@ -123,7 +147,7 @@ class py_BGW(set_dir, write_files):
         if 'nbnd' in system.keys():
             self.BGW_pw2bgw['vxc_diag_nmax']=system['nbnd']
 
-        self.write_scf(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfn')
+        self.write_scf_QE(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfn')
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
 
@@ -153,7 +177,7 @@ class py_BGW(set_dir, write_files):
         if 'nbnd' in system.keys():
             self.BGW_pw2bgw['vxc_diag_nmax']=system['nbnd']
 
-        self.write_scf(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnq')
+        self.write_scf_QE(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnq')
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
 
@@ -163,9 +187,9 @@ class py_BGW(set_dir, write_files):
 
         if 'grid' in kpoints.keys():
             (self.nk1,self.nk2,self.nk3) = kpoints['grid']
-            self.default_BGW_init['grid_fi'] = [self.nk1,self.nk2,self.nk3]
+            self.BGW_init['grid_fi'] = [self.nk1,self.nk2,self.nk3]
         else:
-            (self.nk1,self.nk2,self.nk3) = self.default_BGW_init['grid_fi'] 
+            (self.nk1,self.nk2,self.nk3) = self.BGW_init['grid_fi'] 
           
         self.pw_kpoints['kpoints'] = self.GW_k
         self.pw_kpoints['kpoints_type'] = 'crystal'
@@ -180,7 +204,7 @@ class py_BGW(set_dir, write_files):
         if 'nbnd' in system.keys():
             self.BGW_pw2bgw['vxc_diag_nmax'] = system['nbnd']
 
-        self.write_scf(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnfi')
+        self.write_scf_QE(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnfi')
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
 
@@ -210,7 +234,7 @@ class py_BGW(set_dir, write_files):
     def prepare_link(self):
         self.set_work()
         cwd=os.getcwd()
-        set_link(cwd)
+        set_links(cwd)
         self.set_home()
 
     @property

@@ -17,4 +17,8 @@ examples/si*
 test-suite/si/*
 examples/class*
 test-suite/pseudo/*
+test-suite/ph/*
+test-suite/scf/*
+test-suite/nscf/*
+test-suite/epw_indabs/*
 EPWpy/utilities/plot*

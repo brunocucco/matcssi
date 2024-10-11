@@ -1,103 +1,256 @@
+from __future__ import annotations
+
+__author__= "Sabyasachi Tiwari, Shashi Mishra"
+__copyright__= "Copyright 2024, EPWpy project"
+__version__= "1.0"
+__maintainer__= "Sabyasachi Tiwari"
+__maintainer_email__= "sabyasachi.tiwari@austin.utexas.edu"
+__status__= "Production"
+__date__= "May 03, 2024"
+
 import numpy as np
 import os
 import subprocess as sp
-from utilities.set_files import*
-from utilities.epw_pp import *
+from EPWpy.utilities.set_files import*
+from EPWpy.utilities.epw_pp import *
+from EPWpy.utilities.printing import *
 
 class py_prepare(set_dir):
-
+    """
+    py_prepare class prepares the input/output files for EPW calculations
+    Mostly used for transferring files for EPW calculations
+    """
     def __init__(self,prefix,pseudo, files=[]):
-        """preparation init """
+        """
+        Preparation init 
+        """
         self.prefix=prefix
         self.pseudo=pseudo  
         self.files = files
+        self.folder_name = 'dummy'
 
-    def prepare_scf(self,name='scf'):
-        """ transfer file of scf """
+    def decorated_save(func):
+        """
+        Saves state
+        """
+        def inner(self,**kwargs):
+            fold = kwargs['name']
+            self.save = Save_state(' ',' ')
+            dict1={f'{util}':fold}
+            self._save_json('state',dict1)#self.pw_system) 
+            func(self,**kwargs)
+        return inner
+
+#    @decorated_save
+    def prepare_scf(self, name = 'scf', filename = 'scf.in'):
+        """ 
+        Transfer file of scf 
+        """
         self.makedir(name)
-        self.run('scf.in','./scf')
+        self.run(f'{filename}','./scf')
 
-    def prepare_nscf(self):
-        """ Transfer nscf files """
-        self.makedir('nscf')
-        self.run('nscf.in','./nscf')
-        self.run('./scf/'+str(self.prefix)+'.save','./nscf')
+    def prepare_nscf(self, name = 'nscf', filename = 'nscf.in'):
+        """ 
+        Transfer nscf files 
+        """
+        self.prepare_post_scf(name, filename)
 
-    def prepare_bs(self):
-        self.makedir('bs')
-        self.run('bs.in','./bs')
-        self.run('./scf/'+str(self.prefix)+'.save','./bs')
+    def prepare_bs(self, name = 'bs', filename = 'bs.in'):
 
-    def prepare_ph(self):
-        """ Prepares phonon calculation """
-        self.makedir('ph')
-        self.run('cp ph.in','./ph')
-        self.run('./scf/'+str(self.prefix)+'.save','./ph')
+        self.prepare_post_scf(name, filename)
 
-    def prepare_q2r(self):
-        """ Prepares a q2r calculation """
-        self.run('q2r.in','./ph')
+    def prepare_ph(self, name = 'ph', filename = 'ph.in'):
+        """ 
+        Prepares phonon calculation 
+        """
+        self.prepare_post_scf(name, filename)
+ 
+    def prepare_q2r(self, name='ph', filename = 'q2r.in'):
+        """ 
+        Prepares a q2r calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
 
-    def prepare_bands(self):
-        """ prepares bands calculation """
-        self.run('bands.in','./bs')
+    def prepare_bands(self, name = 'bs', filename = 'bands.in'):
+        """ 
+        Prepares a bamds calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
 
-    def prepare_zg(self):
-        """ Prepares ZG calculation """
-        self.makedir('zg')
-        self.run('zg.in','./zg')
-        self.run('./scf/'+str(self.prefix)+'.save','./zg')
-        self.run('./ph/_ph0','./zg')
-        self.run('./ph/*.fc','./zg')
-        self.run('./scf/scf.in','./zg')
+    def prepare_matdyn(self, name = 'ph', filename = 'matdyn.in'):
+        """ 
+        Prepares a matdyn calculation 
+        """
+        self.run(f'{filename}',f'./{name}') 
+        
+    def prepare_nscf2supercond(self, name = 'nscf', filename = 'nscf2supercond.in'):
+        """ 
+        Prepares a phdos calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
+       
+    def prepare_phdos(self, name = 'ph', filename = 'phdos.in'):
+        """ 
+        Prepares a phdos calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
+        
+    def prepare_nscf_tetra(self, name = 'nscf_tetra', filename = 'nscf.in'):
+        """
+        Prepares a nscf tetragonal calculation
+        """ 
+        self.prepare_post_scf(name, filename)
 
-    def prepare_eps(self):
-        """ Prepares epsilon.x calculation for QE """
-        self.makedir('eps')
-        self.run('eps.in', './eps')
-        self.run('./nscf/'+str(self.prefix)+'.save','./eps')
-        self.run('./nscf/*wfc*','./eps')
+    def prepare_dos(self, name = 'nscf_tetra', filename = 'dos.in'):
+        """ 
+        Prepares a dos calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
+            
+    def prepare_pdos(self, name = 'nscf_tetra', filename = 'pdos.in'):
+        """ 
+        Prepares a pdos calculation 
+        """
+        self.run(f'{filename}',f'./{name}')
 
-    def prepare_epw1(self):
-        """ Prepares epw1 coarse grid calculation """
-        self.makedir('epw')
-        self.run('./nscf/'+str(self.prefix)+'.save','./epw')
-        self.run('epw1.in','./epw')
-        self.run('./ph/_ph0',' ./epw/')
-        self.run('./ph/'+str(self.prefix)+'.dyn*','./epw')
+          
+    def prepare_fbw(self, name = 'fbw', filename = 'fbw.in'):
+        """
+        Prepares FBW calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_outerbands(self, name = 'epw_outerbands', filename = 'epw_outerbands.in'):
+        """
+        Prepares outerbands calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_fbw_mu(self, name = 'fbw_mu', filename = 'fbw_mu.in'):
+        """
+        Prepares fbw mu calculation
+        """
+        self.prepare_post_epw(name,filename)
+       
+    def prepare_nesting(self, name = 'nesting', filename = 'nesting.in'):
+        """
+        Prepares nesting calculation
+        """
+        self.prepare_post_epw2(name,filename)
+       
+    def prepare_phselfen(self, name = 'phselfen', filename = 'phselfen.in'):
+        """
+        Prepares phselfen calculation
+        """
+        self.prepare_post_epw2(name,filename)
+
+    def prepare_zg(self, name = 'zg', filename = 'zg.in'):
+        """ 
+        Prepares ZG calculation 
+        """
+        self.makedir(name)
+
         for file in self.files:
-            self.run(file,' ./epw')
-        self.changedir('epw')
+            self.run(file,f' ./{name}') 
+        self.run(f'{filename}',f'./{name}')
+        self.run('./scf/'+str(self.prefix)+'.save','./zg')
+        self.run('./ph/_ph0',f'./{name}')
+        self.run('./ph/*dyn*',f'./{name}')
+        self.run('./ph/*.fc',f'./{name}')
+        self.run('./scf/scf.in',f'./{name}')
+
+    def prepare_eps(self, name = 'eps', filename = 'eps.in'):
+        """ 
+        Prepares epsilon.x calculation for QE 
+        """
+        self.makedir(name)
+        self.run(f'{filename}',f'./{name}')
+        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run('./nscf/*wfc*',f'./{name}')
+ 
+    def prepare_epw1(self, name = 'epw', filename='epw1.in'):
+        """ 
+        Prepares epw1 coarse grid calculation 
+        """
+        self.makedir(name)
+        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(f'{filename}',f'./{name}')
+        self.run('./ph/_ph0',f' ./{name}')
+        self.run('./ph/'+str(self.prefix)+'.dyn*',f'./{name}')
+        self.run_transfer(name)
+        self.changedir(name)
         self.pp()
         self.changedir('../')
 
-    def prepare_epw2(self): 
-        """ Prepares a second interpolated epw claculation """
-        for file in self.files:
-            if(file !=None):
-                self.run(file,' ./epw')
-        self.run('epw2.in','./epw')
+    def prepare_epw2(self, name = 'epw', filename = 'epw2.in'): 
+        """ 
+        Prepares a second interpolated epw claculation 
+        """
+        self.run_transfer(name)
+        self.run(f'{filename}',f'./{name}')
 
-    def prepare_epw3(self, filename='epw3'):
-        """ Prepares a third epw calculation """
-        for file in self.files:
-            self.run(file,' ./epw')
- 
-        self.run(filename+'.in,./epw')
+    def prepare_epw3(self, name = 'epw', filename = 'epw3.in'):
+        """ 
+        Prepares a third epw calculation 
+        """
+        self.run_transfer(name) 
+        self.run(f'{filename}',f'./{name}')
 
-    def prepare_wannier(self):
-        """ Prepares Wannier files """
-        self.makedir('wannier')
-        self.run('./nscf/'+str(self.prefix)+'.save','./wannier')
-        self.run(str(self.prefix)+'.win','./wannier')
-        self.run(str(self.prefix)+'.pw2wan','./wannier')
+    def prepare_wannier(self, name = 'wannier', filename = ''):
+        """ 
+        Prepares Wannier files 
+        """
+        self.makedir(name)
+        self.run_transfer(name)
+        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(str(self.prefix)+'.win',f'./{name}')
+        self.run(str(self.prefix)+'.pw2wan',f'./{name}')
+
 
     def prepare_new(self):
         """ Prepares a new run on any type """
+        self.makedir(self.folder_name)
+        self.run_transfer(self.outfile)
+        self.run(self.infile,self.outfile)
+
+    def prepare_post_scf(self, name, filename):
+
+        self.makedir(name)
+        self.run_transfer(name)
+        self.run(f'{filename}',f'./{name}')
+        self.run('./scf/'+str(self.prefix)+'.save',f'./{name}')
+
+    def prepare_post_epw(self, name, filename):
+        """
+        Prepares a post epw calculation outside epw folder
+        """
+        self.makedir(f'{name}')
+        self.link(f'../epw/{self.prefix}.ephmat',f'{name}')
+        self.run(f'./epw/*.fmt', '{name}')
+        self.run(f'./epw/{self.prefix}.a2f', f'{name}')
+        self.run(f'./epw/{self.prefix}.dos', f'{name}')
+        self.run(f'{filename}', f'{name}')        
+
+    def prepare_post_epw2(self, name, filename):
+        """
+        Prepares a post epw calculation outside epw folder
+        """
+        self.makedir(f'{name}')
+        self.run(f'../epw/{self.prefix}.epmatwp',f'{name}')
+        self.run(f'./epw/*.fmt', '{name}')
+        self.run(f'./epw/{self.prefix}.ukk', f'{name}')
+        self.run(f'./ph/{self.prefix}._band.kpt', f'{name}')
+        self.run(f'{filename}', f'{name}')        
+ 
+    def run_transfer(self, name):
+        """ Runner for file transfer """
         for file in self.files:
             if(file !=None):
-                self.run(file,self.outfile)
-        self.run(self.infile,self.outfile)
+                self.run(file,f' ./{name}')
+        
+    def link(self,infile,outfile):
+
+        sp.Popen('ln -sf '+str(infile)+'  '+str(outfile), shell=True).wait()
 
 
     def run(self,infile,outfile):
@@ -112,4 +265,5 @@ class py_prepare(set_dir):
         except FileNotFoundError:
             prefix='\''+str(prefix)+'\''
             run_pp(prefix)
+
 

@@ -1,11 +1,15 @@
 import numpy as np
-from utilities.read_QE import *
+from EPWpy.utilities.read_QE import *
+from EPWpy.utilities.printing import *
 
 class job_status:
 
     def __init__(self):
-        """This class is meant to handle errors and return job status for EPWpy"""
-        
+        """
+        This class is meant to handle errors and return job status for EPWpy
+        """
+
+    @decorated_status    
     def get_QE_status(self):
         """This function obtains if the QE code has finished normally"""
         out=read_scf_out(self.file,"JOB DONE")   
@@ -16,6 +20,7 @@ class job_status:
             self.print_out() 
         return(out)
 
+    @decorated_status    
     def get_EPW_status(self):
         """This function obtaines if the EPW code has finished normally"""
         out = read_scf_out(self.file,"functionality-dependent EPW.bib file.")
@@ -26,14 +31,15 @@ class job_status:
             self.print_out() 
         return(out)
 
-    def get_Wannier_PP_status(self):
-        """ This function ontaines if wannier code has finished normally """
-        out = read_scf_out(self.file, "Exiting... hBN.nnkp written.")
+    @decorated_status    
+    def get_Wannier_PP_status(self, string='none'):
+        """ This function obtaines if wannier code has finished normally """
+        out = read_scf_out(self.file, "nnkp written.")
         if(out == True):
             print('Calculation finished normally in '+str(self.file))
         else:
             print('Error in calculation '+str(self.file))
-            self.print_out() 
+       #     self.print_out() 
         return(out)
 
     def print_out(self):
