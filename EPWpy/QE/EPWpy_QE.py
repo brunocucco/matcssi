@@ -337,15 +337,17 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         """
         Returns the PH utility class
         """
-        self.ph_util = PH_properties(f'{self.prefix}/{self.ph_file}.in')
+        prefix=self.prefix.replace('\'','')
+        self.ph_util = PH_properties(f'{prefix}/{self.ph_fold}/{self.ph_file}.out')
         return(self.ph_util)
 
     def PW_utilities(self):
         """
         Returns the PW utility class
         """
-        self.pw_util = PW_properties(f'{self.prefix}/{self.scf_file}.in')
-        return(self.ph_util)
+        prefix=self.prefix.replace('\'','')
+        self.pw_util = PW_properties(f'{prefix}/{self.scf_fold}/{self.scf_file}.out')
+        return(self.pw_util)
     
     def save_EPW(self):
         """

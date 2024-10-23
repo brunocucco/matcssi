@@ -115,6 +115,10 @@ class set_QE:
         self.ph_params['fildvscf'] = f'\'dvscf\''
         for key in phonons:
             self.ph_params[key] = phonons[key] 
+
+        for key in qpoints:
+            self.ph_qpoints[key] = qpoints[key] 
+
     def set_eps(self, inputpp, energy_grid):
         """
         setup eps

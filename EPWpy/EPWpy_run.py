@@ -379,6 +379,19 @@ class py_run:
         self.runner()
 
     @decorated_progress
+    def run_sig2wan(self,folder=' ',name=None):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='sig2wan'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='sig2wan.x -in'
+        self.runner()
+
+    @decorated_progress
     def run_kernel(self,folder=' ',name=None,flavor='cplx'):
         self.dir = folder
 

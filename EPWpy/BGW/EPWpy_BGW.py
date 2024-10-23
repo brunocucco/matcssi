@@ -65,8 +65,10 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
             print('Preparing ESPRESSO files, else use type_calc=2')
             self.prepare_wfn(kpoints = {'grid':self.BGW_init['grid_co']}) 
             self.prepare_wfnq(kpoints = {'grid':self.BGW_init['grid_co'],
-                                       'shift':self.BGW_init['shift']}) 
+                                        'shift':self.BGW_init['shift']}) 
             self.prepare_wfnfi(kpoints = {'grid':self.BGW_init['grid_fi']}) 
+            self.prepare_wfnfiq(kpoints ={'grid':self.BGW_init['grid_fi'],
+                                         'shift':self.BGW_init['shift']})
         self.set_work()
         print('shifted grid',self.shift, self.GW_k[0,:3])
         for i in range(len(self.GW_k[:,0])):
@@ -215,6 +217,37 @@ class py_BGW(set_dir, write_BGW_files, write_QE_BGW_files):
         self.write_scf_QE(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnfi')
         self.write_pw2bgw(pw2bgw={})
         self.set_home()	
+
+    def prepare_wfnfiq(self,kpoints={'grid':[6,6,6]},control={},system={},electrons={},cell={},pw2bgw={},filename='GW/wfnfiq'):
+        self.set_work()
+        self.wfnfiq_filename = filename
+        self.changedir(self.wfnfiq_filename)
+
+        if 'grid' in kpoints.keys():
+            (self.nk1,self.nk2,self.nk3) = kpoints['grid']
+            self.BGW_init['grid_fi'] = [self.nk1,self.nk2,self.nk3]
+        else:
+            (self.nk1,self.nk2,self.nk3) = self.BGW_init['grid_fi'] 
+          
+        self.pw_kpoints['kpoints'] = self.GW_k
+        self.pw_kpoints['kpoints'][:,:3] += np.array(kpoints['shift'])
+        self.pw_kpoints['kpoints_type'] = 'crystal'
+        self.BGW_pw2bgw['wfng_nk1'] = self.nk1
+        self.BGW_pw2bgw['wfng_nk2'] = self.nk2
+        self.BGW_pw2bgw['wfng_nk3'] = self.nk3
+        self.BGW_pw2bgw['wfng_dk1'] = kpoints['shift'][0]
+        self.BGW_pw2bgw['wfng_dk2'] = kpoints['shift'][1]
+        self.BGW_pw2bgw['wfng_dk3'] = kpoints['shift'][2]
+                    
+        self.pw_system['nbnd'] = self.BGW_init['nbnd'] 
+        if 'nbnd' in system.keys():
+            self.BGW_pw2bgw['vxc_diag_nmax'] = system['nbnd']
+
+        self.write_scf_QE(control=control,system=system,electrons=electrons,ions={},cell=cell,name='wfnfiq')
+        self.write_pw2bgw(pw2bgw={})
+        self.set_home()        
+
+
 
     def prepare_GW(self):
         self.set_work()

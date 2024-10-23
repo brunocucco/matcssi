@@ -12,6 +12,7 @@ __date__= "May 03, 2024"
 import numpy as np
 import argparse
 from EPWpy.Logo import plot_logo
+from EPWpy.default.code_loc import *
 from EPWpy.EPWpy_run import *
 from EPWpy.EPWpy_prepare import *
 from EPWpy.EPWpy_analysis import *
@@ -88,7 +89,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
     ..env -> type (str) :: Environment for run utility e.g., mpirun, ibrun etc
     **
     """    
-    def __init__(self,type_input = None,system='si',code='.',env='mpirun'):
+    def __init__(self,type_input = None,system='si',code=None,env='mpirun'):
         """ 
         The EPWpy is a utility that wraps EPW 
         """
@@ -423,6 +424,11 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         elif(type_run=='sigma'):
             self.set_work()
             self.run_QE.run_sigma(folder='./GW/sigma',name='sigma',flavor = flavor)
+            self.set_home()
+
+        elif(type_run=='sigma2wan'):
+            self.set_work()
+            self.run_QE.run_sig2wan(folder='./GW/sigma',name='sig2wan')
             self.set_home()
 
         elif(type_run=='kernel'):
