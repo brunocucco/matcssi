@@ -4,6 +4,7 @@
 /EPW_py/*.pyc
 /EPW_py/*.in
 /EPW_py/*.txt
+/build/*
 ipynb_checkpoints
 notebooks_basic/*/.ipynb_checkpoints/*
 notebooks_basic/si.*

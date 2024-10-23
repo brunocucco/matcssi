@@ -97,6 +97,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.epwpy_logo()
         self.system=system
         self.code=code
+        self.code = code
+        if (self.code == None):
+            if (code_set == None):
+                print('No code chosen')
+            else:
+                self.code = code_set
         self.home=os.getcwd()
         self.env=env
         
