@@ -281,6 +281,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             if (self.verbosity > 1):
                 print('parallelization chosen: ', parallelization)
             self.run_QE.proc_set = parallelization
+        
 
         if (infile == None):
             infile = type_run 

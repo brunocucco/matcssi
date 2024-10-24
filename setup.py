@@ -10,7 +10,7 @@ parser.add_argument('--configs', type=str,nargs='*', required = False,default= '
 parser.add_argument('--cores', type=str, default= '1', required = False)
 parser.add_argument('--withQE', type=bool,default = False, required = False)
 parser.add_argument('install', type=None)
-
+parser.add_argument('--installed', type=bool,default = False, required = False)
 args = parser.parse_args()
 print(args.configs)
 cmd = None
@@ -23,9 +23,9 @@ if (args.withQE):
     configs = ' '
     for i in range(len(args.configs)):
         configs += f'--{args.configs[i]} '
-
-    #os.system(f'./configure {configs}')
-    #os.system(f'make epw -j {args.cores}')
+    if (args.installed == False):
+        os.system(f'./configure {configs}')
+        os.system(f'make epw -j {args.cores}')
     cmd = os.getcwd()
     os.chdir('../../')
 with open('EPWpy/default/code_loc.py','w') as f:

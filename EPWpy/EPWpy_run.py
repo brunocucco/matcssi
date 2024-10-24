@@ -424,8 +424,8 @@ class py_run:
         Main runner 
         """
         os.chdir(self.dir)
-
         cmd = None
+
         if self.env:
             cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
         else:
@@ -433,6 +433,10 @@ class py_run:
 
         if (self.verbosity > 1):
             print('running: ',cmd)
+
+        if (self.verbosity > 2):
+            cmd +=f'{cmd}| tail -f {self.fileout}' 
+ 
         p1=sp.Popen(cmd, shell=True)
 
         if (self.env == 'serial'):
