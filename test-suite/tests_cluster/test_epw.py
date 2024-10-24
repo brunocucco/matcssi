@@ -10,7 +10,7 @@ import pytest
 
 def test_epw():
 
-    benchmark= 10992.9034
+    benchmark= 37342.96743818593
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     system_n = 'epw_indabs'

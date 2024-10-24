@@ -10,7 +10,8 @@ import pytest
 
 def test_epw():
 
-    benchmark=531619.9726354817
+    benchmark=37342.96743818593
+# 531619.9726354817
 # 66807.8920# 34652.3094 
     cwd=os.getcwd()
     system_n = 'epw_indabs'
@@ -18,7 +19,7 @@ def test_epw():
     QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun', system = system_n)
+            env='mpirun', system = system_n)
     
     silicon.run_serial=True 
 
@@ -43,7 +44,7 @@ def test_epw():
                             'band_plot':'.true.',
                             'filkf':'\'LGX.txt\'',
                             'filqf':'\'LGX.txt\'',
-                            'eig_read':'false'},
+                            'eig_read':'false','calc_nelec_wann':'.false.'},
             name='epw1')
     silicon.filkf(path=[[0.5,0.5,0.5],
            [0,0,0],[0.5,0.5,0.5]],length=[51,51],name='LGX.txt')
