@@ -1,6 +1,7 @@
 import numpy as np
 from EPWpy.utilities.read_QE import *
 from EPWpy.utilities.printing import *
+import sys
 
 class job_status:
 
@@ -41,6 +42,18 @@ class job_status:
             print('Error in calculation '+str(self.file))
        #     self.print_out() 
         return(out)
+
+    @decorated_exit
+    def EPWpy_exit(self,error_message='Unknown error'):
+        print(error_message)
+
+    @decorated_info
+    def EPWpy_info(self, message='Unknown info',data={}):
+        print(message)
+        if (len(data) != 0):
+            for key in data.keys():
+                D = data[key]
+                print(f'{key}: {D}')
 
     def print_out(self):
         with open(self.file,'r') as f:

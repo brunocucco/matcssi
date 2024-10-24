@@ -10,17 +10,17 @@ import pytest
 
 
 def test_scf():
-    benchmark=-16.88017346
+    benchmark=-16.87986980
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     QE='/workspace/Sabya/codes/q-e_fix/bin'  
     system = 'scf' 
     try:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun',system = 'scf')
+            env='mpirun',system = 'scf')
     except:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
