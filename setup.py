@@ -1,31 +1,38 @@
+import argparse
+import os
 from setuptools import setup
 
 with open("README", 'r') as f:
     long_description = f.read()
 
-setup(
-   name='EPWpy',
-   version='1.0',
-   description='Wrapper for EPW',
-   license="MIT",
-   long_description=long_description,
-   author='Sabyasachi Tiwari',
-   author_email='sabyasachi.tiwari@austin.utexas.edu',
-   package_dir = {'EPWpy' : 'EPWpy',
-                  'EPWpy.QE' : 'EPWpy/QE',
-                  'EPWpy.BGW' : 'EPWpy/BGW',
-                  'EPWpy.utilities' : 'EPWpy/utilities',
-                  'EPWpy.default' : 'EPWpy/default',
-                  'EPWpy.structure' : 'EPWpy/structure',
-                  'EPWpy.error_handling' : 'EPWpy/error_handling',
-                  'EPWpy.flow':'EPWpy/flow',
-                  'EPWpy.plotting':'EPWpy/plotting',
-                  'EPWpy.Abinit':'EPWpy/Abinit'},
-   url="https://gitlab.com/epwpy/epwpy.git",
-   packages=['EPWpy','EPWpy/QE','EPWpy/BGW','EPWpy/utilities','EPWpy/default','EPWpy/structure',
-             'EPWpy/error_handling','EPWpy/flow','EPWpy/plotting','EPWpy/Abinit'],  #same as name
-   install_requires=['wheel', 'alive-progress', 'dash','dash-bio'] #external packages as dependencies
-)
+parser = argparse.ArgumentParser()
+parser.add_argument('--configs', type=str,nargs='*', required = False,default= ' ')
+parser.add_argument('--cores', type=str, default= '1', required = False)
+parser.add_argument('--withQE', type=bool,default = False, required = False)
+parser.add_argument('install', type=None)
+parser.add_argument('--installed', type=bool,default = False, required = False)
+args = parser.parse_args()
+print(args.configs)
+cmd = None
+if (args.withQE):
+    print('Building with QE')
+    os.system('mkdir build')
+    os.chdir('build')
+    os.system('wget https://gitlab.com/epw/q-e/-/archive/EPW-5.9s/q-e-EPW-5.9s.tar.gz && tar xfz q-e-EPW-5.9s.tar.gz')
+    os.chdir('q-e-EPW-5.9s')
+    configs = ' '
+    for i in range(len(args.configs)):
+        configs += f'--{args.configs[i]} '
+    if (args.installed == False):
+        os.system(f'./configure {configs}')
+        os.system(f'make epw -j {args.cores}')
+    cmd = os.getcwd()
+    os.chdir('../../')
+with open('EPWpy/default/code_loc.py','w') as f:
+    if (cmd == None):
+        f.write(f'code_set = {cmd}')
+    else:
+        f.write(f'code_set = \'{cmd}/bin\'')
 
-
+os.system('python setup_EPWpy.py install')
 

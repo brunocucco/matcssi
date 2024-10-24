@@ -100,6 +100,14 @@ def set_plots(func):
                 lengy = kwargs['ytick_pos']
                 kwargs['lengy'] = lengy
 
+        if ('color' not in kwargs.keys()):
+            kwargs['color'] = 'k'
+        
+        else:
+            if(kwargs['color'] == 'EPWpy'):
+                print(color_pallette()['asparagus'])
+                kwargs['color'] = color_pallette()['asparagus']
+ 
         if ('color_c' not in kwargs.keys()):
             kwargs['color_c'] = 'k'
         

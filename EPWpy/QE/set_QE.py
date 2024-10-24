@@ -119,6 +119,22 @@ class set_QE:
         for key in qpoints:
             self.ph_qpoints[key] = qpoints[key] 
 
+    def set_eps(self, inputpp, energy_grid):
+        """
+        setup eps
+        """
+        self.eps_inputpp['prefix']=f'\'{self.prefix}\'' 
+        for key in inputpp.keys():
+            self.eps_inputpp[key] = inputpp[key]
+
+        for key in energy_grid.keys():
+            self.eps_energy_grid[key] = energy_grid[key]
+         
+
+        for key in qpoints:
+            self.ph_qpoints[key] = qpoints[key] 
+
+
     def set_wannier(self, win, pw2wan):
         """
         Sets the variables for a Wannier function calculation
@@ -167,7 +183,23 @@ class set_QE:
         for key in bands.keys():
             self.pw_bands[key] = bands[key]
  
-    def set_zg(self, zg):
+    def set_zg(self, inputzg, inputazg):
+        """
+        Preparing EPW/ZG calculation
+        """
+        zg_inputzg['fildyn']=f'\'{self.prefix}.dyn\''
+        zg_inputzg['flfrc']=f'\'{self.prefix}.fc\''
+
+        for key in inputzg.keys():
+            self.zg_inputzg[key] = inputzg[key]
+
+        for key in inputazg.keys():
+            self.zg_inputazg[key] = inputazg[key]
+
+    def set_zg_o(self, zg):
+        """ 
+        keeping this as legacy in case!
+        """
         zg_params['fildyn']=f'\'{self.prefix}.dyn\''
         zg_params['flfrc']=f'\'{self.prefix}.fc\''
         for key in zg.keys():
@@ -184,7 +216,7 @@ class set_QE:
         Setting EPW calculation
         """
         self.filkf_file = None
-        self._set_from_pw()
+        self._set_from_pw(epwin)
 
         if (self.epw_restart == True):
             self._set_epw_restart(epwin)        
@@ -196,6 +228,13 @@ class set_QE:
 
         if ('hard_refresh' in epwin.keys()):
             self._hard_refresh()
+
+        if ('band_plot' in epwin.keys()):
+            epwin = self._set_epw_band(epwin)
+
+        if ('clean_transport' in epwin.keys()):
+            self._clean_transport()
+
 
         if ('filkf' in epwin.keys()):
             self.filkf_file = epwin['filkf']
@@ -212,9 +251,6 @@ class set_QE:
         else:
             self.filqf_file = None
             self.epw_params['band_plot'] = None 
-
-        if ('clean_transport' in epwin.keys()):
-            self._clean_transport()
 
         if ('reset_transport' in epwin.keys()):
             self._reset_transport()
@@ -234,10 +270,8 @@ class set_QE:
                'nq3':self.ph_params['nq3']}
 
         self.epw_params.update(dict1)
-
         for key in epwin.keys():
             self.epw_params[key] = epwin[key] 
-            
 
     def filkf(self,path=[[0.5,0.0,0.5],
                          [0.0,0.0,0.0],
@@ -245,6 +279,14 @@ class set_QE:
                          [0.0,0.0,0.0]],
              length=[10,10,10], name='filkf.txt'):                    
         self.set_work()
+        self._set_filkf(path, length, name)
+        self.set_home()
+
+    def _set_filkf(self,path=[[0.5,0.0,0.5],
+                         [0.0,0.0,0.0],
+                         [0.5,0.25,0.75],
+                         [0.0,0.0,0.0]],
+             length=[10,10,10], name='filkf.txt'):                    
         K=path 
         kx=[1,0,0]
         ky=[0,1,0]
@@ -254,7 +296,6 @@ class set_QE:
         np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
                   header=str(sum(length)-1*len(length))+' crystal', 
                   comments='')
-        self.set_home()
 
     def _set_epw_restart(self,epwin):
         """
@@ -273,6 +314,60 @@ class set_QE:
                                 'epbread':'.false.',
                                 'epwwrite':'.true.',
                                 'wannierize':'.true.'})        
+    def _set_epw_band(self,epwin):
+        """
+        sets default value for epw band calculation
+        """
+        if ('path' in epwin.keys()):
+            path = epwin['path']            
+        else:
+            path = self._get_default_path()
+        if ('length' in epwin.keys()):
+            length = epwin['length']
+        else:
+            length = self._get_default_length(path)
+
+        if ('filkf' in epwin.keys()):
+            self.filkf_file = epwin['filkf']
+            self.filkf_file = self.filkf_file.replace('\'','') 
+        else:
+            self.filkf_file = 'filkf.txt'
+        self.transfer_file = [self.filkf_file]
+            
+        if ('filqf' in epwin.keys()):
+            self.filqf_file = epwin['filqf']
+            self.filqf_file = self.filqf_file.replace('\'','')
+        else:
+            self.filqf_file =  'filkf.txt'
+        self.transfer_file = [self.filqf_file]
+        self._set_filkf(path,length)
+
+        self.epw_params['filkf'] = f'\'{self.filkf_file}\''
+        self.epw_params['filqf'] = f'\'{self.filqf_file}\''
+
+        epwin['path'] = None
+        epwin['length'] = None 
+
+        return(epwin)
+
+    def _get_default_path(self):
+        """
+        should be able to get bandpath based on symmetry in future
+        """
+        path=[[0.5,0.0,0.5],
+              [0.0,0.0,0.0],
+              [0.5,0.25,0.75],
+              [0.0,0.0,0.0]]
+        return path
+
+    def _get_default_length(self, path=[]):
+        leng = []
+        for i in range(len(path)-1):
+            leng.append(51)
+        print(np.shape(path))
+        print(leng)
+        return(leng)
+
  
     def _refresh_epw(self):
         """
@@ -282,7 +377,7 @@ class set_QE:
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['elph','epwread','epwwrite','epbread','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                if (key not in ['lpolar','system_2d','elph','epwread','epwwrite','epbread','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
 
     def _hard_refresh(self):
@@ -293,7 +388,7 @@ class set_QE:
             if(key == 'mass'):
                 continue
             else:
-                if (key not in ['asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
+                if (key not in ['lpolar','system_2d','asr_typ','dvscf_dir','use_ws','prefix','iverbosity','outdir','nbndsub']):
                     self.epw_params[key]= None
         self.epw_params['elph'] = '.true.'
         self.epw_params['epwread'] = '.false.'
@@ -347,12 +442,13 @@ class set_QE:
         self.epw_params['transport_calc'] = None
 
     @decorated_warning_pw
-    def _set_from_pw(self):
+    def _set_from_pw(self, epwin):
         """
         sets parameters from pw calculation
         """
         if ('assume_isolated' in self.pw_system.keys()):
-            self.epw_params['system_2d'] = '\'dipole_sp\''
+            if (('system_2d' not in epw_params.keys()) & ('system_2d' not in epwin.keys())):
+                self.epw_params['system_2d'] = '\'dipole_sp\''
             self.epw_params['lpolar'] = '.true.'
 
         if ('epsil' in self.ph_params.keys()):
