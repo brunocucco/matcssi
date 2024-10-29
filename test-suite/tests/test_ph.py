@@ -11,17 +11,13 @@ import pytest
 
     
 def test_ph():
-    benchmark=33.887647624
+    benchmark=33.887168940
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     QE='/workspace/Sabya/codes/q-e_fix/bin'   
     system = 'ph' 
-   # try:
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun ', system = 'ph')
-#    except:
- #       silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-  #          code=QE,env='mpirun --allow-run-as-root')
+            env='mpirun ', system = 'ph')
 
     silicon.run_serial=True 
  

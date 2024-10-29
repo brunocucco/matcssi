@@ -43,6 +43,12 @@ class PW_properties:
         return(atomic_positions)
 
     @property
+    def atomic_positions_relax(self) -> None:
+    
+        _,atomic_positions=obtain_atomic_positions(self.file)
+        return(atomic_positions)
+
+    @property
     def species(self):
 
         species,*_ = read_scf(self.file)
@@ -54,8 +60,25 @@ class PW_properties:
                    'species': self.species,
                    'coords':  self.atomic_positions}
         return(Structure) 
-                    
 
+    @property
+    def efermi(self) -> None:
+        return(find_fermi(file=self.file))
+
+    @property
+    def total_energy(self) -> None:
+        return(find_total_energy(file = self.file))
+                
+def find_total_energy(file='scf/scf.out'):
+    """ 
+    Finds total energy
+    """
+    with open(file,'r') as f:
+        for line in f:
+            if 'total energy' in line:
+                tot=float(line.split()[-2])
+                break
+    return(tot)
 
 def find_fermi(file='scf/scf.out'):
     """ Finds fermi level """
@@ -104,8 +127,8 @@ def obtain_cell_parameters(file='scf/relax.out'):
                 A[2,:]=np.array(line.split()[3:6]).astype(float)        
             if 'celldm(1)' in line:
                 a=float(line.split()[1])
-        
-    return(A*a)
+    bohr2ang = 0.529177  
+    return(A*a*bohr2ang)
 
 def obtain_atomic_positions(natoms,file='nscf/nscf.out'):
     """ 

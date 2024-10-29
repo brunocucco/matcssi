@@ -51,22 +51,30 @@ class set_default_vals:
         self.card_params = card_params
         self.cards = cards
 
-
     def default_checks(self, type_input):
         print(len(self.pw_atomic_species['mass']))
-        if (len(self.pw_atomic_species['mass']) == 0):
-            mass=[]
-            for _ in range(len(self.pw_atomic_species['atomic_species'])):
-                mass.append(1.0)
-            self.pw_atomic_species['mass'] = mass
-            print('mass',self.pw_atomic_species['mass'])
+     #   if (len(self.pw_atomic_species['mass']) == 0):
+      #      mass=[]
+       #     for _ in range(len(self.pw_atomic_species['atomic_species'])):
+        #        mass.append(1.0)
+         #   self.pw_atomic_species['mass'] = mass
+          #  print('mass',self.pw_atomic_species['mass'])
         if (len(self.pw_atomic_species['pseudo']) == 0):
             type_input.update({'pseudo_auto': True})
+
+        if (self.pw_system['ecutwfc'] == None):
+           self.pw_system['ecutwfc']  = self.get_ecutwfc()
+
+        if (len(self.pw_atomic_species['mass']) == 0):
+           self.pw_atomic_species['mass']  = self.get_mass()
+
         return(type_input) 
 
     @decorated_structure
     def set_values(self,type_input):
-        """ Fills default keys with values provided by user """
+        """ 
+        Fills default keys with values provided by user 
+        """
         for key in type_input.keys():
             if key in self.pw_control:
                 self.pw_control[key] = type_input[key]
@@ -146,13 +154,20 @@ class set_default_vals:
             self.read_config(type_input)
 
         type_input = self.default_checks(type_input)
+        self.pseudo_typ = 'PBE-FR-PDv0.4'
+        self.pseudo_orbitals = ['','_r','-sp_r','-d_r','-s_r','-sp','-d','-s']
 
         if ('pseudo_auto' in type_input.keys()):
+            if ('pseudo_type' in type_input.keys()):
+                print('setting pseudo type to:', type_input['pseudo_type'])
+                self.pseudo_typ = type_input['pseudo_type']
+            if ('pseudo_orbitals' in type_input.keys()):
+                self.pseudo_orbitals = type_input['pseudo_orbitals']
+
             self.atomic_species = self.pw_atomic_species['atomic_species']
             pseudo, pseudo_dir = self.get_pseudo()
             self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
             self.pw_atomic_species['pseudo'] = pseudo
-
         self.pseudo = self.pw_atomic_species['pseudo'] 
         self.prefix = self.pw_control['prefix']
 
@@ -161,7 +176,6 @@ class set_default_vals:
         Reads a configure file to build EPWpy calculation
         """
         pass
-
 
 #    @decorated_structure
     def import_struct(self,type_input):
@@ -184,7 +198,7 @@ class set_default_vals:
         self.pw_cell_parameters['cell_type'] = 'angstrom'
 
         if(len(self.pw_atomic_species['mass']) < len(atomic_species)) :
-            self.pw_atomic_species['mass']=np.ones((len(atomic_species),1),dtype=float)[:,0] 
+            self.pw_atomic_species['mass']= self.get_mass()
 
         self.print_struct()
 

@@ -1,6 +1,39 @@
 """ For epw related utilities """
 import numpy as np
 
+class EPW_properties:
+    """
+    This class comprises of EPW properties
+    attributes\n
+    ..dtau :: polaron displacement\n
+    ..gkk :: electron-phonon matrix
+    """
+    def __init__(self, file: str, 
+                       energy_range: float = None
+                        ):
+        self.file = file
+        self.energy_range = energy_range
+    
+    @property
+    def dtau(self):
+        """
+        Returns polaron displacement
+        """
+        return(read_dtau(self.file))
+
+    @property
+    def psir_plrn(self):
+        """
+        Returns polaron wavefunction
+        """
+        return(read_psir_plrn(self.file))
+    @property
+    def gkk(self):
+        """
+        Returns electron-phonon matrix as g(ibnd,jbnd,imode,ik,iq)
+        """
+        return(get_gkk(self.file))
+
 
 def get_connections(x,y,z):
 
@@ -17,6 +50,147 @@ def get_connections(x,y,z):
 def read_dtau(filein):
     """
     reads the dtau
+    """
+    t = 0
+    data=[]
+    x=[]
+    y=[]
+    z=[]
+    u=[]
+    v=[]
+    w=[]
+    ilength = np.zeros((3,1),dtype=int)
+    nline = 1000
+    mat = []
+    with open(filein, 'r') as f:
+
+        for line in f:
+
+            if (t == 10):
+                nline = int(line.split()[0])
+                print(nline)
+            if((t>10) & (t<=10+nline)):
+                mat.append(int(line.split()[0]))
+                x.append(float(line.split()[1]))
+                y.append(float(line.split()[2]))
+                z.append(float(line.split()[3]))
+                u.append(float(line.split()[4]))
+                v.append(float(line.split()[5]))
+                w.append(float(line.split()[6]))
+
+            t +=1
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    u = np.array(u)
+    v = np.array(v)
+    w = np.array(w)
+    mat = np.array(mat)
+    connections = np.array(get_connections(x,y,z))
+   
+    return(x,y,z,u,v,w,connections,mat)
+
+def read_psir_plrn(filein):
+    """
+    reads the psir_plrn
+    """
+    t = 0
+    data=[]
+    x=[]
+    y=[]
+    z=[]
+    u=[]
+    v=[]
+    w=[]
+    ilength = np.zeros((3,1),dtype=int)
+    lattice_vec = np.zeros((3,3),dtype = float)
+    nline = 1000
+    mat = []
+    grid = list()
+    Density=[]
+    base =1e12
+    base2=2e12
+    mat = []
+    with open(filein, 'r') as f:
+        for line in f:
+            if ((t > 5) & (t<9)):
+                print(line.split())
+                lattice_vec[t-6,:] = np.array(line.split()[:]).astype(float)
+
+            if (t == 10):
+                nline = int(line.split()[0])
+                print(nline)
+
+            if ((t>10) & (t<=10+nline)):
+               # print(line.split()[0])
+                mat.append(int(line.split()[0]))
+                x.append(float(line.split()[1]))
+                y.append(float(line.split()[2]))
+                z.append(float(line.split()[3]))
+                u.append(float(line.split()[4]))
+                v.append(float(line.split()[5]))
+                w.append(float(line.split()[6]))
+
+            if (t == 10+nline+6):
+                base = 10+nline+10
+                for d in line.split():
+                    grid.append(int(d))
+                base2 = grid[0]*grid[1]*grid[2]
+
+            if ((t > base) & (t < base+base2-1)): 
+                try:
+                    for data in line.split():
+                        Density.append(float(data))    
+                except ValueError:
+                    break
+            #dd +=1
+            t +=1
+
+    Dense = np.zeros((grid[0],grid[1],grid[2]),dtype =  float)
+    x = np.array(x)
+    y = np.array(y)
+    z = np.array(z)
+    u = np.array(u)
+    v = np.array(v)
+    w = np.array(w)
+    mat = np.array(mat)
+
+    Grid = np.zeros((grid[0],grid[1],grid[2],3),dtype = float)
+    xx,yy,zz = np.mgrid[0:1:int(grid[0])*1j,0:1:grid[1]*1j,0:1:grid[2]*1j]
+
+    t = 0
+    pts = []
+    #print(np.shape(Dense))
+    #print(len(Density))
+    for i in range(grid[0]):
+        for j in range(grid[1]):
+            for k in range(grid[2]):
+                Grid[i,j,k,:] = lattice_vec[0,:]*xx[i,j,k]+lattice_vec[1,:]*yy[i,j,k]+lattice_vec[2,:]*zz[i,j,k]
+                Dense[i,j,k] = Density[t]
+                pts.append(Grid[i,j,k,:])
+                t +=1
+
+            
+    connections = np.array(get_connections(x,y,z))
+    Data = {'mat':mat,
+            'x':x,
+            'y':y,
+            'z':z,
+            'u':u,
+            'v':v,
+            'w':w,
+            'Dense':Dense,
+            'Grid':Grid,
+            'pts':pts,
+            'Density':Density,
+            'connections':connections}
+
+    return(Data)
+
+
+def read_wfc(filein):
+    """
+    reads the psir_plrn
     """
     t = 0
     data=[]
@@ -52,9 +226,7 @@ def read_dtau(filein):
     w = np.array(w)
     mat = np.array(mat)
     connections = np.array(get_connections(x,y,z))
-#   
     return(x,y,z,u,v,w,connections,mat)
-
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
     G=np.zeros((nbnd,nbnd,nmode,nk,nq),dtype=float)
@@ -98,6 +270,55 @@ def read_gkk(filn, nbnd, nq, nk, nmode):
     f.close()
     return(G)
 
+def get_gkk(epw_file):
+
+    nq = []  
+    nk = []
+    q_arr = []
+    k_arr = []
+    g_mat = []
+    band1=[]
+    band2=[]
+    mode = []
+    kk = []
+    qq = []
+    t = 0
+    iq = 0
+    ik = 0
+    with open(epw_file, 'r') as f:
+        for line in f:
+        
+            if ('iq' in line):
+                Arr = line.split()[2:]
+                t = 1
+                if (Arr in q_arr):
+                    pass
+                else:
+                    q_arr.append(Arr)
+                    iq +=1
+            if ('ik' in line):
+                Arr = line.split()[2:]
+                if (Arr in k_arr):
+                    pass
+                else:
+                    k_arr.append(Arr)
+                    ik +=1
+            t = t*2
+            if ((t > 16) & ('-----------' in line)):
+                t = 0
+
+            if (t > 16):
+                kk.append(ik)
+                qq.append(iq)
+                band1.append(int(line.split()[0]))
+                band2.append(int(line.split()[1]))
+                mode.append(int(line.split()[2]))
+                g_mat.append(float(line.split()[-1]))                
+    f.close()
+
+    g = read_gkk(epw_file, max(band1),len(q_arr),len(k_arr),max(mode))
+    return(g)
+
 
 def read_ibndmin(file):
     """ Reads the minimum bands used"""
@@ -127,13 +348,13 @@ def read_grr(filn, nbnd, nq, nmode):
 
 
 if __name__=="__main__":
-    from plot_g import *
+    #from plot_g import *
     import matplotlib.pyplot as plt
 
-    G=read_gkk('epw.out',8,199,1,9)
-    print(G)
-    plot_gkk(4,4,G[:,:,:,0,:])
-    plt.show()
+    G=get_gkk('notebooks_basic/si/epw/epw1.out')
+    print(np.shape(G))
+    #plot_gkk(4,4,G[:,:,:,0,:])
+    #plt.show()
     
 
  #   print(np.shape(G))

@@ -1,3 +1,4 @@
+# W.I.P
 import numpy as np
 #import scipy
 import argparse
@@ -10,7 +11,9 @@ import os
 from utilities.k_gen import *
 
 class py_Abinit(set_dir, write_files):#(py_prepare,py_run,py_analysis):
-    """This code builds an interface to abinit """
+    """
+    This code builds an interface to abinit 
+    """
     def __init__(self,type_input,system='si',code='.',env='mpirun'):
         self.system=system
         self.code=code

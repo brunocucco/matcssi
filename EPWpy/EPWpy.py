@@ -12,6 +12,7 @@ __date__= "May 03, 2024"
 import numpy as np
 import argparse
 from EPWpy.Logo import plot_logo
+from EPWpy.default.code_loc import *
 from EPWpy.EPWpy_run import *
 from EPWpy.EPWpy_prepare import *
 from EPWpy.EPWpy_analysis import *
@@ -21,6 +22,8 @@ from EPWpy.default.set_default import *
 from EPWpy.structure.lattice import *
 from EPWpy.error_handling.error_handler import *
 from EPWpy.flow.transport import flow_manager
+from EPWpy.flow.transport import *
+
 import os
 import EPWpy.utilities
 
@@ -86,22 +89,32 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
     ..env -> type (str) :: Environment for run utility e.g., mpirun, ibrun etc
     **
     """    
-    def __init__(self,type_input = None,system='si',code='.',env='mpirun'):
+    def __init__(self,type_input = None,system='si',code=None,env='mpirun'):
         """ 
         The EPWpy is a utility that wraps EPW 
         """
         self.transfer_file=[]
+        self.dont_do = []
         self.epwpy_logo()
         self.system=system
         self.code=code
+        self.code = code
+        if (self.code == None):
+            if (code_set == None):
+                print('No code chosen')
+            else:
+                self.code = code_set
         self.home=os.getcwd()
         self.env=env
+        
         os.system('mkdir -p '+self.system)
+
         self.default_values()
         self.set_values(type_input)
 
         self.Run = py_run(1,self.env,self.code)
         self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])      
+        self.verbosity = 1
 
     def epwpy_logo(self):
         """
@@ -253,17 +266,22 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.prep.prepare_outerbands()
             self.set_home()
 
-    def run(self,procs, type_run = 'scf',
-                infile = None , name = None, parallelization = None):
+    def run(self,procs, type_run = 'scf', infile = None , name = None, 
+                parallelization = None, flow_parallelization=[], flavor = 'cplx'):
         """ 
         Run utility of EPWpy
         """
         self.run_QE=py_run(procs,self.env,self.code)
         self.run_QE.serial = self.run_serial
+        self.procs = procs
+        self.run_QE.verbosity = self.verbosity
         self.run_QE.proc_set = None
-
+        #self.flow_parallelization = flow_parallelization
         if (parallelization != None):
+            if (self.verbosity > 1):
+                print('parallelization chosen: ', parallelization)
             self.run_QE.proc_set = parallelization
+        
 
         if (infile == None):
             infile = type_run 
@@ -401,16 +419,36 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         elif(type_run=='epsilon'):
             self.set_work()
-            self.run_QE.run_epsilon(folder='./GW/epsilon',name='epsilon')
+            self.run_QE.run_epsilon(folder='./GW/epsilon',name='epsilon',flavor = flavor)
             self.set_home()
 
         elif(type_run=='sigma'):
             self.set_work()
-            self.run_QE.run_sigma(folder='./GW/sigma',name='sigma')
+            self.run_QE.run_sigma(folder='./GW/sigma',name='sigma',flavor = flavor)
+            self.set_home()
+
+        elif(type_run=='sigma2wan'):
+            self.set_work()
+            self.run_QE.run_sig2wan(folder='./GW/sigma',name='sig2wan')
+            self.set_home()
+
+        elif(type_run=='kernel'):
+            self.set_work()
+            self.run_QE.run_kernel(folder='./GW/kernel',name='kernel',flavor = flavor)
+            self.set_home()
+
+        elif(type_run=='absorption'):
+            self.set_work()
+            self.run_QE.run_absorption(folder='./GW/absorption',name='absorption',flavor = flavor)
             self.set_home()
 
         elif(type_run == 'transport'):
-            self.set_work()
+            #self.fm = flow_manager(self)
+            self.flow_parallelization = flow_parallelization
+            if (len(self.flow_parallelization) == 0):
+                self.flow_parallelization=[None, None, None]
+            self.set_work()            
+            #self.fm.transport_flow()
             self.transport_flow()
             self.set_home()
 
