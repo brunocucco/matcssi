@@ -18,7 +18,8 @@ if (args.withQE):
     print('Building with QE')
     os.system('mkdir build')
     os.chdir('build')
-    os.system('wget https://gitlab.com/epw/q-e/-/archive/EPW-5.9s/q-e-EPW-5.9s.tar.gz && tar xfz q-e-EPW-5.9s.tar.gz')
+    if (args.installed == False):
+        os.system('wget https://gitlab.com/epw/q-e/-/archive/EPW-5.9s/q-e-EPW-5.9s.tar.gz && tar xfz q-e-EPW-5.9s.tar.gz')
     os.chdir('q-e-EPW-5.9s')
     configs = ' '
     for i in range(len(args.configs)):

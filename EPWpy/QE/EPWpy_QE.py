@@ -24,6 +24,7 @@ from EPWpy.structure.lattice import *
 from EPWpy.utilities.k_gen import *
 from EPWpy.utilities.epw_pp import *
 from EPWpy.utilities.save_state import *
+from EPWpy.utilities.EPW_util import *
 from EPWpy.QE.PW_util import *
 from EPWpy.QE.set_QE import *
 from EPWpy.QE.PH_util import *
@@ -332,7 +333,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         self._save_json(self.nscf_file+'_save',dict1)#self.pw_system) 
 
-
     def PH_utilities(self):
         """
         Returns the PH utility class
@@ -348,6 +348,14 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         prefix=self.prefix.replace('\'','')
         self.pw_util = PW_properties(f'{prefix}/{self.scf_fold}/{self.scf_file}.out')
         return(self.pw_util)
+ 
+    def EPW_utilities(self):
+        """
+        Returns the PW utility class
+        """
+        prefix=self.prefix.replace('\'','')
+        self.EPW_util = EPW_properties(f'{prefix}/{self.epw_fold}/{self.epw_file}.out')
+        return(self.EPW_util)
     
     def save_EPW(self):
         """

@@ -40,7 +40,8 @@ def default_for_kwargs():
                     'figsize':(5.0,5.0),
                     'fname':'plot',
                     'format':'pdf',
-                    'fontsize':16}
+                    'fontsize':16,
+                    'first': True}
     return(default_kwargs)
 
 
@@ -65,8 +66,8 @@ def set_plots(func):
                 rcParams.update({'figure.autolayout': True}) 
                 font = 16
              
-
-        fig = plt.figure(figsize=kwargs['figsize'])
+        if (kwargs['first'] == True):
+            fig = plt.figure(figsize=kwargs['figsize'])
         
         if (kwargs['grid'] == True):
             plt.grid()
@@ -134,9 +135,9 @@ def set_plots(func):
         filename = kwargs['fname']
         frmt = kwargs['format']
  
-        plt.savefig(f'{filename}.{frmt}',dpi=200,format=kwargs['format'])
-    plt.show()
-    plt.close()    
+        #plt.savefig(f'{filename}.{frmt}',dpi=200,format=kwargs['format'])
+    #plt.show()
+    #plt.close()    
     return inner
 
 
@@ -272,10 +273,10 @@ def plot_band_prod(*args,**kwargs):
     for i in range(len(Band[0,:])):
         if(i>val_b):
 
-            plt.plot(x,Band[:,i]-ef0,color=kwargs['color_c'],**default_kw)
+            l1 = plt.plot(x,Band[:,i]-ef0,color=kwargs['color_c'],**default_kw)
         else:    
 
-            plt.plot(x,Band[:,i]-ef0,color=kwargs['color_v'],**default_kw)
+            l1 = plt.plot(x,Band[:,i]-ef0,color=kwargs['color_v'],**default_kw)
     
     if (kwargs['draw_arrow'] == True):
         plt.scatter(con_k,con,color='r',s=100.0)
