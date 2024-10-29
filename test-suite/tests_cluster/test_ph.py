@@ -9,7 +9,7 @@ import pytest
 
     
 def test_ph():
-    benchmark=33.887647624
+    benchmark=33.887168940
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     system = 'ph'

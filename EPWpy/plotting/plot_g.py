@@ -1,55 +1,49 @@
 import numpy as np
 import matplotlib.pyplot as plt
+from EPWpy.plotting.default_params import *
 
 
+@set_plots
+def plot_gkk_mode_q(ibnd,jbnd,g,ik = 0,**kwargs):
 
-def set_plot(func,font=16):
+    default_kw = {} 
+    for key in default_kwargs().keys():
+        if (key not in kwargs):
+            if (default_kwargs()[key] !=None):
+                default_kw[key] = default_kwargs()[key]
 
-    def inner(*args,**kwargs):
-
-        if('fontsize' not in kwargs.keys()):
-            fontsize=font
         else:
-            fontsize=kwargs['font']
+            default_kw[key] = kwargs[key]
 
-        if('ylabel' not in kwargs.keys()):
-            plt.ylabel('$|g|^2$ [meV]',fontsize=font)        
-        else:
-            plt.ylabel(kwargs['ylabel'],fontsize=font)
-
-        if('xticks' not in kwargs.keys()): 
-            plt.xticks(fontsize=font)
-        else:
-            if('leng' not in kwargs.keys()):
-                leng=np.linspace(0,1,len(kwargs['xticks']))
-            else:
-                leng=kwargs['leng']
-            kwargs['leng']=leng
-            plt.xticks(leng,kwargs['xticks'],fontsize=font)
-
-        if('x' not in kwargs.keys()):            
-            kwargs['x']=None
-        else:
-            kwargs['x']=x
-
-        func(*args,**kwargs)
-
-    return inner
-
-
-@set_plot
-def plot_gkk(ibnd,jbnd,g,**kwargs):
     
     x=kwargs['x']
     if(x == None):
+        x=np.linspace(0,1,len(g[ibnd,jbnd,0,0,:]))
 
-        x=np.linspace(0,1,len(g[ibnd,jbnd,0,:]))
+    for data in (g[ibnd,jbnd,:,ik,:]):  
+        plt.plot(x,data, color=kwargs['color'],**default_kw)
 
-    leng=np.array(np.array(kwargs['leng'])*len(x)).astype(int)
- 
-    for data in (g[ibnd,jbnd,:,:]):  
-        for j in range(len(leng)-1):
-            plt.plot(x[leng[j]:leng[j+1]+1],data[leng[j]:leng[j+1]+1],color='black')
+@set_plots
+def plot_gkk_mode_k(ibnd,jbnd,g,iq = 0,**kwargs):
+
+    default_kw = {}
+    for key in default_kwargs().keys():
+        if (key not in kwargs):
+            if (default_kwargs()[key] !=None):
+                default_kw[key] = default_kwargs()[key]
+
+        else:
+            default_kw[key] = kwargs[key]
+
+    
+    x=kwargs['x']
+
+    if(x == None):
+        x=np.linspace(0,1,len(g[ibnd,jbnd,0,:,0]))
+
+    for data in (g[ibnd,jbnd,:,:,iq]):  
+        plt.plot(x,data, color=kwargs['color'], **default_kw)
+
 
 if __name__=="__main__":
     
