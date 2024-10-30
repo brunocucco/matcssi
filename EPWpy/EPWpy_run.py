@@ -40,13 +40,13 @@ class py_run:
     def run_scf(self,folder='./scf',name='scf'):
         """ Run scf calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+            self.util='pw.x '+str(self.proc_set)+' -in '
  
         self.dir=folder 
         self.filein=name+'.in'
@@ -57,14 +57,13 @@ class py_run:
     def run_nscf(self,folder='./nscf',name='nscf'):
         """ Run nscf calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
- 
+            self.util='pw.x '+str(self.proc_set)+' -in '
         namein = name+'.in'
         nameout = name+'.out'
         self.dir=folder 
@@ -76,13 +75,13 @@ class py_run:
     def run_bs(self,folder='./bs',name='bs'):
         """ Run bandstructure calculation
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='pw.x -nk '+str(self.proc_set)+' -in '
+            self.util='pw.x '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -93,13 +92,13 @@ class py_run:
         """ 
         Runner for phonon 
         """
-        if (self.proc_set != None):
+        if (self.proc_set == None):
             nt,nk=self.set_processors(self.procs)
             nt=int(nt)
             nk=int(nk)
             self.util='ph.x -pd .true. -nk '+str(nk)+' -nt '+str(nt)+' -in '
         else:
-            self.util='ph.x -pd .true. -nk '+str(self.proc_set)+' -in '
+            self.util='ph.x '+str(self.proc_set)+' -in '
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
@@ -311,10 +310,8 @@ class py_run:
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running phonon selfenenergy calculation")
         p1 = self.runner()
             
-       ################  
     @decorated_progress
     def run_wannier(self,folder='./wannier',name='win'):
         """ 
@@ -343,7 +340,7 @@ class py_run:
         """ 
         Runner for pw2BGW 
         """
-        self.dir=folder 
+        self.dir = folder 
  
         if(name !=None):
             pw2bgw=name
@@ -351,12 +348,13 @@ class py_run:
             pw2bgw=self.prefix
         self.filein=pw2bgw+'.pw2bgw'
         self.fileout=pw2bgw+'.out'
-        self.util='pw2bgw.x -in'
+        self.util='pw2bgw.x -pd .true. -in'
         self.runner()
 
+    @decorated_progress 
     def run_epsilon(self,folder=' ',name=None, flavor='cplx'):
 
-        os.chdir(folder)
+        self.dir = folder
         if(name !=None):
             eps_file=name
         else:
@@ -366,9 +364,10 @@ class py_run:
         self.fileout=eps_file+'.out'
         self.util='epsilon.'+str(flavor)+'.x -in'
         self.runner()
- 
+
+    @decorated_progress
     def run_sigma(self,folder=' ',name=None,flavor='cplx'):
-        os.chdir(folder)
+        self.dir = folder
 
         if(name !=None):
             eps_file=name
@@ -379,19 +378,65 @@ class py_run:
         self.util='sigma.'+str(flavor)+'.x -in'
         self.runner()
 
+    @decorated_progress
+    def run_sig2wan(self,folder=' ',name=None):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='sig2wan'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='sig2wan.x -in'
+        self.runner()
+
+    @decorated_progress
+    def run_kernel(self,folder=' ',name=None,flavor='cplx'):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='kernel'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='kernel.'+str(flavor)+'.x -in'
+        self.runner()
+
+    @decorated_progress
+    def run_absorption(self,folder=' ',name=None,flavor='cplx'):
+        self.dir = folder
+
+        if(name !=None):
+            eps_file=name
+        else:
+            eps_file='absorption'
+        self.filein=eps_file+'.inp'
+        self.fileout=eps_file+'.out'
+        self.util='absorption.'+str(flavor)+'.x -in'
+        self.runner()
+
+
 #    @decorated_progress
     def runner(self):
         """ 
         Main runner 
         """
         os.chdir(self.dir)
-
         cmd = None
+
         if self.env:
             cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 
+        if (self.verbosity > 1):
+            print('running: ',cmd)
+
+        if (self.verbosity > 2):
+            cmd +=f'{cmd}| tail -f {self.fileout}' 
+ 
         p1=sp.Popen(cmd, shell=True)
 
         if (self.env == 'serial'):

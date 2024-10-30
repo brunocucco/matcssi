@@ -18,10 +18,10 @@ def test_nscf():
     system = 'nscf' 
     try:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun', system = 'nscf')
+            env='mpirun', system = 'nscf')
     except:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            env='mpirun --allow-run-as-root')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},

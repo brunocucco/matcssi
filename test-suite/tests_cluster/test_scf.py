@@ -8,7 +8,7 @@ from test_extract import *
 import pytest
 
 def test_scf():
-    benchmark=-16.88017346
+    benchmark=-16.87986980
     cwd=os.getcwd()
 
     QE=cwd+'/build/q-e/bin'

@@ -12,10 +12,9 @@ def test_epw():
     benchmark = 66807.8920# 34652.30946664826 
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
     system = 'epw'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-        code=QE,env='mpirun -np 4', system='epw')
+        env='mpirun -np 4', system='epw')
 
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]},
