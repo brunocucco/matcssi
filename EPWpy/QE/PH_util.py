@@ -21,7 +21,7 @@ class PH_properties:
     @property
     def eps_ph(self):
         """
-        Returns dielectric matrix from DFPT
+        Returns high-frequency dielectric matrix from DFPT
         """
         dielectric=get_dielectric_matrix(self.file)
         return(dielectric)
@@ -32,6 +32,12 @@ class PH_properties:
         Returns q-points for Ph calculation
         """
         return(get_qpoints(self.file))
+    @property
+    def gkk(self):
+        """
+        Returns electron-phonon matrix as g(ibnd,jbnd,imode,ik,iq)
+        """
+        return(get_gkk(self.file))
 
 def get_dielectric_matrix(ph_file):        
     T = 0
@@ -79,6 +85,62 @@ def get_qpoints(ph_file):
     return(ph_qpoints)
     
 
+def get_gkk(ph_file):
 
+    nq = []  
+    nk = []
+    q_arr = []
+    k_arr = []
+    g_mat = []
+    band1=[]
+    band2=[]
+    mode = []
+    kk = []
+    qq = []
+    t = 0
+    iq = 0
+    ik = 0
+    with open(ph_file, 'r') as f:
+        for line in f:
+        
+            if ('q coord' in line):
+                Arr = line.split()[2:]
+                t = 1
+                if (Arr in q_arr):
+                    pass
+                else:
+                    q_arr.append(Arr)
+                    iq +=1
+            if ('k coord' in line):
+                Arr = line.split()[2:]
+                if (Arr in k_arr):
+                    pass
+                else:
+                    k_arr.append(Arr)
+                    ik +=1
+            t = t*2
+            if ((t > 16) & ('-----------' in line)):
+                t = 0
 
- 
+            if (t > 16):
+                kk.append(ik)
+                qq.append(iq)
+                band1.append(int(line.split()[0]))
+                band2.append(int(line.split()[1]))
+                mode.append(int(line.split()[2]))
+                g_mat.append(float(line.split()[-1]))                
+    f.close()
+    g = np.zeros((max(band1),max(band2),max(mode),len(k_arr),len(q_arr)),dtype = float)
+    t = 0
+    for i in range(len(g_mat)):
+        g[band1[i]-1,band2[i]-1,mode[i]-1,kk[i]-1,qq[i]-1] = g_mat[i]
+
+    return(g)
+
+if __name__=="__main__":
+
+    GKK = get_gkk('notebooks_basic/si/ph/ph_g.out')
+    for i in range(4):
+        for j in range(4):
+            for k in range(6):
+                print(GKK[i,j,k,0,0])

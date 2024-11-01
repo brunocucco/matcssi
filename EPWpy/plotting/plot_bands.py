@@ -40,15 +40,16 @@ def default_for_kwargs():
                     'figsize':(5.0,5.0),
                     'fname':'plot',
                     'format':'pdf',
-                    'fontsize':16}
+                    'fontsize':16,
+                    'first': True}
     return(default_kwargs)
 
 
 def set_plots(func):
 
     def inner(*args,**kwargs):
-        
-        
+
+
 
         for key in default_for_kwargs().keys():
             if (key not in kwargs.keys()):
@@ -62,26 +63,26 @@ def set_plots(func):
                 rc('text',usetex=True)
                 rc('font',family='serif')
                 mpl.rcParams['axes.linewidth'] = 1.5
-                rcParams.update({'figure.autolayout': True}) 
+                rcParams.update({'figure.autolayout': True})
                 font = 16
-             
 
-        fig = plt.figure(figsize=kwargs['figsize'])
-        
+        if (kwargs['first'] == True):
+            fig = plt.figure(figsize=kwargs['figsize'])
+
         if (kwargs['grid'] == True):
             plt.grid()
 
         if ('xlabel' not in kwargs.keys()):
-            plt.xlabel('Wavevector', fontsize = font)        
+            plt.xlabel('Wavevector', fontsize = font)
         else:
-            plt.xlabel(kwargs['xlabel'], fontsize = font) 
+            plt.xlabel(kwargs['xlabel'], fontsize = font)
 
         if ('ylabel' not in kwargs.keys()):
-            plt.ylabel('$E$ [eV]',fontsize=font)        
+            plt.ylabel('$E$ [eV]',fontsize=font)
         else:
             plt.ylabel(kwargs['ylabel'], fontsize = font)
 
-        if ('xticks' not in kwargs.keys()): 
+        if ('xticks' not in kwargs.keys()):
             plt.xticks(fontsize = font)
         else:
             if('xtick_pos' not in kwargs.keys()):
@@ -102,28 +103,28 @@ def set_plots(func):
 
         if ('color' not in kwargs.keys()):
             kwargs['color'] = 'k'
-        
+
         else:
             if(kwargs['color'] == 'EPWpy'):
                 print(color_pallette()['asparagus'])
                 kwargs['color'] = color_pallette()['asparagus']
- 
+
         if ('color_c' not in kwargs.keys()):
             kwargs['color_c'] = 'k'
-        
+
         else:
             if(kwargs['color_c'] == 'EPWpy'):
                 print(color_pallette()['asparagus'])
                 kwargs['color_c'] = color_pallette()['asparagus']
-            
+
         if ('color_v' not in kwargs.keys()):
             kwargs['color_v'] = 'k'
-        
+
         else:
             if(kwargs['color_v'] == 'EPWpy'):
                 kwargs['color_v'] = color_pallette()['bole']
-             
-        if ('x' not in kwargs.keys()):            
+
+        if ('x' not in kwargs.keys()):
             kwargs['x']=None
 
         func(*args,**kwargs)
@@ -133,10 +134,10 @@ def set_plots(func):
 
         filename = kwargs['fname']
         frmt = kwargs['format']
- 
-        plt.savefig(f'{filename}.{frmt}',dpi=200,format=kwargs['format'])
-    plt.show()
-    plt.close()    
+
+        #plt.savefig(f'{filename}.{frmt}',dpi=200,format=kwargs['format'])
+    #plt.show()
+    #plt.close()
     return inner
 
 
@@ -148,20 +149,20 @@ def plot_band_eig(fname):
         AA=[]
         KK=[]
         for line in f:
-            if(len(line.split())>1):    
+            if(len(line.split())>1):
 
                 if((len(line.split())>3) & (line.split()[0] !='k') & (line.split()[0] !='&plot')):
                     for i in range(len(line.split())):
-                        try: 
+                        try:
                             AA.append(float(line.split()[i]))
                         except ValueError:
                             continue
 
                 elif(((len(line.split())==3) | (line.split()[0]=='k')) & (len(AA)>0)):
-                    Band.append(AA)    
+                    Band.append(AA)
                     AA=[]
                     KK=[]
-            
+
     Band=np.array(Band)
     return(Band)
 
@@ -181,18 +182,18 @@ def plot_band_scf(fname):
 
                 if((L[0]=='Writing')&(L[2]=='to')):
                     dec=1000
-            if((len(line.split())>1) & (dec==0)):    
+            if((len(line.split())>1) & (dec==0)):
 
                 if(line.split()[0] !='k'):
 
                     for i in range(len(line.split())):
-                        try: 
+                        try:
                             AA.append(float(line.split()[i]))
                         except ValueError:
                             continue
 
                 elif((line.split()[0]=='k') & (len(AA)>0)):
-                    Band.append(AA)    
+                    Band.append(AA)
                     AA=[]
                     KK=[]
             L=line.split()
@@ -208,7 +209,7 @@ def plot_band_scf(fname):
 @set_plots
 def plot_xy(*args,**kwargs):
     """
-    plotting function for a general xy 
+    plotting function for a general xy
     """
 
     for key in default_kwargs().keys():
@@ -219,17 +220,17 @@ def plot_xy(*args,**kwargs):
         else:
             default_kw[key] = kwargs[key]
 
- 
+
     x=args[0]
     y=args[1]
-      
+
     for i in range(len(Band[0,:])):
-  
+
             plt.plot(x,Band[:,i],color=kwargs['color'],**default_kw)
 
 @set_plots
 def plot_band_prod(*args,**kwargs):
-    
+
     Band=args[0]
     ef0=kwargs['ef0']
     x=kwargs['x']
@@ -256,15 +257,15 @@ def plot_band_prod(*args,**kwargs):
 
     if(x == None):
         x=np.linspace(0,1,len(Band[:,0]))
-    
+
     for i in range(len(Band[0,:])):
-      
+
         for j in range(len(Band[:,i])):
             if((Band[j,i]-ef0>=val) and (Band[j,i]<ef0)):
                val=Band[j,i]-ef0
                val_k=x[j]
                val_b=i
-               con_b2=j 
+               con_b2=j
             if((Band[j,i]-ef0<=con) and (Band[j,i]>ef0)):
                con=Band[j,i]-ef0
                con_k=x[j]
@@ -272,14 +273,14 @@ def plot_band_prod(*args,**kwargs):
     for i in range(len(Band[0,:])):
         if(i>val_b):
 
-            plt.plot(x,Band[:,i]-ef0,color=kwargs['color_c'],**default_kw)
-        else:    
+            l1 = plt.plot(x,Band[:,i]-ef0,color=kwargs['color_c'],**default_kw)
+        else:
 
-            plt.plot(x,Band[:,i]-ef0,color=kwargs['color_v'],**default_kw)
-    
+            l1 = plt.plot(x,Band[:,i]-ef0,color=kwargs['color_v'],**default_kw)
+
     if (kwargs['draw_arrow'] == True):
         plt.scatter(con_k,con,color='r',s=100.0)
-        plt.scatter(val_k,val,color='black',s=100.0)    
+        plt.scatter(val_k,val,color='black',s=100.0)
         plt.arrow(val_k,val,(con_k-val_k),(con-val),width=0.01,length_includes_head=True,head_width=0.1)
 
 @set_plots
@@ -289,11 +290,11 @@ def plot_band_freq(*args,**kwargs):
 
     if(x == None):
         x=np.linspace(0,1,len(Band[:,0]))
-      
+
     for i in range(len(Band[0,:])):
-  
+
             plt.plot(x,Band[:,i],color=kwargs['color'])
-    
+
 def read_exp(file):
     EXP=[]
     with open (file,'r') as f:
@@ -305,7 +306,7 @@ def read_exp(file):
                 except ValueError:
                     EXP_temp.append(1e-3)
                     print('nothing')
-            if(len(EXP_temp)>0):             
+            if(len(EXP_temp)>0):
                EXP.append(EXP_temp)
     f.close()
 
