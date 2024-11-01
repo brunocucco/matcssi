@@ -24,10 +24,13 @@
  ==*------------------------------=========+++++++++++++++++++++++========++-+##          
  =+++++++++++*******++++++++++++++++========------------------==========+++++++-          
                                                                                                        
- EPWpy v1.0 is an open-source community code to wrap EPW code which is used for ab initio calculations 
- of electron-phonon interactions using Density-Functional Perturbation Theory and Maximally Localized Wannier 
- Functions.
- EPWpy is distributed as an open-source software with three clause BSD license
+ EPWpy v1.0 is an open-source software package that serves as a wrapper for the EPW code, 
+ enabling ab initio calculations of electron-phonon interactions based on Density-Functional 
+ Perturbation Theory (DFPT) and Maximally Localized Wannier Functions (MLWFs).
+ EPWpy is released under the permissive three-clause BSD license and is copyrighted to 
+ the EPWpy Collaboration, 2024. The EPWpy Collaboration team includes Dr. Sabyasachi Tiwari (University of Texas at Austin), 
+ Prof. Samuel Poncé (Université Catholique de Louvain), Prof. Roxana Margine (State University of New York at Binghamton), 
+ Prof. Emmanouil Kioupakis (University of Michigan), and Prof. Feliciano Giustino (University of Texas at Austin).
  For calculations performed using EPWpy please cite: 
       H. Lee, S. Ponc\'e, K. Bushick, S. Hajinazar, J. Lafuente-Bartolome, J. Leveillee, 
       C. Lian, J.-M. Lihm, F. Macheda, H. Mori, H. Paudyal, W. H. Sio, S. Tiwari, M. Zacharias, 

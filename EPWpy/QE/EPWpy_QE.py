@@ -121,7 +121,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.write_ph(name=name)
         self.ph_file = name
         self.save_PH()
-        
         self.set_home()
 
     def nscf(self,control={},
@@ -317,7 +316,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         """
         Saves PW  state
         """
-        self.save=Save_state(' ',' ')
         dict1={'system':self.pw_system,
               'kpoints':self.pw_kpoints,
               'control':self.pw_control,
@@ -361,7 +359,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         """
         Saves PW  state
         """
-        self.save=Save_state(' ',' ')
         dict1={'epw_data':self.epw_params,
                'refresh': '.true.'}
         self._save_json('epw_save',dict1)#self.pw_system) 
@@ -370,13 +367,13 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         """
         Saves PH  state
         """
-        self.save=Save_state(' ',' ')
-        dict1={'ph_params':ph_params}
+        dict1={'ph_params':self.ph_params}
         self._save_json(self.ph_file+'_save',dict1)#self.pw_system) 
 
 
     def _save_json(self,folder,data):
 
+        self.save=Save_state(' ',' ')
         self.save.folder = folder
         self.save.data = data
         self.save.save_state()
@@ -401,6 +398,9 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
             if('epw_params' in dict1.keys()):
                 self.epw_file = file.split('_')[0]                         
 
+            if('epwpy_params' in dict1.keys()):
+                self._get_folds(dict1)                        
+            
         print(self.nscf_file,self.ph_file)
 
     def read_PW(self):
@@ -432,3 +432,23 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.save.folder = folder
         return(self.save.read_state())
 
+    def _get_folds(self,dict1):
+        """ Gets the folders for various calculations """
+        self.state = dict1 
+        self.scf_fold = dict1['scf_fold']
+
+        try:
+            self.nscf_fold = dict1['nscf_fold']
+        except KeyError:
+            pass
+
+        try:
+            self.ph_fold = dict1['ph_fold']
+        except KeyError:
+            pass
+
+        try:
+            self.epw_fold = dict1['epw_fold']
+        except KeyError:
+            pass
+         
