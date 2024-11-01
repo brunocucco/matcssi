@@ -115,6 +115,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.Run = py_run(1,self.env,self.code)
         self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])      
         self.verbosity = 1
+        self.state = {'epwpy_params':None}
 
     def epwpy_logo(self):
         """
@@ -122,7 +123,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         """
         plot_logo()
        
-    def prepare(self, procs, type_run = 'scf', name = None, 
+    def prepare(self, procs = 1, type_run = 'scf', name = None, 
                 infile = None, transfer_file = []):
         """ 
         This function prepares various runs for EPWpy 
@@ -139,15 +140,18 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             name = type_run
 
         self.prep=py_prepare(self.prefix,self.pseudo,self.transfer_file)
+        self.set_folds(name,type_run,self.prep)
+        self.set_work()
+        self._save_json('epwpy_save',self.state)#self.pw_system) 
+        self.set_home()
+
         if(type_run=='scf'):
             self.set_work()
-            self.scf_fold = name
             self.prep.prepare_scf(name, infile)
             self.set_home()
 
         elif(type_run=='nscf'):
             self.set_work()
-            self.nscf_fold = name
             self.prep.prepare_nscf(name, infile)
             self.set_home()	
 
@@ -158,12 +162,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         elif(type_run=='ph'):
             self.set_work()
-            self.ph_fold = name
             self.prep.prepare_ph(name, infile)
             self.set_home()
 
         elif(type_run=='epw1'):
             self.set_work()
+            
             if (name == 'epw1'):
                 name = 'epw'
                 self.epw_fold = name
@@ -218,12 +222,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             
         elif(type_run=='matdyn'):
             self.set_work()
-            self.prep.prepare_matdyn()
+            self.prep.prepare_matdyn(name = self.ph_fold)
             self.set_home()
             
         elif(type_run=='phdos'):
             self.set_work()
-            self.prep.prepare_phdos()
+            self.prep.prepare_phdos(name = self.ph_fold)
             self.set_home()
             
         elif(type_run=='nscf_tetra'):
@@ -288,39 +292,37 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         if(type_run=='scf'):
             self.set_work()
-            self.run_QE.run_scf(name = infile)
+            self.run_QE.run_scf(name = infile, folder = self.scf_fold)
             self.set_home()
 
         elif(type_run=='nscf'):
             self.set_work()
-            self.run_QE.run_nscf(name = infile)
+            self.run_QE.run_nscf(name = infile, folder = self.nscf_fold)
             self.set_home()	
 
         elif(type_run=='bs'):
             self.set_work()
-            self.run_QE.run_bs(name = infile)
+            self.run_QE.run_bs(name = infile, folder = self.bs_fold)
             self.set_home()	
 
         elif(type_run=='ph'):
             self.set_work()
-            self.run_QE.run_ph(name = infile)
+            self.run_QE.run_ph(name = infile, folder = self.ph_fold)
             self.set_home()
 
         elif(type_run=='epw1'):
             self.set_work()
-            os.chdir('./epw')
-            self.set_work()
-            self.run_QE.run_epw1(name = infile)
+            self.run_QE.run_epw1(name = infile, folder = self.epw_fold)
             self.set_home()
 
         elif(type_run=='epw2'):
             self.set_work()
-            self.run_QE.run_epw2(name = infile)
+            self.run_QE.run_epw2(name = infile, folder = self.epw_fold)
             self.set_home()
 
         elif(type_run=='epw3'):
             self.set_work()
-            self.run_QE.run_epw3(name = infile)
+            self.run_QE.run_epw3(name = infile, folder = self.epw_fold)
             self.set_home()
 
         elif(type_run=='q2r'):

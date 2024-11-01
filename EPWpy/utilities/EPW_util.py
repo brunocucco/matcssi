@@ -1,6 +1,39 @@
 """ For epw related utilities """
 import numpy as np
 
+class EPW_properties:
+    """
+    This class comprises of EPW properties
+    attributes\n
+    ..dtau :: polaron displacement\n
+    ..gkk :: electron-phonon matrix
+    """
+    def __init__(self, file: str, 
+                       energy_range: float = None
+                        ):
+        self.file = file
+        self.energy_range = energy_range
+    
+    @property
+    def dtau(self):
+        """
+        Returns polaron displacement
+        """
+        return(read_dtau(self.file))
+
+    @property
+    def psir_plrn(self):
+        """
+        Returns polaron wavefunction
+        """
+        return(read_psir_plrn(self.file))
+    @property
+    def gkk(self):
+        """
+        Returns electron-phonon matrix as g(ibnd,jbnd,imode,ik,iq)
+        """
+        return(get_gkk(self.file))
+
 
 def get_connections(x,y,z):
 
@@ -237,6 +270,55 @@ def read_gkk(filn, nbnd, nq, nk, nmode):
     f.close()
     return(G)
 
+def get_gkk(epw_file):
+
+    nq = []  
+    nk = []
+    q_arr = []
+    k_arr = []
+    g_mat = []
+    band1=[]
+    band2=[]
+    mode = []
+    kk = []
+    qq = []
+    t = 0
+    iq = 0
+    ik = 0
+    with open(epw_file, 'r') as f:
+        for line in f:
+        
+            if ('iq' in line):
+                Arr = line.split()[2:]
+                t = 1
+                if (Arr in q_arr):
+                    pass
+                else:
+                    q_arr.append(Arr)
+                    iq +=1
+            if ('ik' in line):
+                Arr = line.split()[2:]
+                if (Arr in k_arr):
+                    pass
+                else:
+                    k_arr.append(Arr)
+                    ik +=1
+            t = t*2
+            if ((t > 16) & ('-----------' in line)):
+                t = 0
+
+            if (t > 16):
+                kk.append(ik)
+                qq.append(iq)
+                band1.append(int(line.split()[0]))
+                band2.append(int(line.split()[1]))
+                mode.append(int(line.split()[2]))
+                g_mat.append(float(line.split()[-1]))                
+    f.close()
+
+    g = read_gkk(epw_file, max(band1),len(q_arr),len(k_arr),max(mode))
+    return(g)
+
 
 def read_ibndmin(file):
     """ Reads the minimum bands used"""
@@ -266,13 +348,13 @@ def read_grr(filn, nbnd, nq, nmode):
 
 
 if __name__=="__main__":
-    from plot_g import *
+    #from plot_g import *
     import matplotlib.pyplot as plt
 
-    G=read_gkk('epw.out',8,199,1,9)
-    print(G)
-    plot_gkk(4,4,G[:,:,:,0,:])
-    plt.show()
+    G=get_gkk('notebooks_basic/si/epw/epw1.out')
+    print(np.shape(G))
+    #plot_gkk(4,4,G[:,:,:,0,:])
+    #plt.show()
     
 
  #   print(np.shape(G))
