@@ -173,12 +173,7 @@ class py_run:
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epsilon_Gaus.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
+        self.runner()
 
     @decorated_progress
     def run_nscf_tetra(self,folder='./nscf_tetra',name='nscf'):

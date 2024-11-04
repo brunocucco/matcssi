@@ -208,12 +208,12 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.q2r_file = name
         self.set_home()
 
-    def zg(self,zg={},name='zg'):
+    def zg(self,zg={},azg={},name='zg'):
         """ 
         zg calculation preparation 
         """
         self.set_work()
-        self.set_zg(zg)
+        self.set_zg(zg,azg)
         self.write_zg(name=name)
         self.zg_file = name
         self.set_home()
@@ -401,7 +401,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
             if('epwpy_params' in dict1.keys()):
                 self._get_folds(dict1)                        
             
-        print(self.nscf_file,self.ph_file)
+ #       print(self.nscf_file,self.ph_file)
 
     def read_PW(self):
         """
