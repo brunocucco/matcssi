@@ -257,6 +257,9 @@ class set_QE:
 
         if ('transport_calc' in epwin.keys()):
             self._set_epw_transport(epwin)
+            
+        if ('supercond_calc' in epwin.keys()):
+            self._set_epw_supercond(epwin)
 
         if ('optics_calc' in epwin.keys()):
             self._set_epw_optics(epwin)
@@ -414,6 +417,23 @@ class set_QE:
         os.system(f'rm -r ./epw/restart.fmt ')            
         self.epw_params['reset_transport'] = None
 
+    def _clean_supercond(self):
+        """
+        Clean superconductivity 
+        """        
+        os.system(f'rm -r ./epw/{self.prefix}.a2f ')            
+        os.system(f'rm -r ./epw/{self.prefix}.ephmat ')            
+        os.system(f'rm -r ./epw/restart.fmt ')                   
+        self.epw_params['clean_supercond'] = None
+
+    def _reset_supercond(self):
+        """
+        remove restart superconductivity
+        """
+        os.system(f'rm -r ./epw/restart.fmt ')
+        os.system(f'rm -r ./epw/{self.prefix}.a2f ')
+        self.epw_params['reset_supercond'] = None
+
     @decorated_warning_transport
     def _set_epw_transport(self,epwin):
         """
@@ -440,6 +460,66 @@ class set_QE:
             self.epw_params['ncarrier'] = epwin['ncarrier']
             
         self.epw_params['transport_calc'] = None
+
+    #@decorated_warning_supercond
+    def _set_epw_supercond(self,epwin, temps=None, nstemp=1):
+        """
+        sets parameters for a superconductivity calculation
+
+        Parameters:
+        - temps: list of temperatures or two boundary values [min, max]
+        - nstemp: number of temperature points
+        """
+        # Handle the temps parameter based on the input
+        if temps is None:
+            temps = [300.0]
+            nstemp = 1
+        elif len(temps) == 2 and temps[0] < temps[1] and nstemp > 2:
+            # Create an evenly spaced grid from temps[0] to temps[1] with nstemp points
+            temps = np.linspace(temps[0], temps[1], nstemp).tolist()
+        elif len(temps) > 50:
+            raise ValueError("No more than 50 temperatures can be provided in temps.")
+
+        self.epw_params.update({'ephwrite':'.true.',
+                                'mp_mesh_k': '.true.', 
+                                'eliashberg':'.true.',
+                                'lifc':'.false.',
+                                'liso':'.true.',
+                                'laniso':'.false.',
+                                'limag':'.true.',
+                                'lpade':'.false.',
+                                'lacon':'.false.',
+                                'lreal':'.false.',
+                                'fbw': '.false.',
+                                'muchem': '.false.',
+                                'gridsamp': 0, 
+                                'fila2f': None,
+                                'nqstep': 500,
+                                'iverbosity': 2,  
+                                'degaussw':0.05,
+                                'degaussq':0.5,
+                                'eps_acoustic': 5.0,
+                                'fsthick':0.4,
+                                'wscut': 0.5,
+                                'muc':0.1,
+                                'icoulomb':0,
+                                'nsiter':500,
+                                'broyden_beta': -0.7,
+                                'conv_thr_iaxis':'1.0d-4',
+                                'icoulomb':0,
+                                'nstemp': nstemp,
+                                'temps': temps})
+
+
+        if (epwin['supercond_calc'] == 'laniso'):
+            self.epw_params.update({'liso':'.false.'})
+
+        #elif(epwin['supercond_calc'] == 'hole'):
+        #    self.epw_params.update({'ncarrier':'-1E13'})
+
+        #elif(epwin['supercond_calc'] == 'intrinsic'):
+        #    self.epw_params.update({'int_mob':'.true.'})            
+        self.epw_params['supercond_calc'] = None
 
     @decorated_warning_pw
     def _set_from_pw(self, epwin):

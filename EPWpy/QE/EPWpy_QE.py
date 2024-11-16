@@ -184,7 +184,7 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         except FileNotFoundError: 
             print(f'PW PH files not found')
 
-        if((name =='epw1') or (name =='fbw') or (name =='fbw_mu')):
+        if(name =='epw1'):
             self.epw_restart = False
         else:
             self.epw_restart = True
@@ -308,11 +308,6 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.write_dos(dos=dos, name=name)
         self.set_home()
         
-    def pdos(self,pdos={},name='pdos'):
-        self.set_work()
-        self.write_pdos(pdos=pdos, name=name)
-        self.set_home()
-
     def save_PW(self):
         """
         Saves PW  state

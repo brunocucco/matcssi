@@ -6,10 +6,8 @@ pw_control={'calculation': '\'scf\'','verbosity':'\'low\'',
    'pseudo_dir':'\'./\'','prefix':'\'si\''}
 
 pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2,'ntyp': 1,
-                   'ecutwfc':None,'ecutrho':None,
+                   'ecutwfc': None,'ecutrho': None,
                    'occupations':None, 'smearing':None, 'degauss':None}
-
-
 
 pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 pw_ions={'ion_dynamics':'\'bfgs\''}
@@ -18,7 +16,7 @@ pw_bands={'prefix':'\'si\'',
                   'outdir':pw_control['outdir'],
                    'filband': '\'bands.dat\'',
                    'lsym': '.false.'}
-nscf_supercond={'prefix':'\'si\'',
+nscf_supercond={'prefix':None,
             'outdir':pw_control['outdir'],
             'filband': '\'bands.dat\''}
 

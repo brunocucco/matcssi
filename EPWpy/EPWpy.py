@@ -89,7 +89,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
     ..env -> type (str) :: Environment for run utility e.g., mpirun, ibrun etc
     **
     """    
-    def __init__(self,type_input = None,system='si',code=None,env='mpirun'):
+    def __init__(self,type_input = None,system=None,code=None,env='mpirun'):
         """ 
         The EPWpy is a utility that wraps EPW 
         """
@@ -221,11 +221,6 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.prep.prepare_matdyn()
             self.set_home()
             
-        elif(type_run=='phdos'):
-            self.set_work()
-            self.prep.prepare_phdos()
-            self.set_home()
-            
         elif(type_run=='nscf_tetra'):
             self.set_work()
             self.prep.prepare_nscf_tetra()
@@ -241,30 +236,30 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.prep.prepare_pdos()
             self.set_home()
             
-        elif(type_run=='fbw'):
-            self.set_work()
-            self.prep.prepare_fbw()
-            self.set_home()
+        #elif(type_run=='fbw'):
+        #    self.set_work()
+        #    self.prep.prepare_fbw()
+        #    self.set_home()
             
-        elif(type_run=='fbw_mu'):
-            self.set_work()
-            self.prep.prepare_fbw_mu()
-            self.set_home()
+        #elif(type_run=='fbw_mu'):
+        #    self.set_work()
+        #    self.prep.prepare_fbw_mu()
+        #    self.set_home()
             
-        elif(type_run=='nesting'):
-            self.set_work()
-            self.prep.prepare_nesting()
-            self.set_home()
+        #elif(type_run=='nesting'):
+        #    self.set_work()
+        #    self.prep.prepare_nesting()
+        #    self.set_home()
             
-        elif(type_run=='phselfen'):
-            self.set_work()
-            self.prep.prepare_phselfen()
-            self.set_home()
+        #elif(type_run=='phselfen'):
+        #    self.set_work()
+        #    self.prep.prepare_phselfen()
+        #    self.set_home()
             
-        elif(type_run=='epw_outerbands'):
-            self.set_work()
-            self.prep.prepare_outerbands()
-            self.set_home()
+        #elif(type_run=='epw_outerbands'):
+        #    self.set_work()
+        #    self.prep.prepare_outerbands()
+        #    self.set_home()
 
     def run(self,procs, type_run = 'scf', infile = None , name = None, 
                 parallelization = None, flow_parallelization=[], flavor = 'cplx'):
@@ -368,35 +363,35 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.run_QE.run_dos(name = infile)
             self.set_home()
 
-        elif(type_run=='pdos'):
-            self.set_work()
-            self.run_QE.run_pdos(name = infile)
-            self.set_home()
+        #elif(type_run=='pdos'):
+        #    self.set_work()
+        #    self.run_QE.run_pdos(name = infile)
+        #    self.set_home()
 
-        elif(type_run=='fbw'):
-            self.set_work()
-            self.run_QE.run_fbw(name = infile)
-            self.set_home()
+        #elif(type_run=='fbw'):
+        #    self.set_work()
+        #    self.run_QE.run_fbw(name = infile)
+        #    self.set_home()
 
-        elif(type_run=='fbw_mu'):
-            self.set_work()
-            self.run_QE.run_fbw_mu(name = infile)
-            self.set_home()
+        #elif(type_run=='fbw_mu'):
+        #    self.set_work()
+        #    self.run_QE.run_fbw_mu(name = infile)
+        #    self.set_home()
 
-        elif(type_run=='nesting'):
-            self.set_work()
-            self.run_QE.run_nesting(name = infile)
-            self.set_home()
+        #elif(type_run=='nesting'):
+        #    self.set_work()
+        #    self.run_QE.run_nesting(name = infile)
+        #    self.set_home()
 
-        elif(type_run=='phselfen'):
-            self.set_work()
-            self.run_QE.run_phselfen(name = infile)
-            self.set_home()
+        #elif(type_run=='phselfen'):
+        #    self.set_work()
+        #    self.run_QE.run_phselfen(name = infile)
+        #    self.set_home()
 
-        elif(type_run=='epw_outerbands'):
-            self.set_work()
-            self.run_QE.run_epw_outerbands(name = infile)
-            self.set_home()
+        #elif(type_run=='epw_outerbands'):
+        #    self.set_work()
+        #    self.run_QE.run_epw_outerbands(name = infile)
+        #    self.set_home()
             
         elif(type_run=='wannier'):
             self.set_work()
@@ -450,5 +445,14 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_work()            
             #self.fm.transport_flow()
             self.transport_flow()
+            self.set_home()
+
+        elif(type_run == 'supercond'):
+            #self.fm = flow_manager(self)
+            self.flow_parallelization = flow_parallelization
+            if (len(self.flow_parallelization) == 0):
+                self.flow_parallelization=[None, None, None]
+            self.set_work()            
+            self.supercond_flow()
             self.set_home()
 

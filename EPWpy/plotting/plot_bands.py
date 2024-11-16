@@ -160,8 +160,8 @@ def plot_band_eig(fname):
 
                 elif(((len(line.split())==3) | (line.split()[0]=='k')) & (len(AA)>0)):
                     Band.append(AA)
-                    AA=[]
-                    KK=[]
+#                    AA=[]
+#                    KK=[]
 
     Band=np.array(Band)
     return(Band)

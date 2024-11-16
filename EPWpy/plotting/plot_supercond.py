@@ -8,22 +8,15 @@ import os
 from EPWpy.utilities.constants import CM2MEV
 
 def get_fermi(prefix):
-    pattern = "Fermi | highest"
-    with open(f"./{prefix}/scf/scf.out") as text_file:
-        for line in text_file:
-            if re.search(pattern, line):
-                print(line)
-                ef = None
-                for i in range(12, 15):  # Try slices 12, 13, and 14
-                    try:
-                        ef = float(line.split(' ')[i])
-                        break  # Exit the loop if successful
-                    except IndexError:
-                        pass  # Continue to the next slice if IndexError occurs
-                    except ValueError:
-                        ef = None  # Handle the case where the value cannot be converted to float
-                if ef is not None:
-                    return ef  # Return the value if successfully extracted
+    try:
+        ef = float(next(line for line in open(f"./{prefix}/scf/scf.out") if "Fermi energy" in line or "highest" in line).split()[-2])
+        return ef
+    except (FileNotFoundError, StopIteration):
+        print(f"Warning: Could not find 'Fermi energy' or 'highest' in ./{prefix}/scf/scf.out")
+        return None
+    except ValueError:
+        print("Warning: Failed to convert extracted value to float.")
+        return None
 
 def get_sym_points(prefix):
     points=[]
@@ -31,11 +24,41 @@ def get_sym_points(prefix):
         for line in text_file:
             if re.search("coordinate", line):
                 #get last entry and remove trailing \n at end
-                #print(line.split(' ')[-1].strip())
                 points.append(float(line.split(' ')[-1].strip()))
     return(points)
 
-def band_plot(prefix, xticks, ylim=(-15, 15), type_run='nscf_tetra'):
+def band_plot(prefix, xticks, ylim=(-15, 15)):
+    fig, bnd = plt.subplots(figsize=(4.5, 3))
+
+    # Load data from bands.dat.gnu
+    bandData = np.loadtxt(f'./{prefix.lower()}/bs/bands.dat.gnu')
+    k = np.unique(bandData[:, 0])
+    bands = np.reshape(bandData[:, 1], (-1, len(k)))
+    ef = get_fermi(prefix)
+
+    # Plot band structure
+    for band in range(len(bands)):
+        bnd.plot(k, bands[band, :] - ef, c='k', lw=0.8)
+
+    # Plot dotted line at Fermi energy
+    bnd.axhline(0, c='red', ls=':')
+
+    # Add the x and y-axis labels
+    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
+    bnd.set_xticks(get_sym_points(prefix), xticks)
+    bnd.grid(visible=True, axis='x')
+    bnd.set_xlim(0, k[-1])
+    bnd.set_ylim(ylim)
+    bnd.yaxis.set_minor_locator(ticker.AutoMinorLocator(2))
+
+    # Save figure to PDF
+    plt.savefig(f"./{prefix}_band.pdf")
+
+    # Show figure
+    plt.show()
+    plt.close()
+
+def bandos_plot(prefix, xticks, ylim=(-15, 15), type_run='nscf_tetra'):
     fig, (bnd, dos) = plt.subplots(1, 2, sharey=True, \
             gridspec_kw={'width_ratios':[4, 1]})
     #fig.subplots_adjust(wspace=0)
@@ -45,10 +68,7 @@ def band_plot(prefix, xticks, ylim=(-15, 15), type_run='nscf_tetra'):
     bandData = np.loadtxt(f'./{prefix.lower()}/bs/bands.dat.gnu')
     k = np.unique(bandData[:, 0])
     bands = np.reshape(bandData[:, 1], (-1, len(k)))
-    if type_run=='nscf':
-        dosData = np.loadtxt(f'./{prefix.lower()}/nscf/{prefix.lower()}.dos')
-    else:
-        dosData = np.loadtxt(f'./{prefix.lower()}/nscf_tetra/{prefix.lower()}.dos')
+    dosData = np.loadtxt(f'./{prefix.lower()}/nscf/{prefix.lower()}.dos')
     energy = dosData[:, 0]
     density = dosData[:, 1]
 
@@ -91,6 +111,7 @@ def band_plot(prefix, xticks, ylim=(-15, 15), type_run='nscf_tetra'):
     # Show figure
     plt.show()
     plt.close()
+
 
 def phonon_plot(prefix, xticks):
     fig, (phonon, dos) = plt.subplots(1, 2, sharey=True, \
@@ -144,7 +165,8 @@ def phonon_plot(prefix, xticks):
     # Show figure
     plt.show()
     plt.close()
-    
+
+
 ##### get the q-path for phonon selfenergy and nesting function plot
 def get_qpath(prefix, input_file=None, output_file=None, pattern=None):
     """
@@ -228,8 +250,10 @@ def extract_nesting(prefix, input_file=None, output_file=None, pattern=None):
         # Write the filtered lines with numbering
         for idx, value in enumerate(filtered_lines, start=1):
             outfile.write(f"{idx} {value}\n")
-            
+
+
 ### plot nesting function ####
+
 def nesting_plot(prefix, xticks, phononData=None, nestData=None):
     
     fig = plt.figure(figsize=(4.5, 3.0))
@@ -267,6 +291,7 @@ def nesting_plot(prefix, xticks, phononData=None, nestData=None):
     plt.close()
     
 ### plot lambda function ####
+
 def lambdaq_plot(prefix, xticks, phononData=None, temps=None):
     
     ## get the x-coordinates from phonon freq data
@@ -322,6 +347,7 @@ def lambdaq_plot(prefix, xticks, phononData=None, temps=None):
     plt.close()
     
  ##combined plot nesting and lamda_q
+
 
 def combined_plot(prefix, xticks, phononData=None, nestData=None, temps=None):
     """
@@ -412,6 +438,7 @@ def combined_plot(prefix, xticks, phononData=None, nestData=None, temps=None):
     plt.close()
     
 #### Isotropic gap (real and imaginary)
+
 def gap_iso_real_imag(prefix, home, temp=0.3, font=12):
     os.chdir(home)
     os.chdir(f'./{prefix}/epw')
@@ -455,6 +482,7 @@ def gap_iso_real_imag(prefix, home, temp=0.3, font=12):
     plt.show()
     
 #### Isotropic gap (Imaginary)
+
 def gap_iso_imag(prefix, home, temp=0.3, font=12):
     ##load data
     os.chdir(home)
@@ -476,9 +504,9 @@ def gap_iso_imag(prefix, home, temp=0.3, font=12):
     plt.tight_layout()
     plt.savefig(f"./{prefix}_iso_gap_imag.pdf")
     plt.show()
-    
-#### Isotropic gap (Imaginary, real and ) vs. temeprature
 
+
+#### Isotropic gap (Imaginary, real and ) vs. temeprature
 def gap_iso_real_imag_temp(prefix, home, tempmax, font=12):
     #dirctory
     #dir_list = os.listdir(f'./{prefix}/epw/')
@@ -592,6 +620,7 @@ def gap_iso_imag_temp(prefix, home, tempmax, font=12):
     plt.show()
     
  ### FBW gap
+
 def gap_iso_imag_fbw(prefix, home, tempmax, font=12):
     #dirctory
     os.chdir(home)
@@ -697,7 +726,7 @@ def gap_iso_fsr_and_fbw(prefix, home, tempmax, font=12):
     plt.savefig(f"./{prefix}_iso_FSR_FBW_gap_vs_Temp.pdf")
     plt.show()
 
-    
+
 def max_eig_temp(prefix, home, filename, nstemp = 21, font=12):
     os.chdir(home)
     #os.chdir(f'./{prefix}/epw')
@@ -767,6 +796,7 @@ def plot_lambda(prefix, home, font=12):
     plt.show()
     
 ### a2f plot ###
+
 def plot_a2f(prefix, home, nqsmear = 10, font=12):
     os.chdir(home)
     #dataset
@@ -847,6 +877,7 @@ def plot_lamda_aniso_iso(prefix, home, nqsmear=10, font=12):
 
     
 ##anisotropic gap
+
 def gap_conv_aniso_real_imag(prefix, home, temp=10, font=12, calc_type='fsr'):
     os.chdir(home)
     fig = plt.figure(figsize=(10.5, 4.0))
@@ -893,6 +924,7 @@ def gap_conv_aniso_real_imag(prefix, home, temp=10, font=12, calc_type='fsr'):
     plt.show()
 
 ##anisotropic gap
+
 def gap_conv_aniso_imag(prefix, home, calc_type='fsr', temp=10, font=12):
     os.chdir(home)
     fig = plt.figure(figsize=(4.5, 2.8))
@@ -923,6 +955,7 @@ def gap_conv_aniso_imag(prefix, home, calc_type='fsr', temp=10, font=12):
     plt.show()
     
 #### Gap vs. Temperature #####
+
 def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
     #directory path
     os.chdir(home)
@@ -973,7 +1006,8 @@ def gap_aniso_temp(prefix, home, calc_type='fsr', tempmax=30, font=12):
     plt.tight_layout()
     plt.savefig(f"./{prefix}_gap_aniso_vs_temp.pdf")
     plt.show()
-    
+
+
 def gap_aniso_fsr_fbw(prefix, home, tempmax=30, font=12):
     fig = plt.figure(figsize=(4.5, 2.8))
     ax1 = fig.add_subplot(111)
@@ -1010,7 +1044,8 @@ def gap_aniso_fsr_fbw(prefix, home, tempmax=30, font=12):
     plt.tight_layout()
     plt.savefig(f"./{prefix}_gap_aniso_fsr_fbw_vs_temp.pdf")
     plt.show()
-    
+
+
 def gap_aniso_outerwin(prefix, home, ylim=(0, 5), tempmax=30, muc=0.25, mu=0.429, font=12):
     fig = plt.figure(figsize=(5.0, 4.0))
     ax1 = fig.add_subplot(111)
@@ -1047,7 +1082,8 @@ def gap_aniso_outerwin(prefix, home, ylim=(0, 5), tempmax=30, muc=0.25, mu=0.429
     plt.tight_layout()
     plt.savefig(f"./{prefix}_gap_aniso_wo_vs_with_coul.pdf")
     plt.show()
-    
+
+
 def gap_aniso_fsr_fbw_mu_temp(prefix, home, tempmax=30, font=12):
     fig = plt.figure(figsize=(4.5, 3.0))
     ax1 = fig.add_subplot(111)
@@ -1089,6 +1125,7 @@ def gap_aniso_fsr_fbw_mu_temp(prefix, home, tempmax=30, font=12):
     plt.show()
     
 ## Quasiparticle DOS
+
 def plot_qpdos(prefix, home, filename ='epw1.out', temp=10, font=12):
     #directory path
     os.chdir(home)
