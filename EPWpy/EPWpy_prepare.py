@@ -153,11 +153,11 @@ class py_prepare(set_dir):
         for file in self.files:
             self.run(file,f' ./{name}') 
         self.run(f'{filename}',f'./{name}')
-        self.run('./scf/'+str(self.prefix)+'.save','./zg')
-        self.run('./ph/_ph0',f'./{name}')
-        self.run('./ph/*dyn*',f'./{name}')
-        self.run('./ph/*.fc',f'./{name}')
-        self.run('./scf/scf.in',f'./{name}')
+        self.run(f'./{self.scf_fold}/'+str(self.prefix)+'.save','./zg')
+        self.run(f'./{self.ph_fold}/_ph0',f'./{name}')
+        self.run(f'./{self.ph_fold}/*dyn*',f'./{name}')
+        self.run(f'./{self.ph_fold}/*.fc',f'./{name}')
+        self.run(f'./{self.scf_fold}/scf.in',f'./{name}')
 
     def prepare_eps(self, name = 'eps', filename = 'eps.in'):
         """ 
@@ -165,18 +165,18 @@ class py_prepare(set_dir):
         """
         self.makedir(name)
         self.run(f'{filename}',f'./{name}')
-        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
-        self.run('./nscf/*wfc*',f'./{name}')
+        self.run(f'./{self.nscf_fold}/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(f'./{self.nscf_fold}/*wfc*',f'./{name}')
  
     def prepare_epw1(self, name = 'epw', filename='epw1.in'):
         """ 
         Prepares epw1 coarse grid calculation 
         """
         self.makedir(name)
-        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(f'./{self.nscf_fold}/'+str(self.prefix)+'.save',f'./{name}')
         self.run(f'{filename}',f'./{name}')
-        self.run('./ph/_ph0',f' ./{name}')
-        self.run('./ph/'+str(self.prefix)+'.dyn*',f'./{name}')
+        self.run(f'./{self.ph_fold}/_ph0',f' ./{name}')
+        self.run(f'./{self.ph_fold}/'+str(self.prefix)+'.dyn*',f'./{name}')
         self.run_transfer(name)
         self.changedir(name)
         self.pp()
@@ -202,7 +202,7 @@ class py_prepare(set_dir):
         """
         self.makedir(name)
         self.run_transfer(name)
-        self.run('./nscf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(f'./{self.nscf_fold}/'+str(self.prefix)+'.save',f'./{name}')
         self.run(str(self.prefix)+'.win',f'./{name}')
         self.run(str(self.prefix)+'.pw2wan',f'./{name}')
 
@@ -218,17 +218,17 @@ class py_prepare(set_dir):
         self.makedir(name)
         self.run_transfer(name)
         self.run(f'{filename}',f'./{name}')
-        self.run('./scf/'+str(self.prefix)+'.save',f'./{name}')
+        self.run(f'./{self.scf_fold}/'+str(self.prefix)+'.save',f'./{name}')
 
     def prepare_post_epw(self, name, filename):
         """
         Prepares a post epw calculation outside epw folder
         """
         self.makedir(f'{name}')
-        self.link(f'../epw/{self.prefix}.ephmat',f'{name}')
-        self.run(f'./epw/*.fmt', '{name}')
-        self.run(f'./epw/{self.prefix}.a2f', f'{name}')
-        self.run(f'./epw/{self.prefix}.dos', f'{name}')
+        self.link(f'../{self.epw_fold}/{self.prefix}.ephmat',f'{name}')
+        self.run(f'./{self.epw_fold}/*.fmt', '{name}')
+        self.run(f'./{self.epw_fold}/{self.prefix}.a2f', f'{name}')
+        self.run(f'./{self.epw_fold}/{self.prefix}.dos', f'{name}')
         self.run(f'{filename}', f'{name}')        
 
     def prepare_post_epw2(self, name, filename):
@@ -236,10 +236,10 @@ class py_prepare(set_dir):
         Prepares a post epw calculation outside epw folder
         """
         self.makedir(f'{name}')
-        self.run(f'../epw/{self.prefix}.epmatwp',f'{name}')
-        self.run(f'./epw/*.fmt', '{name}')
-        self.run(f'./epw/{self.prefix}.ukk', f'{name}')
-        self.run(f'./ph/{self.prefix}._band.kpt', f'{name}')
+        self.run(f'../{self.epw_fold}/{self.prefix}.epmatwp',f'{name}')
+        self.run(f'./{self.epw_fold}/*.fmt', '{name}')
+        self.run(f'./{self.epw_fold}/{self.prefix}.ukk', f'{name}')
+        self.run(f'./{self.ph_fold}/{self.prefix}._band.kpt', f'{name}')
         self.run(f'{filename}', f'{name}')        
  
     def run_transfer(self, name):
