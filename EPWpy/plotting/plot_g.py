@@ -1,6 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from EPWpy.plotting.plot_bands import set_plots
+from EPWpy.plotting.default_params import *
 
 
 @set_plots
