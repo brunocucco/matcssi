@@ -173,13 +173,6 @@ class py_run:
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epsilon_Gaus.x -in'
-        if (self.env !='mpirun'):
-            p1=self.runner()
-
-        else:
-            self.env=str(self.env)+' -np '+str(self.procs)
-            p1=self.runner()
-            
     @decorated_progress
     def run_bands(self,folder='./bs',name='bands'):
         """ Runner for bands """
