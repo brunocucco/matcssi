@@ -95,10 +95,22 @@ class py_prepare(set_dir):
         """
         self.run(f'{filename}',f'./{name}')
 
-    def prepare_dos(self, name = 'nscf', filename = 'dos.in'):
+    def prepare_nscf2(self, name = 'nscf2', filename = 'nscf2.in'):
+        """
+        Prepares a nscf tetrahedra calculation
+        """ 
+        self.prepare_post_scf(name, filename)
+
+    def prepare_dos(self, name = 'nscf2', filename = 'dos.in'):
         """ 
         Prepares a dos calculation 
         """
+        self.run(f'{filename}',f'./{name}')
+
+    def prepare_plotband(self, name = 'epw', filename = 'plotband.in'):
+        """
+        Prepares a plotband input
+        """ 
         self.run(f'{filename}',f'./{name}')
                       
     #def prepare_fbw(self, name = 'fbw', filename = 'fbw.in'):

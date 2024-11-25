@@ -229,41 +229,21 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_work()
             self.prep.prepare_phdos(name = self.ph_fold)
             self.set_home()
-            
-        elif(type_run=='nscf_tetra'):
+
+        elif(type_run=='nscf2'):
             self.set_work()
-            self.prep.prepare_nscf_tetra()
-            self.set_home()
+            self.prep.prepare_nscf2(name, infile)
+            self.set_home()	
             
         elif(type_run=='dos'):
             self.set_work()
             self.prep.prepare_dos()
             self.set_home()
-            
-        elif(type_run=='pdos'):
+
+        elif(type_run=='plotband'):
             self.set_work()
-            self.prep.prepare_pdos()
+            self.prep.prepare_plotband()
             self.set_home()
-            
-        #elif(type_run=='fbw'):
-        #    self.set_work()
-        #    self.prep.prepare_fbw()
-        #    self.set_home()
-            
-        #elif(type_run=='fbw_mu'):
-        #    self.set_work()
-        #    self.prep.prepare_fbw_mu()
-        #    self.set_home()
-            
-        #elif(type_run=='nesting'):
-        #    self.set_work()
-        #    self.prep.prepare_nesting()
-        #    self.set_home()
-            
-        #elif(type_run=='phselfen'):
-        #    self.set_work()
-        #    self.prep.prepare_phselfen()
-        #    self.set_home()
             
         #elif(type_run=='epw_outerbands'):
         #    self.set_work()
@@ -340,11 +320,6 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.run_QE.run_eps(name = infile)
             self.set_home()
 
-        elif(type_run=='nscf_tetra'):
-            self.set_work()
-            self.run_QE.run_nscf_tetra()
-            self.set_home()	
-
         elif(type_run=='bands'):
             self.set_work()
             self.run_QE.run_bands(name = infile)
@@ -365,35 +340,20 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.run_QE.run_phdos(name = infile)
             self.set_home()
 
+        elif(type_run=='nscf2'):
+            self.set_work()
+            self.run_QE.run_nscf2(name = infile, folder = self.nscf2_fold)
+            self.set_home()
+
         elif(type_run=='dos'):
             self.set_work()
             self.run_QE.run_dos(name = infile)
             self.set_home()
 
-        #elif(type_run=='pdos'):
-        #    self.set_work()
-        #    self.run_QE.run_pdos(name = infile)
-        #    self.set_home()
-
-        #elif(type_run=='fbw'):
-        #    self.set_work()
-        #    self.run_QE.run_fbw(name = infile)
-        #    self.set_home()
-
-        #elif(type_run=='fbw_mu'):
-        #    self.set_work()
-        #    self.run_QE.run_fbw_mu(name = infile)
-        #    self.set_home()
-
-        #elif(type_run=='nesting'):
-        #    self.set_work()
-        #    self.run_QE.run_nesting(name = infile)
-        #    self.set_home()
-
-        #elif(type_run=='phselfen'):
-        #    self.set_work()
-        #    self.run_QE.run_phselfen(name = infile)
-        #    self.set_home()
+        elif(type_run=='plotband'):
+            self.set_work()
+            self.run_QE.run_plotband(name = infile)
+            self.set_home()
 
         #elif(type_run=='epw_outerbands'):
         #    self.set_work()

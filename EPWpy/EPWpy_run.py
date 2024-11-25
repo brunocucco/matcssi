@@ -173,6 +173,7 @@ class py_run:
         self.filein=name+'.in'
         self.fileout=name+'.out'
         self.util='epsilon_Gaus.x -in'
+        
     @decorated_progress
     def run_bands(self,folder='./bs',name='bands'):
         """ Runner for bands """
@@ -195,6 +196,9 @@ class py_run:
         
     @decorated_progress
     def run_matdyn(self, folder='./ph', name='matdyn'):
+        """ 
+        Runner for matdyn band calculation 
+        """
         self.dir = folder
         self.filein = name+'.in'
         self.fileout = name+'.out'
@@ -204,21 +208,55 @@ class py_run:
         
     @decorated_progress
     def run_phdos(self, folder='./ph', name='phdos'):
+        """ 
+        Runner for phonon DOS calculation 
+        """
         self.dir = folder
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'matdyn.x -in'
         #print("running phonon dos calculation")
         p1 = self.runner()
-        
+
     @decorated_progress
-    def run_dos(self, folder='./nscf', name='dos'):
+    def run_nscf2(self,folder='./nscf2',name='nscf2'):
+        """ 
+        Runner for nscf with tetrahedra calculation
+        """
+        namein = name+'.in'
+        nameout = name+'.out'
+
+        if (self.proc_set == None):
+            nt,nk=self.set_processors(self.procs)
+            nt=int(nt)
+            nk=int(nk)
+            self.util='pw.x -nk '+str(nk)+' -nt '+str(nt)+' -in '
+        else:
+            self.util='pw.x '+str(self.proc_set)+' -in '
+        self.dir=folder 
+        self.filein=name+'.in'
+        self.fileout=name+'.out'
+        self.runner()
+
+    @decorated_progress
+    def run_dos(self, folder='./nscf2', name='dos'):
+        """ 
+        Runner for DOS calculation
+        """
         self.dir = folder
         self.filein = name+'.in'
         self.fileout = name+'.out'
         self.util = 'dos.x -in'
-        #print("running electron DOS calculation")
-        p1 = self.runner()
+        self.runner()
+
+    @decorated_progress
+    def run_plotband(self, folder='./epw', name='plotband'):
+        """ Runner for plotband """
+        self.dir = folder 
+        self.filein = name+'.in'
+        self.fileout = name+'.out'
+        self.util = 'plotband.x < '
+        self.runner()
                 
    # @decorated_progress
    # def run_fbw(self, folder='./fbw', name='fbw'):
