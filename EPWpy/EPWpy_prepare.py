@@ -112,36 +112,6 @@ class py_prepare(set_dir):
         Prepares a plotband input
         """ 
         self.run(f'{filename}',f'./{name}')
-                      
-    #def prepare_fbw(self, name = 'fbw', filename = 'fbw.in'):
-    #    """
-    #    Prepares FBW calculation
-    #    """
-    #    self.prepare_post_epw(name,filename)
-       
-    #def prepare_outerbands(self, name = 'epw_outerbands', filename = 'epw_outerbands.in'):
-    #    """
-    #    Prepares outerbands calculation
-    #    """
-    #    self.prepare_post_epw(name,filename)
-       
-    #def prepare_fbw_mu(self, name = 'fbw_mu', filename = 'fbw_mu.in'):
-    #    """
-    #    Prepares fbw mu calculation
-    #    """
-    #    self.prepare_post_epw(name,filename)
-       
-    #def prepare_nesting(self, name = 'nesting', filename = 'nesting.in'):
-    #    """
-    #    Prepares nesting calculation
-    #    """
-    #    self.prepare_post_epw2(name,filename)
-       
-    #def prepare_phselfen(self, name = 'phselfen', filename = 'phselfen.in'):
-    #    """
-    #    Prepares phselfen calculation
-    #    """
-    #    self.prepare_post_epw2(name,filename)
 
     def prepare_zg(self, name = 'zg', filename = 'zg.in'):
         """ 

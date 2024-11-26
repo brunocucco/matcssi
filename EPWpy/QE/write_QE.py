@@ -31,6 +31,9 @@ class write_QE_files:
             f.write('/\n')
             f.write('&SYSTEM\n')
             for key in self.pw_system.keys():
+                # SM: Skip smearing and degauss if occupations = 'tetrahedra'
+                if self.pw_system.get('occupations') == "'tetrahedra'" and key in ['smearing', 'degauss']:
+                    continue
                 if(self.pw_system[key] != None):
                     f.write(str(key)+' = '+str(self.pw_system[key]))
                     f.write('\n')
@@ -91,6 +94,7 @@ class write_QE_files:
                 f.write(str(len(self.pw_kpoints['kpoints'])))
 
             f.write('\n')
+            
             for i in range(len(self.pw_kpoints['kpoints'])):
                 for j in range(len(np.array(self.pw_kpoints['kpoints'])[i,:])):
                     f.write(str(np.array(self.pw_kpoints['kpoints'])[i,j]))
@@ -102,6 +106,7 @@ class write_QE_files:
 
                 f.write('\n')
             f.write('\n')
+            
             if(int(self.pw_system['ibrav'])==0):
                 f.write('CELL_PARAMETERS ')
                 f.write(self.pw_cell_parameters['cell_type']+'\n')
@@ -240,6 +245,23 @@ class write_QE_files:
             f.write('/\n')
         f.close()
 
+    def write_plotband(self, plotband=[], name='plotband'):
+        # Default input
+        plotband_defaults = [
+            'band.eig',   # Band structure eigenvalues file
+            '-15 15',     # Energy range
+            'band.dat',   # Band data output file
+            'band.ps',    # Band postscript plot file
+            '0',          # Fermi energy 
+            '1 0'         # yticks 
+        ]
+        merged_input = plotband_defaults.copy()
+        for i in range(min(len(plotband), len(plotband_defaults))):
+            merged_input[i] = plotband[i]
+        with open(f"{name}.in", 'w') as f:
+            for line in merged_input:
+                f.write(f"{line}\n")
+
     def write_zg(self, name='zg'):
         with open(str(name)+'.in','w') as f:
 
@@ -321,7 +343,6 @@ class write_QE_files:
                         f.write('projections = auto_projections')    
                         self.wannier_params['scdm_proj']='.true.'
  
-                elif(key == 'atomic_positions'):
                     f.write('begin atoms_frac\n')
                     for i in range(len(self.wannier_params['atomic_positions'][:,0])):
                         f.write(self.pw_atomic_positions['atoms'][i]+' ')

@@ -258,55 +258,6 @@ class py_run:
         self.util = 'plotband.x < '
         self.runner()
                 
-   # @decorated_progress
-   # def run_fbw(self, folder='./fbw', name='fbw'):
-   #     nk = int(self.procs)
-   #     self.dir = folder
-   #     self.filein = name+'.in'
-   #     self.fileout = name+'.out'
-   #     self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running FBW calculation")
-   #     p1 = self.runner()
-        
-    #@decorated_progress       
-    #def run_fbw_mu(self, folder='./fbw_mu', name='fbw_mu'):
-    #    nk = int(self.procs)
-    #    self.dir = folder
-    #    self.filein = name+'.in'
-    #    self.fileout = name+'.out'
-    #    self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running FBW+mu calculation")
-    #    p1 = self.runner()
-        
-    #@decorated_progress   
-    #def run_epw_outerbands(self, folder='./epw_outerbands', name='epw_outerbands'):
-    #    nk = int(self.procs)
-    #    self.dir = folder
-    #    self.filein = name+'.in'
-    #    self.fileout = name+'.out'
-    #    self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running epw calculation with Coulomb correction")
-    #    p1 = self.runner()
-        
-    #@decorated_progress
-    #def run_nesting(self, folder='./nesting', name='nesting'):
-    #    nk = int(self.procs)
-    #    self.dir = folder
-    #    self.filein = name+'.in'
-    #    self.fileout = name+'.out'
-    #    self.util = 'epw.x -nk '+str(nk)+' -in '
-        #print("running nesting function calculation")
-    #    p1 = self.runner()
-        
-    #@decorated_progress    
-    #def run_phselfen(self, folder='./phselfen', name='phselfen'):
-    #    nk = int(self.procs)
-    #    self.dir = folder
-    #    self.filein = name+'.in'
-    #    self.fileout = name+'.out'
-    #    self.util = 'epw.x -nk '+str(nk)+' -in '
-    #    p1 = self.runner()
-            
     @decorated_progress
     def run_wannier(self,folder='./wannier',name='win'):
         """ 

@@ -40,7 +40,11 @@ class set_dir:
             ins.nscf_fold = self.nscf_fold
             self.state.update({'nscf_fold':self.nscf_fold})
 
-           
+        if (type_run == 'nscf2'):
+            self.nscf2_fold = name
+            ins.scf_fold = self.scf_fold
+            self.state.update({'nscf2_fold':self.nscf2_fold})
+
         if (type_run == 'ph'):
             self.ph_fold = name
             ins.scf_fold = self.scf_fold

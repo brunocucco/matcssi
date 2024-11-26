@@ -215,7 +215,6 @@ class set_QE:
         """
         Setting EPW calculation
         """
-        self.filkf_file = None
         self._set_from_pw(epwin)
 
         if (self.epw_restart == True):
@@ -231,27 +230,12 @@ class set_QE:
 
         if ('band_plot' in epwin.keys()):
             epwin = self._set_epw_band(epwin)
+            self.transfer_file = list(set(filter(None, [self.filkf_file, self.filqf_file])))
+            #self.transfer_file = [self.filkf_file]
 
         if ('clean_transport' in epwin.keys()):
             self._clean_transport()
-
-
-        if ('filkf' in epwin.keys()):
-            self.filkf_file = epwin['filkf']
-            self.filkf_file = self.filkf_file.replace('\'','') 
-            self.transfer_file = [self.filkf_file]
-        else:
-            self.filkf_file = None
-            self.epw_params['band_plot'] = None
             
-        if ('filqf' in epwin.keys()):
-            self.filqf_file=epwin['filqf']
-            self.filqf_file=self.filqf_file.replace('\'','')
-            self.transfer_file = [self.filqf_file]
-        else:
-            self.filqf_file = None
-            self.epw_params['band_plot'] = None 
-
         if ('reset_transport' in epwin.keys()):
             self._reset_transport()
 
@@ -289,14 +273,19 @@ class set_QE:
                          [0.0,0.0,0.0],
                          [0.5,0.25,0.75],
                          [0.0,0.0,0.0]],
-             length=[10,10,10], name='filkf.txt'):                    
+             length=[10,10,10], name='filkf.txt'): 
+        
+        if os.path.exists(name):
+            print(f"K-path file {name} already exists. Skipping generation.")
+            return
+            
         K=path 
         kx=[1,0,0]
         ky=[0,1,0]
         kz=[0,0,0]
         leng=length
         K=k_path(K,leng,kx,ky,kz)
-        np.savetxt(str(self.filkf_file),K,fmt='%1.3f',
+        np.savetxt(name, K,fmt='%1.3f',
                   header=str(sum(length)-1*len(length))+' crystal', 
                   comments='')
 
@@ -319,7 +308,7 @@ class set_QE:
                                 'wannierize':'.true.'})        
     def _set_epw_band(self,epwin):
         """
-        sets default value for epw band calculation
+        sets default value for epw band calculation, ensuring user-provided filkf is respected.
         """
         if ('path' in epwin.keys()):
             path = epwin['path']            
@@ -330,20 +319,24 @@ class set_QE:
         else:
             length = self._get_default_length(path)
 
-        if ('filkf' in epwin.keys()):
-            self.filkf_file = epwin['filkf']
-            self.filkf_file = self.filkf_file.replace('\'','') 
+        if 'filkf' in epwin.keys() and epwin['filkf']:
+            self.filkf_file = epwin['filkf'].replace('\'', '')
+            print(f"User-provided filkf: {self.filkf_file}")
+
+            if not os.path.exists(self.filkf_file):
+                print(f"Warning: User-provided filkf file {self.filkf_file} does not exist!")
+                raise FileNotFoundError(f"User-provided filkf file {self.filkf_file} is missing.")
         else:
             self.filkf_file = 'filkf.txt'
-        self.transfer_file = [self.filkf_file]
-            
-        if ('filqf' in epwin.keys()):
-            self.filqf_file = epwin['filqf']
-            self.filqf_file = self.filqf_file.replace('\'','')
+            if not os.path.exists(self.filkf_file):  # Only generate if it doesn't already exist
+                print(f"Generating filkf file: {self.filkf_file}")
+                self._set_filkf(path, length, name=self.filkf_file)
+
+        # Handle filqf
+        if 'filqf' in epwin.keys() and epwin['filqf']:
+            self.filqf_file = epwin['filqf'].replace('\'', '')
         else:
-            self.filqf_file =  'filkf.txt'
-        self.transfer_file = [self.filqf_file]
-        self._set_filkf(path,length)
+            self.filqf_file = self.filkf_file  # Use filkf as default
 
         self.epw_params['filkf'] = f'\'{self.filkf_file}\''
         self.epw_params['filqf'] = f'\'{self.filqf_file}\''

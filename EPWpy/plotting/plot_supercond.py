@@ -1543,41 +1543,84 @@ def gap_aniso_fsr_fbw(prefix, tempmax=30, font=8):
     plt.show()
 
 
-def gap_aniso_outerwin(prefix, ylim=(0, 5), tempmax=30, muc=0.25, mu=0.429, font=8):
-    fig = plt.figure(figsize=(5.0, 4.0))
-    ax1 = fig.add_subplot(111)
+import os
+import fnmatch
+import numpy as np
+import matplotlib.pyplot as plt
 
-    types = ['muc', 'outer']
-    colors = ['k', 'green']
-    
-    for i, calc_type in enumerate(types):
-        if calc_type == 'outer':
-            os.chdir(f'./{prefix}/epw_outerbands')
-        else:
-            os.chdir(f'./{prefix}/fbw_mu')
-            
+def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429, font=8):
+    """
+    Plots the anisotropic gap vs. temperature for calculations with and without Coulomb corrections.
+
+    Parameters:
+    - prefix (str): Prefix for output files and directory structure.
+    - input_dir (str): Optional input directory path. Defaults to './{prefix}/epw'.
+    - ylim (tuple): y-axis limits for the plot. Default is (0, 5).
+    - tempmax (int): Maximum temperature for the x-axis. Default is 30.
+    - muc (float): Coulomb pseudopotential. Default is 0.25.
+    - mu (float): Electron-phonon coupling strength. Default is 0.429.
+    - font (int): Font size for plot labels and ticks. Default is 8.
+    """
+    # Save the original directory
+    original_dir = os.getcwd()
+
+    try:
+        # Define the input directory
+        if input_dir is None:
+            input_dir = os.path.join(prefix, "epw")
+        
+        # Change to the input directory
+        os.chdir(input_dir)
+        
+        # List all relevant files
         dir_list = os.listdir(os.getcwd())
-        
         gap0_aniso_files = [file for file in dir_list if fnmatch.fnmatch(file, "*.imag_aniso_gap0*")]
+        if not gap0_aniso_files:
+            print(f"No matching files found in directory: {input_dir}")
+            return
+
+        # Sort the files for consistency
         gap0_aniso_files = sorted(gap0_aniso_files)
-        
+
+        # Load data from files
         dict_files = {}
         for file in gap0_aniso_files:
-            dict_files[file] = np.loadtxt(file, skiprows=1)
-        
-        for file in gap0_aniso_files:
-            ax1.plot(dict_files[file][:, 0], dict_files[file][:, 1], color=colors[i])
+            try:
+                dict_files[file] = np.loadtxt(file, skiprows=1)
+            except Exception as e:
+                print(f"Error reading file {file}: {e}")
+                continue
 
-    ax1.set_xlabel('Temperature (K)', fontsize=font)
-    ax1.set_xlim(0, tempmax)
-    ax1.tick_params(axis="both", labelsize=font)
-    ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
-    ax1.set_ylim(ylim)
-    ax1.legend([r'$\mu_c^*$ = 0.25', r'With outer bads ($\mu$ = 0.429)'])
-    
-    plt.tight_layout()
-    plt.savefig(f"./{prefix}_gap_aniso_wo_vs_with_coul.pdf")
-    plt.show()
+        # Create the plot
+        fig = plt.figure(figsize=(5.0, 4.0))
+        ax1 = fig.add_subplot(111)
+
+        for file in gap0_aniso_files:
+            data = dict_files[file]
+            ax1.plot(data[:, 0], data[:, 1], label=file)  # Default colors used
+
+        # Customize the plot
+        ax1.set_xlabel('Temperature (K)', fontsize=font)
+        ax1.set_xlim(0, tempmax)
+        ax1.tick_params(axis="both", labelsize=font)
+        ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
+        ax1.set_ylim(ylim)
+        ax1.legend([f'With outer bands ($\mu$ = {mu})'], fontsize=font)
+
+        # Save and show the plot
+        plt.tight_layout()
+        plot_file = os.path.join(original_dir, f"{prefix}_gap_aniso_wo_vs_with_coul.pdf")
+        plt.savefig(plot_file)
+        print(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except FileNotFoundError as e:
+        print(f"Error: {e}")
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
+    finally:
+        # Return to the original directory
+        os.chdir(original_dir)
 
 
 def gap_aniso_fsr_fbw_mu_temp(prefix, tempmax=30, font=8):

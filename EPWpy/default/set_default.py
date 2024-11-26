@@ -45,7 +45,6 @@ class set_default_vals:
         self.matdyn_kpoints=matdyn_kpoints
         self.phdos_input=phdos_input
         self.dos_input=dos_input
-        self.pdos_input=pdos_input
         self.wannier_params = wannier_params
         self.pw2wann_params = pw2wann_params
         self.card_params = card_params
@@ -137,9 +136,6 @@ class set_default_vals:
         for key in type_input.keys():
             if key in self.dos_input:
                 self.dos_input[key]=type_input[key]
-        for key in type_input.keys():
-            if key in self.pdos_input:
-                self.pdos_input[key]=type_input[key]
 
         self.prefix=self.pw_control['prefix']
        

@@ -245,10 +245,6 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.prep.prepare_plotband()
             self.set_home()
             
-        #elif(type_run=='epw_outerbands'):
-        #    self.set_work()
-        #    self.prep.prepare_outerbands()
-        #    self.set_home()
 
     def run(self,procs, type_run = 'scf', infile = None , name = None, 
                 parallelization = None, flow_parallelization=[], flavor = 'cplx'):

@@ -306,6 +306,13 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
         self.set_work()
         self.write_dos(dos=dos, name=name)
         self.set_home()
+
+    def plotband(self,plotband=None,name='plotband'):
+        self.set_work()
+        if plotband is None:
+            plotband = []  # Use an empty list to trigger defaults
+        self.write_plotband(plotband=plotband,name=name)
+        self.set_home()
         
     def save_PW(self):
         """
@@ -434,6 +441,11 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
         try:
             self.nscf_fold = dict1['nscf_fold']
+        except KeyError:
+            pass
+
+        try:
+            self.nscf2_fold = dict1['nscf2_fold']
         except KeyError:
             pass
 
