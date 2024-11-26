@@ -350,11 +350,6 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_work()
             self.run_QE.run_plotband(name = infile)
             self.set_home()
-
-        #elif(type_run=='epw_outerbands'):
-        #    self.set_work()
-        #    self.run_QE.run_epw_outerbands(name = infile)
-        #    self.set_home()
             
         elif(type_run=='wannier'):
             self.set_work()

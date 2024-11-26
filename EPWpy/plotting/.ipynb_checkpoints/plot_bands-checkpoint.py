@@ -157,7 +157,7 @@ def plot_band_eig(fname):
                             AA.append(float(line.split()[i]))
                         except ValueError:
                             continue
-
+  # Shashi: to do: generalize to case where number of modes = 3
                 elif(((len(line.split())==3) | (line.split()[0]=='k')) & (len(AA)>0)):
                     Band.append(AA)
 #                    AA=[]

@@ -175,7 +175,6 @@ class py_prepare(set_dir):
         self.run(str(self.prefix)+'.win',f'./{name}')
         self.run(str(self.prefix)+'.pw2wan',f'./{name}')
 
-
     def prepare_new(self):
         """ Prepares a new run on any type """
         self.makedir(self.folder_name)
@@ -183,33 +182,10 @@ class py_prepare(set_dir):
         self.run(self.infile,self.outfile)
 
     def prepare_post_scf(self, name, filename):
-
         self.makedir(name)
         self.run_transfer(name)
         self.run(f'{filename}',f'./{name}')
-        self.run(f'./{self.scf_fold}/'+str(self.prefix)+'.save',f'./{name}')
-
-    def prepare_post_epw(self, name, filename):
-        """
-        Prepares a post epw calculation outside epw folder
-        """
-        self.makedir(f'{name}')
-        self.link(f'../{self.epw_fold}/{self.prefix}.ephmat',f'{name}')
-        self.run(f'./{self.epw_fold}/*.fmt', '{name}')
-        self.run(f'./{self.epw_fold}/{self.prefix}.a2f', f'{name}')
-        self.run(f'./{self.epw_fold}/{self.prefix}.dos', f'{name}')
-        self.run(f'{filename}', f'{name}')        
-
-    def prepare_post_epw2(self, name, filename):
-        """
-        Prepares a post epw calculation outside epw folder
-        """
-        self.makedir(f'{name}')
-        self.run(f'../{self.epw_fold}/{self.prefix}.epmatwp',f'{name}')
-        self.run(f'./{self.epw_fold}/*.fmt', '{name}')
-        self.run(f'./{self.epw_fold}/{self.prefix}.ukk', f'{name}')
-        self.run(f'./{self.ph_fold}/{self.prefix}._band.kpt', f'{name}')
-        self.run(f'{filename}', f'{name}')        
+        self.run(f'./{self.scf_fold}/'+str(self.prefix)+'.save',f'./{name}')       
  
     def run_transfer(self, name):
         """ Runner for file transfer """
