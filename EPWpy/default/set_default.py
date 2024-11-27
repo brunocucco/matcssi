@@ -142,7 +142,8 @@ class set_default_vals:
                 self.pdos_input[key]=type_input[key]
 
         self.prefix=self.pw_control['prefix']
-       
+        self.prefix=self.prefix.replace('\'','')
+ 
         if ('structure' in type_input.keys()):
             self.structure = type_input['structure'] 
             self.import_struct(type_input)
@@ -169,7 +170,6 @@ class set_default_vals:
             self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
             self.pw_atomic_species['pseudo'] = pseudo
         self.pseudo = self.pw_atomic_species['pseudo'] 
-        self.prefix = self.pw_control['prefix']
 
     def read_config(self, type_input):
         """
