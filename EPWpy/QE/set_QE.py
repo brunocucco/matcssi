@@ -234,17 +234,21 @@ class set_QE:
 
         if 'filkf' in epwin.keys():
             self.filkf_file = epwin['filkf'].replace('\'', '')
-            print(f"Using user-defined filkf file: {self.filkf_file}")
+            if (self.verbosity > 1):
+                print(f"Using user-defined filkf file: {self.filkf_file}")
         else:
             self.filkf_file = 'filkf.txt'
-            print(f"No user-defined filkf file. Using default: {self.filkf_file}")
+            if (self.verbosity > 1):
+                print(f"No user-defined filkf file. Using default: {self.filkf_file}")
 
         if 'filqf' in epwin.keys():
             self.filqf_file = epwin['filqf'].replace('\'', '')
-            print(f"Using user-defined filqf file: {self.filqf_file}")
+            if (self.verbosity > 1):
+                print(f"Using user-defined filqf file: {self.filqf_file}")
         else:
             self.filqf_file = 'filkf.txt'  # Default to the same as filkf
-            print(f"No user-defined filqf file. Using default: {self.filqf_file}")
+            if (self.verbosity > 1):
+                print(f"No user-defined filqf file. Using default: {self.filqf_file}")
 
         self.transfer_file = [self.filkf_file, self.filqf_file]
 
@@ -286,13 +290,15 @@ class set_QE:
 
     def _set_filkf(self, path, length, name):
         if os.path.exists(name):
-            print(f"K-path file {name} already exists. Skipping generation.")
+            if (self.verbosity > 1):
+                print(f"K-path file {name} already exists. Skipping generation.")
             return
 
         kx, ky, kz = [1, 0, 0], [0, 1, 0], [0, 0, 0]
         K = k_path(path, length, kx, ky, kz)
         np.savetxt(name, K, fmt='%1.3f', header=f'{sum(length) - len(length)} crystal', comments='')
-        print(f"Generated K-path file: {name}")
+        if (self.verbosity > 1):
+            print(f"Generated K-path file: {name}")
 
     def _set_epw_restart(self,epwin):
         """
@@ -320,12 +326,15 @@ class set_QE:
 
         if 'filkf' in epwin and epwin['filkf']:
             self.filkf_file = epwin['filkf'].replace('\'', '')
-            print(f"User-provided filkf: {self.filkf_file}")
+            if (self.verbosity > 1):
+                print(f"User-provided filkf: {self.filkf_file}")
 
             if not os.path.exists(self.filkf_file):
-                print(f"Warning: User-provided filkf file {self.filkf_file} does not exist!")
+                if (self.verbosity > 1):
+                    print(f"Warning: User-provided filkf file {self.filkf_file} does not exist!")
                 self.filkf_file = 'LGX.txt'
-                print(f"Generating default filkf file: {self.filkf_file}")
+                if (self.verbosity > 1):
+                    print(f"Generating default filkf file: {self.filkf_file}")
                 self._set_filkf(path, length, name=self.filkf_file)
 
         # Handle filqf
@@ -359,7 +368,19 @@ class set_QE:
         print(np.shape(path))
         print(leng)
         return(leng)
-
+    
+    def _get_default_plotband(self):
+        """
+        Returns the default inputs for plotband
+        """
+        return [
+            'band.eig',   # Band structure eigenvalues file
+            '-15 15',     # Energy range
+            'band.dat',   # Band data output file
+            'band.ps',    # Band postscript plot file
+            '0',          # Fermi energy 
+            '1 0'         # yticks 
+        ]
  
     def _refresh_epw(self):
         """

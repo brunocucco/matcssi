@@ -246,21 +246,16 @@ class write_QE_files:
         f.close()
 
     def write_plotband(self, plotband=[], name='plotband'):
-        # Default input
-        plotband_defaults = [
-            'band.eig',   # Band structure eigenvalues file
-            '-15 15',     # Energy range
-            'band.dat',   # Band data output file
-            'band.ps',    # Band postscript plot file
-            '0',          # Fermi energy 
-            '1 0'         # yticks 
-        ]
-        merged_input = plotband_defaults.copy()
-        for i in range(min(len(plotband), len(plotband_defaults))):
-            merged_input[i] = plotband[i]
         with open(f"{name}.in", 'w') as f:
-            for line in merged_input:
-                f.write(f"{line}\n")
+            plotband_defaults = self._get_default_plotband()
+            # Update defaults in place with user inputs and write to file
+            for i, value in enumerate(plotband):
+                if i < len(plotband_defaults):
+                    plotband_defaults[i] = value
+
+            # Write each line to the file
+            f.write("\n".join(plotband_defaults) + "\n")
+        
 
     def write_zg(self, name='zg'):
         with open(str(name)+'.in','w') as f:
