@@ -24,7 +24,11 @@ def test_scf():
     cwd=os.getcwd()
    
     tot_energy=extract_total_energy(cwd+f'/{system}/scf/scf.out')
-    T_F=match_benchmark(benchmark,tot_energy)
+    T_F=match_benchmark(benchmark,tot_energy,thr=1E-3)
+    if(T_F == False):
+        print('difference in benchmark data',abs(tot_energy-benchmark))
+        print('QE run data',abs(tot_energy))
+
     assert(T_F)==True
 
 

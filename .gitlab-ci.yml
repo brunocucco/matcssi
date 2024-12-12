@@ -14,9 +14,9 @@ build:epwpy:
     - cd test-suite
     - mkdir build 
     - cd build
-    - wget https://gitlab.com/QEF/q-e/-/archive/qe-7.3/q-e-qe-7.3.tar.gz
-    - tar -xvzf q-e-qe-7.3.tar.gz
-    - mv q-e-qe-7.3 q-e
+    - wget https://gitlab.com/epw/q-e/-/archive/EPW-5.9s/q-e-EPW-5.9s.tar.gz 
+    - tar -xvzf q-e-EPW-5.9s.tar.gz
+    - mv q-e-EPW-5.9s q-e
     - cd q-e
     - ./configure
     - make epw -j 2
