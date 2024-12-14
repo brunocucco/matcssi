@@ -1,14 +1,12 @@
 # W.I.P
 import numpy as np
-#import scipy
 import argparse
-from set_files import *
-from default.default import *
-from write_files import *
-from lattice import *
-from abipy import
 import os
-from utilities.k_gen import *
+from EPWpy.set_files import *
+from EPWpy.default.default import *
+from EPWpy.Abinit.write_files import *
+from EPWpy.structure.lattice import *
+from EPWpy.utilities.k_gen import *
 
 class py_Abinit(set_dir, write_files):#(py_prepare,py_run,py_analysis):
     """
@@ -26,5 +24,20 @@ class py_Abinit(set_dir, write_files):#(py_prepare,py_run,py_analysis):
         self.default_values()
         self.set_values(type_input)
 	##############################################################################
+    def abi(self, input_abi = {}):
+        """
+        This is the main inout class for Abinit input which writes the input file
 
+        The input_abi is a dictionary that can take all Abinit keywords
 
+        Since in Abinit, input position is important, care must be taken while feeding this 
+        input_abi dictionary 
+        """
+        self.set_work()
+        self.set_abi(input_abi)
+        self.write_abi('abi')
+        self.set_home()
+
+    
+def QE2Abi(QE_class):
+    pass
