@@ -36,7 +36,7 @@ def abinit2epw(filename):
                 continue
             if (tmp[0] == 'natom' and len(tmp) == 2):
                 natom = int(tmp[1])
-                exit
+                break
     N.close()
     quad = np.zeros((natom,3,3,3)) # atoms, direction, efield, qgrad
 
