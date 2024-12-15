@@ -13,12 +13,20 @@ class write_Abinit_files:
     and should not be called externally
     **
     """ 
-    def __init__(self,write):
+    def __init__(self, abinit_params):
 
-        self.write=write
-    
+        self.control = abinit_params['control']
+        self.cell = abinit_params['cell']
+        self.atom = abinit_params['atom']
+        self.band = abinit_params['band']
+        self.kpoints = abinit_params['kpoints']
+        
+        self.electron = abinit_params['electron']
+        self.pseudo = abinit_params['pseudo']
+        self.common = abinit_params['common']
+
     def write_abi(self,name='scf'):
-        forbidden_keys = ['ngkpt','shiftk',None]     
+        forbidden_keys = ['ngkpt','shiftk',None,'pseudo']     
         with open(str(name)+'.abi','w') as f:
 
 
@@ -29,31 +37,33 @@ class write_Abinit_files:
 
             
             f.write(f'acell {self.cell["acell"]}\n')
-            f.write('rprim')            
-            for i in range(len(np.array(self.cell['lattice_vector'])[:,0])):
-                for j in range(len(np.array(self.cell['lattice_vector'])[0,:])):
-                    f.write(str(np.array(self.cell_parameters['lattice_vector'])[i,j])+ '  ')
+            f.write('rprim ')            
+            for i in range(len(np.array(self.cell['rprim'])[:,0])):
+                for j in range(len(np.array(self.cell['rprim'])[0,:])):
+                    f.write(str(np.array(self.cell['rprim'])[i,j])+ '  ')
                 f.write('\n')
- 
-            f.write(f'ntypat {self.atom["natom"]}\n')
-            f.wrtie(f'znucl ')
-            for i in range(len(self.atom['mass'])): 
-                f.write(self.atom['mass'][i])
+                f.write('      ')            
+            f.write('\n')
+            
+            f.write(f'ntypat {self.atom["ntypat"]}\n')
+            f.write(f'znucl ')
+            for i in range(len(self.atom['znucl'])): 
+                f.write(str(self.atom['znucl'][i]))
                 f.write(' ')
             f.write('\n')
 
             f.write(f'natom {self.atom["natom"]}\n') 
             f.write('typat ')
             for i in range(len(self.atom['typat'])): 
-                f.write(self.atom['typat'][i])
+                f.write(str(self.atom['typat'][i]))
                 f.write(' ')
             f.write('\n')
 
-            f.write('xred\n')
+            f.write(f'{self.atom["type"]} \n')
             f.write('    ')
             for i in range(len(self.atom["atomic_pos"][:,0])):
                 for j in range(3):
-                    f.write(self.atom["atomic_pos"][i,j])
+                    f.write(str(self.atom["atomic_pos"][i,j]))
                     f.write(' ')
                 f.write('\n')
                 f.write('        ')
@@ -63,18 +73,18 @@ class write_Abinit_files:
                     f.write(str(key)+'  '+str(self.band[key]))
                     f.write('\n')
             
-            f.write(f'ngkpt {self.kpoints["grid"]}\n')
+            f.write(f'ngkpt {self.kpoints["ngkpt"]}\n')
             for key in self.kpoints.keys():
                 if (key not in forbidden_keys):
                     if (self.kpoint[key] != None):
-                        f.write(str(key)+'  '+str(self.band[key]))
+                        f.write(str(key)+'  '+str(self.kpoints[key]))
                         f.write('\n')
     
             if ('shiftk' in self.kpoints.keys()):
                 f.write(f'shiftk ')
                 for i in range(len(self.kpoints["shiftk"][:,0])):
                     for j in range(3):
-                        f.write(self.atom["shiftk"][i,j])
+                        f.write(self.kpoints["shiftk"][i,j])
                         f.write(' ')
                     f.write('\n')
                     f.write('       ')
@@ -83,11 +93,33 @@ class write_Abinit_files:
                 if (self.electron[key] != None):
                     f.write(str(key)+'  '+str(self.electron[key]))
                     f.write('\n')
-                              
+
+            for key in self.common.keys():
+                if (datatyp(self.common[key]) == 'array'):
+                    f.write(f'{key} ')
+                    for i in range(len(self.common[key][:,0])):
+                        for j in range(len(self.common[key][0,:])):
+                            f.write(str(self.common[key][i,j]))
+                            f.write(' ')
+                        f.write('\n')
+                        f.write('       ')
+                    f.write('\n')
+                else:
+                    f.write(str(key)+'  '+str(self.common[key]))
+                    f.write('\n')
+
             for key in self.pseudo.keys():
-                if (self.pseudo[key] != None):
-                    f.write(str(key)+'  '+str(self.pseudo[key]))
-                    f.write('\n')   
+                if (key not in forbidden_keys):
+                    data = self.pseudo[key]
+                    f.write(f'{key} \"{data}\"')
+                    f.write('\n') 
+  
+            f.write('pseudos \"') 
+            for i in range(int(self.atom['ntypat'])):
+                f.write(' ')
+                f.write(self.pseudo['pseudo'][i])
+            f.write(' \"')
+                              
         f.close()
 
     def write_ph(self, name='ph'):

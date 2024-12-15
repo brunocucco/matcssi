@@ -71,10 +71,10 @@ class lattice:
         pseudos=[]                  
         for atoms in self.atomic_species:
             response = self.get_response(atoms) 
-            with open('./pseudo/'+str(atoms)+'_r.upf', 'w') as f:
+            with open(f'./pseudo/{atoms}_r.{self.pseudo_end}', 'w') as f:
                 for line in response.text:
                     f.write(line)
-            pseudos.append(str(atoms)+'_r.upf')
+            pseudos.append(f'{atoms}_r.{self.pseudo_end}')
         return(pseudos, str(cwd)+'/pseudo/')
 
     def get_ecutwfc(self):
@@ -133,15 +133,16 @@ class lattice:
 
     def get_response(self, atoms):
         pseudo_type = self.pseudo_typ
+        end = self.pseudo_end
         """
         Get the response from pseudodojo website
         """ 
         for orbital in self.pseudo_orbitals:
-            url = f'https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-{pseudo_type}/master/{atoms}/{atoms}{orbital}.upf'#/As/As-d_r.upf
+            url = f'https://raw.githubusercontent.com/PseudoDojo/ONCVPSP-{pseudo_type}/master/{atoms}/{atoms}{orbital}.{end}'#/As/As-d_r.upf
             print(url) 
             response = requests.get(url)
             if (response.ok == True):
-                found = f'ONCVPSP-{pseudo_type}/{atoms}{orbital}.upf' 
+                found = f'ONCVPSP-{pseudo_type}/{atoms}{orbital}.{end}' 
                 break               
         if(response.ok == False):
             print(f'pseudo not found for {atoms} in pseudodojo, please download manually')

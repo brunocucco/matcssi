@@ -447,6 +447,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.run_QE.run_absorption(folder='./GW/absorption',name='absorption',flavor = flavor)
             self.set_home()
 
+        elif(type_run=='abinit'):
+            self.set_work()
+            self.run_QE.run_abinit(folder='abinit',name='abi.abi')
+            self.set_home()
+
+
         elif(type_run == 'transport'):
             #self.fm = flow_manager(self)
             self.flow_parallelization = flow_parallelization

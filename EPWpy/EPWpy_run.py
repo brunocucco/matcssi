@@ -115,6 +115,18 @@ class py_run:
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
         self.runner()
+
+    @decorated_progress
+    def run_abinit(self,folder='./abinit',name='abi'):
+        """ 
+        Runner for abinit 
+        """
+        self.dir=folder 
+        nk=int(self.procs)
+        self.filein=name+'.abi'
+        self.fileout=name+'.log'
+        self.util='abinit '
+        self.runner()
     
     @decorated_progress
     def run_epw2(self,folder='./epw',name='epw2'):
