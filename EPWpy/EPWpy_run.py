@@ -425,7 +425,14 @@ class py_run:
         cmd = None
 
         if self.env:
-            cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            if (self.env == 'mpirun'):
+                cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            elif (self.env == 'srun'):
+                cmd = f'{self.env} -n {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            elif (self.env == 'ibrun'):
+                cmd = f'{self.env} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            else:
+                cmd = f'{self.env} {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 

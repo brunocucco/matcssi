@@ -12,7 +12,7 @@ def test_scf():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
@@ -30,7 +30,7 @@ def test_nscf():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root -np 1')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
     silicon.prepare(1,type_run='scf')
@@ -51,7 +51,7 @@ def test_ph():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
     
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})
@@ -73,7 +73,7 @@ def test_epw():
     cwd=os.getcwd()
     QE=cwd+'/build/q-e/bin'   
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root -np 1')
+            code=QE,env='mpirun --allow-run-as-root -np')
     
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},
