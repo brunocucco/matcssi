@@ -14,7 +14,7 @@ def test_scf():
     QE=cwd+'/build/q-e/bin'
     system = 'scf'
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root', system = system)
+            code=QE,env='mpirun --allow-run-as-root -np', system = system)
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]})

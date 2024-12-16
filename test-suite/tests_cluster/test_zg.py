@@ -23,7 +23,7 @@ def test_ZG():
     flfrc='\'ZG_si.fc\''
 # prepare input
     silicon=EPWpy.EPWpy({'prefix':f'\'{prefix}\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':20,'ecutrho':80,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root -np 1', system = prefix)
+            code=QE,env='mpirun --allow-run-as-root -np', system = prefix)
 #   scf
     silicon.run_serial=True
     silicon.scf(electrons={'conv_thr':'1E-11'},

@@ -13,10 +13,10 @@ def test_scf():
     cwd=os.getcwd()
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun -np')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
@@ -38,10 +38,10 @@ def test_nscf():
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun -np')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
@@ -66,10 +66,10 @@ def test_ph():
  
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 1')
+            code=QE,env='mpirun -np')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
@@ -97,10 +97,10 @@ def test_epw():
     QE='/workspace/Sabya/codes/q-e_fix/bin'   
     try:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun -np 4')
+            code=QE,env='mpirun -np')
     except:
         silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root')
+            code=QE,env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},kpoints={'kpoints':[[3,3,3]]},
                 control={'calculation':'\'scf\''}) 

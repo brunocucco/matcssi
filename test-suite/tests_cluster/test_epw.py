@@ -15,7 +15,7 @@ def test_epw():
     QE=cwd+'/build/q-e/bin'   
     system_n = 'epw_indabs'
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            code=QE,env='mpirun --allow-run-as-root -np 1', system = system_n)
+            code=QE,env='mpirun --allow-run-as-root -np', system = system_n)
     
     silicon.run_serial=True 
     silicon.scf(electrons={'conv_thr':'1E-11'},
