@@ -416,7 +416,10 @@ class py_run:
 #    @decorated_progress
     def runner(self):
         """ 
-        Main runner 
+        Main runner for executing executables..
+        
+        Uses subprocess 
+ 
         """
         os.chdir(self.dir)
         cmd = None

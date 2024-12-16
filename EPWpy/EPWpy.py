@@ -31,62 +31,64 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
     """ 
     EPWpy provides a python interface for codes including QE, BGW and EPW 
     ! 
-    ** EPWpy is a collaboration between four groups
-    (1) The University of Texas at Austin (Prof. Feliciano Giustino's group)
-    (2) Binghampton University (Prof. Roxana Margine's group)
-    (3) University of Michigan (Prof. Emmanouil Kioupakis)
-    (4) University Catholique de Louvain (Prof. Samuel Ponce)
-    **
-    ** All outputs are stored in dictionary format which can be obtaiend 
-    by calling respective methods of pw/ph/epw **
-    **Example**
-    To extract atomic species -> self.pw_atomic_species['atomic_species']
+
+    ** EPWpy is a collaboration between four groups\n
+    (1) The University of Texas at Austin (Prof. Feliciano Giustino's group)\n
+    (2) Binghampton University (Prof. Roxana Margine's group)\n
+    (3) University of Michigan (Prof. Emmanouil Kioupakis)\n
+    (4) University Catholique de Louvain (Prof. Samuel Ponce)\n
+
+    **\n
+    ** All outputs are stored in dictionary format which can be obtaiend \n
+    by calling respective methods of pw/ph/epw **\n
+    **Example**\n
+    To extract atomic species -> self.pw_atomic_species['atomic_species']\n
+    !\n
+    **List of dictionaries""\n
+    !\n
+    ..pw_system  :: system inputs and outputs\n
+    ..pw_control :: control inputs and outputs\n
+    ..pw_electrons :: electrons inputs and outputs\n
+    ..pw_ions :: ions inputs and outputs (only enabled when iondynamics=True)\n
+    ..pw_cell :: cell inputs and outputs (only enabled when celldynamics = True)\n
+    ..pw_atomic_positions :: atomic positions, atoms\n
+    ..pw_atomic_species :: atomic species, pseudos, mass\n
+    ..pw_cell_parameters :: lattice vectors\n
+    ..pw_bands :: bands.x related inputs\n
+    ..ph_params :: PH code inputs    \n
+    ..epw_params :: epw inputs\n
+    ..wannier_params :: wannier code inputs\n
+    ..pw2wann_params :: pw2wannier code inputs\n
+    ..BGW_init :: initial BGW calculation inputs\n
+    ..BGW_epsilon :: epsilon related inputs\n
+    ..BGW_sigma :: sigma related inputs \n
+    ..BGW_kernel :: kernel related inputs\n
+    ..BGW_absorption :: absorption related inputs\n
+    ..BGW_sig2wan :: sigma to wannier inputs\n
+    ..BGW_pw2bgw :: pw to BerkeleyGW inputs \n
+    ..zg_params :: ZG related inputs\n
+    ..q2r_params :: q2r related inputs\n
+    ..eps_inputpp :: epsilon.x related iputs\n
+    ..eps_energy_grid :: epsilon.x energy_grid related inputs\n
+    **\n
+    **Inherited Classes **\n
     !
-    **List of dictionaries""
-    !
-    ..pw_system  :: system inputs and outputs
-    ..pw_control :: control inputs and outputs
-    ..pw_electrons :: electrons inputs and outputs
-    ..pw_ions :: ions inputs and outputs (only enabled when iondynamics=True)
-    ..pw_cell :: cell inputs and outputs (only enabled when celldynamics = True)
-    ..pw_atomic_positions :: atomic positions, atoms
-    ..pw_atomic_species :: atomic species, pseudos, mass
-    ..pw_cell_parameters :: lattice vectors
-    ..pw_bands :: bands.x related inputs
-    ..ph_params :: PH code inputs    
-    ..epw_params :: epw inputs
-    ..wannier_params :: wannier code inputs
-    ..pw2wann_params :: pw2wannier code inputs
-    ..BGW_init :: initial BGW calculation inputs
-    ..BGW_epsilon :: epsilon related inputs
-    ..BGW_sigma :: sigma related inputs 
-    ..BGW_kernel :: kernel related inputs
-    ..BGW_absorption :: absorption related inputs
-    ..BGW_sig2wan :: sigma to wannier inputs
-    ..BGW_pw2bgw :: pw to BerkeleyGW inputs 
-    ..zg_params :: ZG related inputs
-    ..q2r_params :: q2r related inputs
-    ..eps_inputpp :: epsilon.x related iputs
-    ..eps_energy_grid :: epsilon.x energy_grid related inputs
+    ..py_BGW :: Class handling BerkeleyGW interface\n
+    ..py_QE  :: class handling QE interface\n
+    ..py_analysis :: comprises of properties that can be extracted\n
+    ..job_status :: status of various jobs\n
+    ..lattice :: automatic reading of input structure and pseudo potential download\n
+    ..set_default_vals :: initializes the EPWpy class\n
+    **\n
+    ** Composed Classes **\n
+    !\n
+    ..py_run :: Class handling running of various codes (PW, PH, EPW, BGW)\n
+    ..py_prepare :: Class handling preparation of calculations\n
     **
-    **Inherited Classes **
-    !
-    ..py_BGW :: Class handling BerkeleyGW interface
-    ..py_QE  :: class handling QE interface
-    ..py_analysis :: comprises of properties that can be extracted
-    ..job_status :: status of various jobs
-    ..lattice :: automatic reading of input structure and pseudo potential download
-    ..set_default_vals :: initializes the EPWpy class
-    **
-    ** Composed Classes **
-    !
-    ..py_run :: Class handling running of various codes (PW, PH, EPW, BGW)
-    ..py_prepare :: Class handling preparation of calculations
-    **
-    ** __init__ options **
-    ..type_input -> type (dict) :: dictionary with QE input variables to initialize the EPWpy
-    ..system -> type (str) :: folder name in which calculation will take place
-    ..env -> type (str) :: Environment for run utility e.g., mpirun, ibrun etc
+    ** __init__ options **\n
+    ..type_input -> type (dict) :: dictionary with QE input variables to initialize the EPWpy\n
+    ..system -> type (str) :: folder name in which calculation will take place\n
+    ..env -> type (str) :: Environment for run utility e.g., mpirun, ibrun etc\n
     **
     """    
     def __init__(self,type_input = None,system='si',code=None,env='mpirun'):
@@ -116,6 +118,7 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])      
         self.verbosity = 1
         self.state = {'epwpy_params':None}
+        self.run_serial = True
 
     def epwpy_logo(self):
         """

@@ -4,13 +4,33 @@ from mayavi.modules.iso_surface import IsoSurface
 from tvtk.api import tvtk
 
 
-def plot_isosurface_from_cube_file(scalar_data, grid_shape, spacing, origin, atomic_positions, axis_x, axis_y, axis_z):
+def plot_isosurface_from_cube_file(Data):
     """
     Take data read from .cube file, 
     and plot two isosurfaces: one positive at 10% of max value, and one negative at the same value but negative.
     Plot atomic positions as well.
     """
+    # Take the data
+    scalar_data = Data['scalar_data']
+    grid_shape = Data['grid_shape']
+    spacing = Data['spacing']
+    origin = Data['origin']
+    atomic_positions = Data['atomic_positions']
+    axis_x = Data['axis_x']
+    axis_y = Data['axis_y']
+    axis_z = Data['axis_z']
+    connections = Data['connections']
+    if ('verbosity' in Data.keys()):
+        verbosity = Data['verbosity']
 
+    # Initializing mayavi with a backend
+
+    if ('in_notebook' in Data.keys()):
+        if('backend' in Data.keys()):
+            mlab.init_notebook(backend = Data['backend'])
+        else:
+            mlab.init_notebook()
+ 
     # Initialize figure
     mlab.figure(size=(800, 600))
 
@@ -54,21 +74,69 @@ def plot_isosurface_from_cube_file(scalar_data, grid_shape, spacing, origin, ato
 
 
     # Plot atomic positions with jmol colors and atomic radius-based size
-    for atom in atomic_positions:
+    length = len(np.array(atomic_positions))
+    X = []
+    Y = []
+    Z = []
+    for i,atom in enumerate(atomic_positions):
+        atom_number, charge, x, y, z = atom
+        # Get jmol color for the atomic number
+        color = jmol_colors.get(atom_number, (0.5, 0.5, 0.5))  # Default to gray if not in map
+        # Get atomic radius (if available) and adjust the size accordingly
+        radius =  atomic_radii.get(atom_number, 50*pm2bohr)  # Default to 50 pm if not in the map
+        size = (radius / 2) # Scale size for visibility
+        # Print atomic info for the user
+        if (verbosity > 2):
+            print(f"Atom: {atom_number}, Position: ({x}, {y}, {z}), Radius: {radius} bohr")
+        X.append(x)
+        Y.append(y)
+        Z.append(z)
+        src =  mlab.points3d(x, y, z, color=color, scale_factor=size)               
+ 
+    src =  mlab.points3d(X, Y, Z, color=(0,0,0), scale_factor=0.0)#size)               
+    src.mlab_source.dataset.lines = np.array(connections)
+    tube = mlab.pipeline.tube(src, tube_radius=0.15)
+    tube.filter.radius_factor = 1.
+    mlab.pipeline.surface(tube, color=(0.8, 0.8, 0))
+ 
+    if ('in_notebook' in Data.keys()):
+       return(src)#mlab.points3d(x, y, z, color=color, scale_factor=size))
+    else:
+        mlab.show()
+
+
+"""
+
+
+    for i,atom in enumerate(atomic_positions):
+        print(atom)
         atom_number, charge, x, y, z = atom
         # Get jmol color for the atomic number
         color = jmol_colors.get(atom_number, (0.5, 0.5, 0.5))  # Default to gray if not in map
         # Get atomic radius (if available) and adjust the size accordingly
         radius = atomic_radii.get(atom_number, 50*pm2bohr)  # Default to 50 pm if not in the map
         size = radius / 2 # Scale size for visibility
-        mlab.points3d(x, y, z, color=color, scale_factor=size)
-
         # Print atomic info for the user
         print(f"Atom: {atom_number}, Position: ({x}, {y}, {z}), Radius: {radius} bohr")
 
+ 
+        if (i == length - 1):
+            if ('in_notebook' in Data.keys()):
+                src =  mlab.points3d(x, y, z, color=color, scale_factor=size)               
+                src.mlab_source.dataset.lines = np.array(connections)
+                tube = mlab.pipeline.tube(src, tube_radius=0.15)
+                tube.filter.radius_factor = 1.
+                mlab.pipeline.surface(tube, color=(0.8, 0.8, 0))
+                return(src)#mlab.points3d(x, y, z, color=color, scale_factor=size))
+        else:
+            mlab.points3d(x, y, z, color=color, scale_factor=size) 
     # Show the plot
-    mlab.show()
+    if ('in_notebook' in Data.keys()):
+        pass
+    else:
+        mlab.show()
 
+"""
 
 # jmol color mapping for elements (atomic number -> RGB color tuple) (from https://jmol.sourceforge.net/jscolors/)
 jmol_colors = {
