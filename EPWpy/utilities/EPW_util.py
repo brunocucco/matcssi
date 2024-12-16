@@ -35,7 +35,7 @@ class EPW_properties:
         return(get_gkk(self.file))
 
 
-def get_connections(x,y,z):
+def get_connections(x,y,z, bond_leng = 3.5):
 
     connections = list()
 
@@ -43,7 +43,7 @@ def get_connections(x,y,z):
         for j in range(len(x)):
 
             dist = np.sqrt((x[i]-x[j])**2+(y[i]-y[j])**2+(z[i]-z[j])**2)
-            if(dist < 2.5):
+            if(dist < bond_leng):
                 connections.append((i,j))
     return(connections)
 
@@ -90,7 +90,7 @@ def read_dtau(filein):
    
     return(x,y,z,u,v,w,connections,mat)
 
-def read_psir_plrn(filein):
+def read_psir_plrn(filein, bond_leng = 2.5):
     """
     reads the psir_plrn
     """
@@ -171,7 +171,7 @@ def read_psir_plrn(filein):
                 t +=1
 
             
-    connections = np.array(get_connections(x,y,z))
+    connections = np.array(get_connections(x,y,z, bond_leng = bond_leng))
     Data = {'mat':mat,
             'x':x,
             'y':y,
@@ -228,11 +228,12 @@ def read_wfc(filein):
     connections = np.array(get_connections(x,y,z))
     return(x,y,z,u,v,w,connections,mat)
 
-def read_cube_file(filein):
+def read_cube_file(filein, bond_leng = 3.5):
     """
     Read a .cube file and return the scalar field data, grid dimensions, 
     atomic positions, origin, and axis vectors.
     """
+    Data = {}
     with open(filein, 'r') as f:
         lines = f.readlines()
 
@@ -265,6 +266,9 @@ def read_cube_file(filein):
         atomic_positions.append((atom_number, charge, x, y, z))
         i += 1
 
+    # Bonds
+    connections = np.array(get_connections(np.array(atomic_positions)[:,2],np.array(atomic_positions)[:,3],np.array(atomic_positions)[:,4], bond_leng))
+ 
     # Read the scalar field data
     scalar_data = []
     expected_num_values = n_points_x * n_points_y * n_points_z
@@ -295,7 +299,15 @@ def read_cube_file(filein):
     scalar_data = np.array(scalar_data).reshape((n_points_z, n_points_y, n_points_x))
 
     # Return all extracted data
-    return scalar_data, (n_points_x, n_points_y, n_points_z), (spacing_x, spacing_y, spacing_z), (origin_x, origin_y, origin_z), atomic_positions, axis_x, axis_y, axis_z
+    Data = {'scalar_data': scalar_data,
+            'grid_shape': (n_points_x, n_points_y, n_points_z),
+            'spacing':  (spacing_x, spacing_y, spacing_z),
+            'origin':  (origin_x, origin_y, origin_z),
+            'atomic_positions': atomic_positions,
+            'connections': connections,
+            'axis_x': axis_x, 'axis_y': axis_y, 'axis_z': axis_z}
+
+    return Data
 
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
