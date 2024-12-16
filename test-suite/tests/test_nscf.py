@@ -21,7 +21,7 @@ def test_nscf():
             env='mpirun', system = 'nscf')
     except:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            env='mpirun --allow-run-as-root')
+            env='mpirun --allow-run-as-root -np')
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
