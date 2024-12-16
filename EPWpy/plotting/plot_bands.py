@@ -322,4 +322,3 @@ def open_sup(file):
         for line in f:
             A.append(np.array(line.split()).astype(float))
     return(np.array(A))
-

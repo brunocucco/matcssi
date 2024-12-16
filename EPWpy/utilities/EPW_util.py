@@ -338,13 +338,9 @@ def read_ibndmax(file):
     f.close()
     return(ibndmax)
 
-
-
- 
 def read_grr(filn, nbnd, nq, nmode):
 
     pass
-
 
 
 if __name__=="__main__":

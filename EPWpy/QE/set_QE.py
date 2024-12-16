@@ -482,7 +482,7 @@ class set_QE:
         """
         # Handle the temps parameter based on the input
         if temps is None:
-            temps = [300.0]
+            temps = [10.0]
             nstemp = 1
         elif len(temps) == 2 and temps[0] < temps[1] and nstemp > 2:
             # Create an evenly spaced grid from temps[0] to temps[1] with nstemp points
@@ -516,7 +516,6 @@ class set_QE:
                                 'nsiter':500,
                                 'broyden_beta': -0.7,
                                 'conv_thr_iaxis':'1.0d-4',
-                                'icoulomb':0,
                                 'nstemp': nstemp,
                                 'temps': temps})
 

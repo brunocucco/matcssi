@@ -1,12 +1,12 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import AutoMinorLocator
+from EPWpy.utilities.constants import CM2MEV
 import re
 import fnmatch
 import os
 
-from EPWpy.utilities.constants import CM2MEV
-
+#### Shashi: To do: Move to EPW_util
 def get_fermi(prefix):
     try:
         ef = float(next(line for line in open(f"./{prefix}/scf/scf.out") if "Fermi energy" in line or "highest" in line).split()[-2])
@@ -42,761 +42,6 @@ def get_sym_points(prefix, out_file=None):
     except ValueError:
         raise ValueError(f"Failed to parse symmetry points from '{out_file}'")
     return points
-
-def band_plot(prefix, xticks, band_file=None, sym_file=None, ylim=(-15, 15)):
-    """
-    Plot the electronic band structure.
-
-    Parameters:
-    - prefix (str): Prefix for the file.
-    - xticks (list): List of x-axis tick labels for symmetry points.
-    - band_file (str): Path to the band structure data file (optional). Default is './<prefix>/bs/bands.dat.gnu'.
-    - sym_file (str): Path to the symmetry points file (optional).
-    - ylim (tuple): Y-axis limits for the plot.
-    """
-
-    # Default data file if not provided
-    if band_file is None:
-        band_file = f'./{prefix.lower()}/bs/bands.dat.gnu'
-
-    # Load data from the specified file
-    bandData = np.loadtxt(band_file)
-    k = np.unique(bandData[:, 0])
-    bands = np.reshape(bandData[:, 1], (-1, len(k)))
-    ef = get_fermi(prefix)
-
-    # Extract symmetry points
-    sym_points = get_sym_points(prefix, out_file=sym_file)
-    if len(sym_points) != len(xticks):
-        raise ValueError("Number of symmetry points does not match number of xticks labels.")
-
-    # Create the plot
-    fig, bnd = plt.subplots(figsize=(4.5, 3))
-
-    # Plot band structure
-    for band in range(len(bands)):
-        bnd.plot(k, bands[band, :] - ef, c='k', lw=0.8)
-
-    # Plot dotted line at Fermi energy
-    bnd.axhline(0, c='red', ls=':')
-
-    # Add x and y-axis labels and grid
-    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
-    bnd.set_xticks(sym_points)
-    bnd.set_xticklabels(xticks)
-    bnd.grid(visible=True, axis='x')
-
-    # Set plot limits
-    bnd.set_xlim(0, k[-1])
-    bnd.set_ylim(ylim)
-    bnd.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-    # Save the figure
-    plt.savefig(f"./{prefix}_band.pdf")
-    print(f"Plot saved as: {prefix}_band.pdf")
-    # Show the figure
-    plt.show()
-    plt.close()
-
-
-def bandos_2plot(prefix, xticks, band_file=None, dos_file=None, sym_file=None, ylim=(-15, 15)):
-    """
-    Plot the electronic band structure and DOS side-by-side.
-
-    Parameters:
-    - prefix (str): Prefix for identifying the project files.
-    - xticks (list): List of x-axis tick labels for symmetry points.
-    - band_file (str): Path to the band structure data file (optional). Default is './<prefix>/bs/bands.dat.gnu'.
-    - dos_file (str): Path to the DOS data file (optional). Default is './<prefix>/<type_run>/<prefix>.dos'.
-    - ylim (tuple): Y-axis limits for the plot.
-    """
-
-    # Default band file if not provided
-    if band_file is None:
-        band_file = f'./{prefix.lower()}/bs/bands.dat.gnu'
-
-    # Default DOS file if not provided
-    if dos_file is None:
-        dos_file = f'./{prefix.lower()}/nscf2/{prefix.lower()}.dos'
-
-    sym_points = get_sym_points(prefix, out_file=sym_file)
-    if len(sym_points) != len(xticks):
-        raise ValueError("Number of symmetry points does not match number of xticks labels.")
-        
-    # Load band data
-    bandData = np.loadtxt(band_file)
-    k = np.unique(bandData[:, 0])
-    bands = np.reshape(bandData[:, 1], (-1, len(k)))
-
-    # Load DOS data
-    dosData = np.loadtxt(dos_file)
-    energy = dosData[:, 0]
-    density = dosData[:, 1]
-
-    # Get Fermi energy
-    ef = get_fermi(prefix)
-
-    # Create the plot
-    fig, (bnd, dos) = plt.subplots(1, 2, sharey=True, gridspec_kw={'width_ratios': [4, 1]}, figsize=(6, 3))
-    fig.subplots_adjust(wspace=0.06, hspace=0.06)
-
-    # Plot band structure 
-    for band in range(len(bands)):
-        bnd.plot(k, bands[band, :] - ef, c='k', lw=0.8)
-
-    # Plot dotted line at Fermi energy
-    bnd.axhline(0, c='red', ls=':')
-
-    # Add x and y-axis labels
-    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
-    bnd.set_xticks(sym_points)
-    bnd.set_xticklabels(xticks)
-    bnd.grid(visible=True, axis='x')
-    bnd.set_xlim(0, k[-1])
-    bnd.set_ylim(ylim)
-    bnd.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-    # Plot DOS 
-    dos.plot(density, energy - ef, c='k', lw=0.8)
-    windowFactor = 1.05
-    dos.set_xlim(0, np.max(density) * windowFactor)
-    dos.yaxis.set_minor_locator(AutoMinorLocator(2))
-    dos.axhline(0, c='red', ls=':')
-    dos.set_xlabel('DOS \n (States/eV)')
-
-    # Save the figure
-    plt.savefig(f"./{prefix}_band_dos.pdf")
-    print(f"Plot saved as: {prefix}_band_dos.pdf")
-    # Show the figure
-    plt.show()
-    plt.close()
-
-# Phonon band plot
-
-
-def phband_plot(prefix, xticks, band_file=None, sym_file=None):
-    """
-    Plot phonon dispersion curves, supporting multiple file formats (e.g., pb.freq.gp, phband.dat).
-    Parameters:
-    - prefix (str): Prefix for identifying the project files.
-    - xticks (list): List of x-axis tick labels for symmetry points.
-    - band_file: Path to the phonon band structure data file.
-    - sym_file:high-symmetry coordinates
-    """
-    try:
-        if band_file is None:
-            band_file = f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp'
-        print(f"Reading data from: {band_file}")
-        with open(band_file, 'r') as f:
-            first_line = f.readline().strip().split()
-            num_columns = len(first_line)
-
-        # Load the data
-        data = np.loadtxt(band_file)
-
-        if num_columns > 2:
-            q_points = data[:, 0]  # q-points
-            bands = data[:, 1:] * CM2MEV  # cm-1 to meV
-        else:
-            q_points = data[:, 0] 
-            bands = data[:, 1].reshape(-1, 1) # meV
-
-        # Identify breaks in q-points to avoid connecting segments
-        discontinuities = np.where(np.diff(q_points) < 0)[0] + 1
-        segments = np.split(q_points, discontinuities)
-        band_segments = [np.split(bands[:, band], discontinuities) for band in range(bands.shape[1])]
-
-        sym_points = get_sym_points(prefix, out_file=sym_file)
-        if len(sym_points) != len(xticks):
-            raise ValueError("Number of symmetry points does not match number of xticks labels.")
-
-        # Create the plot
-        fig, ax = plt.subplots(figsize=(4.5, 3))
-
-        for band in range(bands.shape[1]):
-            for i, segment in enumerate(segments):
-                ax.plot(segment, band_segments[band][i], c='k', lw=0.8)
-
-        # Set axis limits
-        window_factor = 1.05
-        ax.set_xlim(0, q_points[-1])
-        ax.set_ylim(np.min(bands) * window_factor, np.max(bands) * window_factor)
-        ax.yaxis.set_minor_locator(AutoMinorLocator(2))
-        
-        # Add labels and grid
-        ax.set_ylabel(r'$\omega$ (meV)')
-        ax.set_xticks(sym_points)
-        ax.set_xticklabels(xticks)
-        ax.grid(visible=True, axis='x')
-
-        # Add a horizontal line at 0 for negative frequencies
-        if np.min(bands) < 0:
-            ax.axhline(y=0, color='gray', linestyle='--', linewidth=0.5)
-
-        plt.savefig(f"./{prefix}_phonon_dispersion.pdf")
-        print(f"Plot saved as: {prefix}_phonon_dispersion.pdf")
-        plt.show()
-        plt.close()
-
-    except Exception as e:
-        print(f"Error while processing {band_file}: {e}")
-        raise
-
-
-# plot both phonon band and DOS
-def phonon_plot(prefix, xticks, band_file=None, dos_file=None):
-    """
-    - xticks (list): List of x-axis tick labels for symmetry points.
-    - band_file (str): Path to the phonon band structure data file (optional). Default is './<prefix>/ph/<prefix>.freq.gp'.
-    - dos_file (str): Path to the phonon DOS data file (optional). Default is './<prefix>/ph/<prefix>.dos'.
-    """
-    # Default file paths if not provided
-    if band_file is None:
-        band_file = f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp'
-    if dos_file is None:
-        dos_file = f'./{prefix.lower()}/ph/{prefix.lower()}.dos'
-
-    # Load data from the band and DOS files
-    phononData = np.loadtxt(band_file)
-    qPoints = phononData[:, 0]
-    bands = phononData[:, 1:] * CM2MEV  # Convert to meV
-
-    dosData = np.loadtxt(dos_file)
-    frequency = dosData[:, 0] * CM2MEV  # Convert to meV
-    density = dosData[:, 1]
-
-    # Set the figure size for consistent height and reduced width
-    fig, (phonon, dos) = plt.subplots(1, 2, sharey=True, gridspec_kw={'width_ratios': [4, 1]}, figsize=(6, 3))
-    fig.subplots_adjust(wspace=0.08)
-
-    # Plot phonon dispersion
-    for band in range(bands.shape[1]):
-        phonon.plot(qPoints, bands[:, band], c='k', lw=0.8)  # Consistent color and line width
-
-    # Set axis limits for phonon band plot
-    windowFactor = 1.05
-    phonon.set_xlim(0, qPoints[-1])
-    phonon.set_ylim(np.min(bands) * windowFactor, np.max(bands) * windowFactor)
-    phonon.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-    # Add y-axis label and grid
-    phonon.set_ylabel(r'$\omega$ (meV)')
-    phonon.set_xticks(get_sym_points(prefix), xticks)
-    phonon.grid(visible=True, axis='x')
-
-    # Add horizontal line at zero frequency if needed
-    if np.min(bands) < 0:
-        phonon.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-        dos.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-
-    # Plot phonon DOS
-    dos.plot(density, frequency, c='k', lw=0.8)  # Consistent color and line width
-
-    # Set axis limits for DOS
-    dos.set_xlim(0, np.max(density) * windowFactor)
-    dos.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-    # Add x-axis label for DOS
-    dos.set_xlabel('PhDOS \n (States/meV)')
-
-    # Save the figure
-    plt.savefig(f"./{prefix}_phonons.pdf")
-    print(f"Plot saved as: {prefix}_phonons.pdf")
-
-    # Show the figure
-    plt.show()
-    plt.close()
-
-### a2f plot ###
-def plot_a2f(prefix, data_file=None, nqsmear=10, font=8):
-     # Default file paths if not provided
-    if data_file is None:
-        data_file = f"./{prefix}/epw/{prefix}.a2f"
-
-    a2f = np.loadtxt(data_file, skiprows=1, max_rows=500)
-
-    fig = plt.figure(figsize=(4.0, 3.0))
-    ax1 = fig.add_subplot(1,1,1)
-
-    ax1.set_xlabel(r'$\omega$ (meV)', fontsize=font)
-    ax1.set_ylabel(r'$\alpha^2F(\omega)$', fontsize=font)
-    ax1.set_xlim(0,max(a2f[:,0]))
-    ax1.set_ylim(0,max(a2f[:,nqsmear+1])+0.25)
-    ax1.plot(a2f[:,0], a2f[:,1], color='k', lw=0.8, label=r'$\alpha^2F(\omega)$')
-    ax1.plot(a2f[:,0], a2f[:,nqsmear+1], color='k', linestyle='--', lw=1, label=r'$\lambda$')
-    ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-    ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
-    ax1.legend()
-    ax1.tick_params(axis="y", labelsize=font)
-    ax1.tick_params(axis="x", labelsize=font)
-    
-    plt.tight_layout()
-    plt.savefig(f"./{prefix}_a2f_plot.pdf")
-    print(f"Plot saved as: {prefix}_a2f_plot.pdf")
-    plt.show()
-
-#### Isotropic gap (real and imaginary) convergence
-
-def gap_iso_real_imag_conv(prefix, temp=0.3, font=8):
-    """
-    Plot the superconducting gap along the imaginary axis and Pade approximation.
-
-    Parameters:
-    - prefix (str): Directory prefix for the project files.
-    - temp (float): Temperature for which the gap is calculated (in K).
-    - font (int): Font size for plot labels.
-    """
-    try:
-        # Save current working directory
-        original_cwd = os.getcwd()
-
-        # Define the EPW directory
-        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
-        if not os.path.isdir(epw_dir):
-            raise FileNotFoundError(f"Directory not found: {epw_dir}")
-
-        # Navigate to the EPW directory
-        os.chdir(epw_dir)
-
-        # Load data files
-        imag_iso_file = f'{prefix}.imag_iso_00{temp}0'
-        imag_pade_file = f'{prefix}.pade_iso_00{temp}0'
-
-        if not os.path.isfile(imag_iso_file):
-            raise FileNotFoundError(f"File not found: {imag_iso_file}")
-        if not os.path.isfile(imag_pade_file):
-            raise FileNotFoundError(f"File not found: {imag_pade_file}")
-
-        imag_iso = np.loadtxt(imag_iso_file, skiprows=1) * 1000  # Convert to meV
-        imag_pade = np.loadtxt(imag_pade_file, skiprows=1) * 1000  # Convert to meV
-
-        # Plotting
-        fig = plt.figure(figsize=(12.5, 4.2))
-        ax1 = fig.add_subplot(1, 2, 1)
-        ax2 = fig.add_subplot(1, 2, 2)
-
-        # Plot gap along imaginary axis
-        ax1.plot(imag_iso[:, 0], imag_iso[:, 2], color='k')
-        ax1.set_title(f'Gap conv. along Im. axis at T = {temp} K', fontsize=font)
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax1.set_ylabel('$\Delta$ [meV]', fontsize=font)
-        ax1.set_xlabel('$\omega$ [meV]', fontsize=font)
-
-        # Plot gap using Pade approximation
-        ax2.plot(imag_pade[:, 0], imag_pade[:, 3], color='k')
-        ax2.plot(imag_pade[:, 0], imag_pade[:, 4], color='r')
-        ax2.legend(['Re($\Delta$): Pade approx.', 'Im($\Delta$): Pade approx.'], fontsize=font - 2)
-        ax2.set_ylabel('$\Delta$ [meV]', fontsize=font)
-        ax2.set_xlabel('$\omega$ [meV]', fontsize=font)
-        ax2.tick_params(axis="y", labelsize=font)
-        ax2.tick_params(axis="x", labelsize=font)
-        ax2.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax2.set_title(f'Gap conv. using Pade approx. at T = {temp} K', fontsize=font)
-
-        # Finalize and save plot
-        plt.tight_layout()
-        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_real_imag.pdf")
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-    
-    finally:
-        # Ensure we return to the original working directory
-        os.chdir(original_cwd)
-
-    
-#### Isotropic gap (Imaginary)
-
-def gap_iso_imag(prefix, temp=0.3, font=8):
-    """
-    Plot the superconducting gap along the imaginary axis.
-
-    Parameters:
-    - prefix (str): Directory prefix for the project files.
-    - temp (float): Temperature for which the gap is calculated (in K).
-    - font (int): Font size for plot labels.
-    """
-    try:
-        # Save current working directory
-        original_cwd = os.getcwd()
-
-        # Define the EPW directory
-        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
-        if not os.path.isdir(epw_dir):
-            raise FileNotFoundError(f"Directory not found: {epw_dir}")
-
-        # Navigate to the EPW directory
-        os.chdir(epw_dir)
-
-        # Load data
-        imag_iso_file = f'{prefix}.imag_iso_00{temp}0'
-        if not os.path.isfile(imag_iso_file):
-            raise FileNotFoundError(f"File not found: {imag_iso_file}")
-
-        imag_iso = np.loadtxt(imag_iso_file, skiprows=1) * 1000  # Convert to meV
-
-        # Plotting
-        fig = plt.figure(figsize=(5.5, 4.0))
-        ax1 = fig.add_subplot(1, 1, 1)
-
-        # Plot gap along imaginary axis
-        ax1.plot(imag_iso[:, 0], imag_iso[:, 2])
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax1.set_ylabel('$\Delta$ [meV]', fontsize=font)
-        ax1.set_xlabel('$\omega$ [meV]', fontsize=font)
-
-        # Save and display the plot
-        plt.tight_layout()
-        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_imag.pdf")
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-    
-    finally:
-        # Ensure we return to the original working directory
-        os.chdir(original_cwd)
-
-#### Isotropic gap (Imaginary, real and ) vs. temeprature
-def gap_iso_real_imag_temp(prefix, tempmax, font=8):
-    try:
-        # Define the directory
-        epw_dir = os.path.join(f'./{prefix}/epw')
-        if not os.path.isdir(epw_dir):
-            raise FileNotFoundError(f"Directory not found: {epw_dir}")
-
-        # Get the list of relevant files
-        gap0_imag = sorted(fnmatch.filter(os.listdir(epw_dir), "*.imag_iso*"))
-        gap0_pade = sorted(fnmatch.filter(os.listdir(epw_dir), "*.pade_iso*"))
-
-        if not gap0_imag or not gap0_pade:
-            raise FileNotFoundError("No matching files found for imaginary or Pade data.")
-
-        # Initialize arrays for gaps
-        imag_delta = np.zeros(len(gap0_imag))
-        pade_delta = np.zeros(len(gap0_pade))
-
-        # Process imaginary axis data
-        for i, fname in enumerate(gap0_imag):
-            file_path = os.path.join(epw_dir, fname)
-            try:
-                _, _, imag_delta[i] = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
-                imag_delta[i] *= 1000  # Convert to meV
-            except Exception as e:
-                print(f"Error reading file: {file_path}, {e}")
-                continue
-
-        # Process Pade approximation data
-        for i, fname in enumerate(gap0_pade):
-            file_path = os.path.join(epw_dir, fname)
-            try:
-                _, _, _, pade_delta[i], _ = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
-                pade_delta[i] *= 1000  # Convert to meV
-            except Exception as e:
-                print(f"Error reading file: {file_path}, {e}")
-                continue
-
-        # Extract temperatures from file names
-        imag_temp = [
-            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
-        ]
-        pade_temp = [
-            float(re.search(r"pade_iso_(\S+)", fname).group(1)) for fname in gap0_pade if re.search(r"pade_iso_(\S+)", fname)
-        ]
-
-        # Plot the data
-        fig, ax1 = plt.subplots(figsize=(4.5, 3.5))
-        ax1.set_title('Superconducting Gap vs. Temperature', fontsize=font)
-        ax1.set_xlabel('Temperature (K)', fontsize=font)
-        ax1.set_xlim(0, tempmax)
-        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Im. axis')
-        ax1.plot(pade_temp, pade_delta, linestyle='--', marker='o', c='r', label='Pade approx.')
-        ax1.legend(fontsize=font - 2)
-        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-        plt.tight_layout()
-        plot_file = f"./{prefix}_iso_gap_real_imag_vs_Temp.pdf"
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-    
-#### Isotropic gap Imaginary vs. temeprature
-def gap_iso_imag_temp(prefix, tempmax, font=8):
-    """
-    Plot the superconducting gap vs. temperature (Imaginary axis only).
-
-    Parameters:
-    - prefix (str): Directory prefix for the project files.
-    - tempmax (float): Maximum temperature to display on the x-axis.
-    - font (int): Font size for plot labels.
-    """
-    try:
-        # Get current working directory to return to later
-        original_cwd = os.getcwd()
-        
-        # Define the EPW directory
-        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
-        if not os.path.isdir(epw_dir):
-            raise FileNotFoundError(f"Directory not found: {epw_dir}")
-
-        # Get the list of relevant files
-        gap0_imag = sorted(fnmatch.filter(os.listdir(epw_dir), "*.imag_iso*"))
-        if not gap0_imag:
-            raise FileNotFoundError("No matching files found for imaginary axis data (*.imag_iso*).")
-
-        # Initialize arrays for gaps
-        imag_delta = np.zeros(len(gap0_imag))
-
-        # Process imaginary axis data
-        for i, fname in enumerate(gap0_imag):
-            file_path = os.path.join(epw_dir, fname)
-            try:
-                _, _, imag_delta[i] = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
-                imag_delta[i] *= 1000  # Convert to meV
-            except Exception as e:
-                print(f"Error reading file: {file_path}, {e}")
-                continue
-
-        # Extract temperatures from file names
-        imag_temp = [
-            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
-        ]
-
-        if len(imag_temp) == 0 or len(imag_delta) == 0:
-            raise ValueError("No valid temperature or gap data found.")
-
-        # Plot the data
-        fig, ax1 = plt.subplots(figsize=(4.5, 3.5))
-        ax1.set_title('Superconducting Gap vs. Temperature', fontsize=font)
-        ax1.set_xlabel('Temperature (K)', fontsize=font)
-        ax1.set_xlim(0, tempmax)
-        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Imag. Axis')
-        ax1.legend(fontsize=font - 2)
-        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-        plt.tight_layout()
-        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_imag_vs_Temp.pdf")
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-    
-    finally:
-        # Ensure we return to the original directory
-        os.chdir(original_cwd)
-
-    
- ### FBW gap
-def gap_iso_imag_fbw(prefix, tempmax, font=8):
-    """
-    Plot the superconducting gap vs. temperature (Imaginary axis) for FBW data.
-
-    Parameters:
-    - prefix (str): Directory prefix for the project files.
-    - tempmax (float): Maximum temperature to display on the x-axis.
-    - font (int): Font size for plot labels.
-    """
-    # Save the current working directory
-    original_cwd = os.getcwd()
-
-    try:
-        # Define the FBW directory
-        fbw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
-        if not os.path.isdir(fbw_dir):
-            raise FileNotFoundError(f"Directory not found: {fbw_dir}")
-
-        # List relevant files in the FBW directory
-        gap0_imag = sorted(fnmatch.filter(os.listdir(fbw_dir), "*.imag_iso*"))
-        if not gap0_imag:
-            raise FileNotFoundError("No matching files found for imaginary axis data (*.imag_iso*).")
-
-        # Initialize arrays for gaps
-        imag_delta = np.zeros(len(gap0_imag))
-
-        # Process imaginary axis data
-        for i, fname in enumerate(gap0_imag):
-            file_path = os.path.join(fbw_dir, fname)
-            try:
-                _, _, imag_delta[i], _ = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
-                imag_delta[i] *= 1000  # Convert to meV
-            except Exception as e:
-                print(f"Error reading file: {file_path}, {e}")
-                continue
-
-        # Extract temperatures from file names
-        imag_temp = [
-            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
-        ]
-
-        # Plot the data
-        fig, ax1 = plt.subplots(figsize=(4.5, 3.5))
-        ax1.set_title('Superconducting Gap vs. Temperature', fontsize=font)
-        ax1.set_xlabel('Temperature (K)', fontsize=font)
-        ax1.set_xlim(0, tempmax)
-        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Imag. Axis')
-        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-
-        plt.tight_layout()
-        plot_file = os.path.join(original_cwd, f"{prefix}_iso_FBW_gap_imag_vs_Temp.pdf")
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-    finally:
-        # Ensure we return to the original directory
-        os.chdir(original_cwd)
-
-   
- ### FBW-FSR gap comparison
-
-def gap_iso_fsr_and_fbw(prefix, home, tempmax, font=8):
-    # Change directory to the specified 'home' directory
-    # Change directory to the specified 'home' directory
-    os.chdir(home)
-    
-    # Get list of files in the directories
-    dir_fsr = os.listdir(f'./{prefix}/epw')
-    dir_fbw = os.listdir(f'./{prefix}/fbw')
-    
-    # Filter out files with pattern "*.imag_iso*" from FSR and FBW directories
-    gap_files_imag_fsr = sorted([file for file in dir_fsr if fnmatch.fnmatch(file, "*.imag_iso*")])
-    gap_files_imag_fbw = sorted([file for file in dir_fbw if fnmatch.fnmatch(file, "*.imag_iso*")])
-    
-    # Initialize arrays to store gap values
-    gap_values_fsr = np.zeros(len(gap_files_imag_fsr))
-    gap_values_fbw = np.zeros(len(gap_files_imag_fbw))
-    
-    # Extract gap values from files
-    for i, file in enumerate(gap_files_imag_fsr):
-        full_path = os.path.join(home, prefix, "epw", file)  # Construct full path
-        try:
-            _, _, gap_values_fsr[i] = np.loadtxt(full_path, unpack=True, skiprows=1, max_rows=1)
-            gap_values_fsr[i] *= 1000  # Convert to meV
-        except Exception as e:
-            print(f"Error loading file {full_path}: {e}")
-        
-    for i, file in enumerate(gap_files_imag_fbw):
-        full_path = os.path.join(home, prefix, "fbw", file)  # Construct full path
-        try:
-            _, _, gap_values_fbw[i], _ = np.loadtxt(full_path, unpack=True, skiprows=1, max_rows=1)
-            gap_values_fbw[i] *= 1000  # Convert to meV
-        except Exception as e:
-            print(f"Error loading file {full_path}: {e}")
-    
-    # Extract temperatures from file names
-    imag_temp_fsr = [float(re.findall("imag_iso_(\S+)", fname)[0]) for fname in gap_files_imag_fsr]
-    imag_temp_fbw = [float(re.findall("imag_iso_(\S+)", fname)[0]) for fname in gap_files_imag_fbw]
-    
-    ## Plot
-    fig, ax1 = plt.subplots(figsize=(4.5, 3.5))
-    ax1.set_title('Superconducting Gap vs. Temperature', fontsize=font)
-    ax1.set_xlabel('Temperature (K)', fontsize=font)
-    ax1.set_xlim(0, tempmax)   
-    
-    ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
-    ax1.tick_params(axis="both", labelsize=font)
-    ax1.plot(imag_temp_fsr, gap_values_fsr, linestyle='-', marker='o', c='k', label='FSR')
-    ax1.plot(imag_temp_fbw, gap_values_fbw, linestyle='-', marker='*', c='r', label='FBW')
-    ax1.legend()
-    windowFactor = 1.05
-    ax1.set_ylim(0, np.max(gap_values_fsr) * windowFactor)
-    ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-    
-    plt.tight_layout()
-    plt.savefig(f"./{prefix}_iso_FSR_FBW_gap_vs_Temp.pdf")
-    plt.show()
-
-
-def max_eig_temp(prefix, filename="epw2.out", nstemp=21, font=8):
-    """
-    Plot maximum eigenvalue vs. temperature from data file.
-
-    Parameters:
-    - prefix (str): Directory prefix for project files.
-    - filename (str): File containing eigenvalue data. Default is "epw2.out".
-    - nstemp (int): Number of temperature points to read. Default is 21.
-    - font (int): Font size for plot labels. Default is 12.
-    """
-    try:
-        # Construct file path
-        file_path = f"./{prefix}/epw/{filename}"
-        if not os.path.isfile(file_path):
-            raise FileNotFoundError(f"File not found: {file_path}")
-
-        # Read file and extract relevant lines
-        with open(file_path, 'r') as f:
-            lines = f.readlines()
-
-        temp_vs_eig_lines = []
-        for index, line in enumerate(lines):
-            if "Temp." in line and "Max." in line:  # Identify the header
-                temp_vs_eig_lines = lines[index + 2 : index + 2 + nstemp]  # Extract data lines
-                break
-
-        if not temp_vs_eig_lines:
-            raise ValueError(f"Could not find 'Temp.' and 'Max.' section in {file_path}")
-
-        # Parse temperature and eigenvalue data
-        temp_vs_maxeigen = []
-        for line in temp_vs_eig_lines:
-            # Skip separator lines or lines with non-numeric data
-            parts = line.split()
-            if len(parts) < 2 or not parts[0].replace('.', '', 1).isdigit():
-                continue
-            temp_vs_maxeigen.append([float(parts[0]), float(parts[1])])
-
-        if not temp_vs_maxeigen:
-            raise ValueError("No valid temperature and eigenvalue data found.")
-
-        temp_vs_maxeigen = np.array(temp_vs_maxeigen)
-
-        # Plot the data
-        fig = plt.figure(figsize=(4.5, 3.0))
-        ax1 = fig.add_subplot(1, 1, 1)
-        ax1.tick_params(axis="y", labelsize=font)
-        ax1.tick_params(axis="x", labelsize=font)
-        ax1.set_xlabel('Temperature (K)', fontsize=font)
-        ax1.set_ylabel('Max. Eigenvalue', fontsize=font)
-        ax1.set_xlim(0, max(temp_vs_maxeigen[:, 0]) + 0.5)
-        ax1.set_ylim(0, max(temp_vs_maxeigen[:, 1]) + 0.5)
-        ax1.axhline(1, c='k', ls=':', label='Threshold')
-        ax1.plot(temp_vs_maxeigen[:, 0], temp_vs_maxeigen[:, 1], c='k', marker='o', label='Max. Eigenvalue')
-        ax1.legend(fontsize=font - 2)
-
-        plt.tight_layout()
-        plot_file = f"./{prefix}_max_eig_value_vs_Temp.pdf"
-        plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
-        plt.show()
-
-    except Exception as e:
-        print(f"Error: {e}")
-
 
 ##### get the q-path for phonon selfenergy and nesting function plot
 def get_qpath(prefix, input_file=None, output_file=None, pattern=None):
@@ -882,6 +127,437 @@ def extract_nesting(prefix, input_file=None, output_file=None, pattern=None):
         for idx, value in enumerate(filtered_lines, start=1):
             outfile.write(f"{idx} {value}\n")
 
+###############
+### a2f plot ###
+def plot_a2f(prefix, data_file=None, nqsmear=10, font=8):
+     # Default file paths if not provided
+    if data_file is None:
+        data_file = f"./{prefix}/epw/{prefix}.a2f"
+
+    a2f = np.loadtxt(data_file, skiprows=1, max_rows=500)
+
+    fig = plt.figure(figsize=(3.5, 3.0))
+    ax1 = fig.add_subplot(1,1,1)
+
+    ax1.set_xlabel(r'$\omega$ (meV)', fontsize=font)
+    ax1.set_ylabel(r'$\alpha^2F(\omega)$', fontsize=font)
+    ax1.set_xlim(0,max(a2f[:,0]))
+    ax1.set_ylim(0,max(a2f[:,nqsmear+1])+0.25)
+    ax1.plot(a2f[:,0], a2f[:,1], color='k', lw=0.8, label=r'$\alpha^2F(\omega)$')
+    ax1.plot(a2f[:,0], a2f[:,nqsmear+1], color='k', linestyle='--', lw=1, label=r'$\lambda$')
+    ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+    ax1.xaxis.set_minor_locator(AutoMinorLocator(2))
+    ax1.legend()
+    ax1.tick_params(axis="y", labelsize=font)
+    ax1.tick_params(axis="x", labelsize=font)
+    
+    plt.tight_layout()
+    plt.savefig(f"./{prefix}_a2f_plot.pdf")
+    #print#(f"Plot saved as: {prefix}_a2f_plot.pdf")
+    plt.show()
+
+#### Isotropic gap (real and imaginary) convergence
+
+def gap_iso_real_imag_conv(prefix, temp=0.3, font=8):
+    """
+    Plot the superconducting gap along the imaginary axis and Pade approximation.
+
+    Parameters:
+    - prefix (str): Directory prefix for the project files.
+    - temp (float): Temperature for which the gap is calculated (in K).
+    - font (int): Font size for plot labels.
+    """
+    try:
+        # Save current working directory
+        original_cwd = os.getcwd()
+
+        # Define the EPW directory
+        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
+        if not os.path.isdir(epw_dir):
+            raise FileNotFoundError(f"Directory not found: {epw_dir}")
+
+        # Navigate to the EPW directory
+        os.chdir(epw_dir)
+
+        # Load data files
+        imag_iso_file = f'{prefix}.imag_iso_00{temp}0'
+        imag_pade_file = f'{prefix}.pade_iso_00{temp}0'
+
+        if not os.path.isfile(imag_iso_file):
+            raise FileNotFoundError(f"File not found: {imag_iso_file}")
+        if not os.path.isfile(imag_pade_file):
+            raise FileNotFoundError(f"File not found: {imag_pade_file}")
+
+        imag_iso = np.loadtxt(imag_iso_file, skiprows=1) * 1000  # Convert to meV
+        imag_pade = np.loadtxt(imag_pade_file, skiprows=1) * 1000  # Convert to meV
+
+        # Plotting
+        fig = plt.figure(figsize=(12.5, 4.2))
+        ax1 = fig.add_subplot(1, 2, 1)
+        ax2 = fig.add_subplot(1, 2, 2)
+
+        # Plot gap along imaginary axis
+        ax1.plot(imag_iso[:, 0], imag_iso[:, 2], color='k')
+        ax1.set_title(f'Gap conv. along Im. axis at T = {temp} K', fontsize=font)
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+        ax1.set_ylabel('$\Delta$ [meV]', fontsize=font)
+        ax1.set_xlabel('$\omega$ [meV]', fontsize=font)
+
+        # Plot gap using Pade approximation
+        ax2.plot(imag_pade[:, 0], imag_pade[:, 3], color='k')
+        ax2.plot(imag_pade[:, 0], imag_pade[:, 4], color='r')
+        ax2.legend(['Re($\Delta$): Pade approx.', 'Im($\Delta$): Pade approx.'], fontsize=font - 2)
+        ax2.set_ylabel('$\Delta$ [meV]', fontsize=font)
+        ax2.set_xlabel('$\omega$ [meV]', fontsize=font)
+        ax2.tick_params(axis="y", labelsize=font)
+        ax2.tick_params(axis="x", labelsize=font)
+        ax2.yaxis.set_minor_locator(AutoMinorLocator(2))
+        ax2.set_title(f'Gap conv. using Pade approx. at T = {temp} K', fontsize=font)
+
+        # Finalize and save plot
+        plt.tight_layout()
+        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_real_imag.pdf")
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+    
+    finally:
+        # Ensure we return to the original working directory
+        os.chdir(original_cwd)
+
+    
+#### Isotropic gap (Imaginary)
+
+def gap_iso_imag(prefix, temp=0.3, font=8):
+    """
+    Plot the superconducting gap along the imaginary axis.
+
+    Parameters:
+    - prefix (str): Directory prefix for the project files.
+    - temp (float): Temperature for which the gap is calculated (in K).
+    - font (int): Font size for plot labels.
+    """
+    try:
+        # Save current working directory
+        original_cwd = os.getcwd()
+
+        # Define the EPW directory
+        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
+        if not os.path.isdir(epw_dir):
+            raise FileNotFoundError(f"Directory not found: {epw_dir}")
+
+        # Navigate to the EPW directory
+        os.chdir(epw_dir)
+
+        # Load data
+        imag_iso_file = f'{prefix}.imag_iso_00{temp}0'
+        if not os.path.isfile(imag_iso_file):
+            raise FileNotFoundError(f"File not found: {imag_iso_file}")
+
+        imag_iso = np.loadtxt(imag_iso_file, skiprows=1) * 1000  # Convert to meV
+
+        # Plotting
+        fig = plt.figure(figsize=(5.5, 4.0))
+        ax1 = fig.add_subplot(1, 1, 1)
+
+        # Plot gap along imaginary axis
+        ax1.plot(imag_iso[:, 0], imag_iso[:, 2])
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+        ax1.set_ylabel('$\Delta$ [meV]', fontsize=font)
+        ax1.set_xlabel('$\omega$ [meV]', fontsize=font)
+
+        # Save and display the plot
+        plt.tight_layout()
+        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_imag.pdf")
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+    
+    finally:
+        # Ensure we return to the original working directory
+        os.chdir(original_cwd)
+
+#### Isotropic gap (Imaginary, real and ) vs. temeprature
+def gap_iso_real_imag_temp(prefix, tempmax, font=8):
+    try:
+        # Define the directory
+        epw_dir = os.path.join(f'./{prefix}/epw')
+        if not os.path.isdir(epw_dir):
+            raise FileNotFoundError(f"Directory not found: {epw_dir}")
+
+        # Get the list of relevant files
+        gap0_imag = sorted(fnmatch.filter(os.listdir(epw_dir), "*.imag_iso*"))
+        gap0_pade = sorted(fnmatch.filter(os.listdir(epw_dir), "*.pade_iso*"))
+
+        if not gap0_imag or not gap0_pade:
+            raise FileNotFoundError("No matching files found for imaginary or Pade data.")
+
+        # Initialize arrays for gaps
+        imag_delta = np.zeros(len(gap0_imag))
+        pade_delta = np.zeros(len(gap0_pade))
+
+        # Process imaginary axis data
+        for i, fname in enumerate(gap0_imag):
+            file_path = os.path.join(epw_dir, fname)
+            try:
+                _, _, imag_delta[i] = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
+                imag_delta[i] *= 1000  # Convert to meV
+            except Exception as e:
+                print(f"Error reading file: {file_path}, {e}")
+                continue
+
+        # Process Pade approximation data
+        for i, fname in enumerate(gap0_pade):
+            file_path = os.path.join(epw_dir, fname)
+            try:
+                _, _, _, pade_delta[i], _ = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
+                pade_delta[i] *= 1000  # Convert to meV
+            except Exception as e:
+                print(f"Error reading file: {file_path}, {e}")
+                continue
+
+        # Extract temperatures from file names
+        imag_temp = [
+            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
+        ]
+        pade_temp = [
+            float(re.search(r"pade_iso_(\S+)", fname).group(1)) for fname in gap0_pade if re.search(r"pade_iso_(\S+)", fname)
+        ]
+
+        # Plot the data
+        fig, ax1 = plt.subplots(figsize=(4.0, 3.0))
+        ax1.set_title('Superconducting gap vs. Temperature', fontsize=font)
+        ax1.set_xlabel('Temperature (K)', fontsize=font)
+        ax1.set_xlim(0, tempmax)
+        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Im. axis')
+        ax1.plot(pade_temp, pade_delta, linestyle='--', marker='o', c='r', label='Pade approx.')
+        ax1.legend(fontsize=font - 2)
+        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+        plt.tight_layout()
+        plot_file = f"./{prefix}_iso_gap_real_imag_vs_Temp.pdf"
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+    
+#### Isotropic gap Imaginary vs. temeprature
+def gap_iso_imag_temp(prefix, tempmax, font=8):
+    """
+    Plot the superconducting gap vs. temperature (Imaginary axis only).
+
+    Parameters:
+    - prefix (str): Directory prefix for the project files.
+    - tempmax (float): Maximum temperature to display on the x-axis.
+    - font (int): Font size for plot labels.
+    """
+    try:
+        # Get current working directory to return to later
+        original_cwd = os.getcwd()
+        
+        # Define the EPW directory
+        epw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
+        if not os.path.isdir(epw_dir):
+            raise FileNotFoundError(f"Directory not found: {epw_dir}")
+
+        # Get the list of relevant files
+        gap0_imag = sorted(fnmatch.filter(os.listdir(epw_dir), "*.imag_iso*"))
+        if not gap0_imag:
+            raise FileNotFoundError("No matching files found for imaginary axis data (*.imag_iso*).")
+
+        # Initialize arrays for gaps
+        imag_delta = np.zeros(len(gap0_imag))
+
+        # Process imaginary axis data
+        for i, fname in enumerate(gap0_imag):
+            file_path = os.path.join(epw_dir, fname)
+            try:
+                _, _, imag_delta[i] = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
+                imag_delta[i] *= 1000  # Convert to meV
+            except Exception as e:
+                print(f"Error reading file: {file_path}, {e}")
+                continue
+
+        # Extract temperatures from file names
+        imag_temp = [
+            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
+        ]
+
+        if len(imag_temp) == 0 or len(imag_delta) == 0:
+            raise ValueError("No valid temperature or gap data found.")
+
+        # Plot the data
+        fig, ax1 = plt.subplots(figsize=(4.0, 3.0))
+        ax1.set_title('Superconducting gap vs. Temperature', fontsize=font)
+        ax1.set_xlabel('Temperature (K)', fontsize=font)
+        ax1.set_xlim(0, tempmax)
+        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Imag. Axis')
+        ax1.legend(fontsize=font - 2)
+        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+        plt.tight_layout()
+        plot_file = os.path.join(original_cwd, f"{prefix}_iso_gap_imag_vs_Temp.pdf")
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+    
+    finally:
+        # Ensure we return to the original directory
+        os.chdir(original_cwd)
+
+    
+ ### FBW gap
+def gap_iso_imag_fbw(prefix, tempmax, font=8):
+    """
+    Plot the superconducting gap vs. temperature (Imaginary axis) for FBW data.
+
+    Parameters:
+    - prefix (str): Directory prefix for the project files.
+    - tempmax (float): Maximum temperature to display on the x-axis.
+    - font (int): Font size for plot labels.
+    """
+    # Save the current working directory
+    original_cwd = os.getcwd()
+
+    try:
+        # Define the FBW directory
+        fbw_dir = os.path.join(original_cwd, f'./{prefix}/epw')
+        if not os.path.isdir(fbw_dir):
+            raise FileNotFoundError(f"Directory not found: {fbw_dir}")
+
+        # List relevant files in the FBW directory
+        gap0_imag = sorted(fnmatch.filter(os.listdir(fbw_dir), "*.imag_iso*"))
+        if not gap0_imag:
+            raise FileNotFoundError("No matching files found for imaginary axis data (*.imag_iso*).")
+
+        # Initialize arrays for gaps
+        imag_delta = np.zeros(len(gap0_imag))
+
+        # Process imaginary axis data
+        for i, fname in enumerate(gap0_imag):
+            file_path = os.path.join(fbw_dir, fname)
+            try:
+                _, _, imag_delta[i], _ = np.loadtxt(file_path, unpack=True, skiprows=1, max_rows=1)
+                imag_delta[i] *= 1000  # Convert to meV
+            except Exception as e:
+                print(f"Error reading file: {file_path}, {e}")
+                continue
+
+        # Extract temperatures from file names
+        imag_temp = [
+            float(re.search(r"imag_iso_(\S+)", fname).group(1)) for fname in gap0_imag if re.search(r"imag_iso_(\S+)", fname)
+        ]
+
+        # Plot the data
+        fig, ax1 = plt.subplots(figsize=(4.0, 3.0))
+        ax1.set_title('Superconducting gap vs. Temperature', fontsize=font)
+        ax1.set_xlabel('Temperature (K)', fontsize=font)
+        ax1.set_xlim(0, tempmax)
+        ax1.set_ylabel(r'$\Delta_0$ (meV)', fontsize=font)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.plot(imag_temp, imag_delta, linestyle='-', marker='o', c='k', label='Imag. Axis')
+        ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+        plt.tight_layout()
+        plot_file = os.path.join(original_cwd, f"{prefix}_iso_FBW_gap_imag_vs_Temp.pdf")
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+    finally:
+        # Ensure we return to the original directory
+        os.chdir(original_cwd)
+
+
+def max_eig_temp(prefix, filename="epw2.out", nstemp=21, font=8):
+    """
+    Plot maximum eigenvalue vs. temperature from data file.
+
+    Parameters:
+    - prefix (str): Directory prefix for project files.
+    - filename (str): File containing eigenvalue data. Default is "epw2.out".
+    - nstemp (int): Number of temperature points to read. Default is 21.
+    - font (int): Font size for plot labels. Default is 12.
+    """
+    try:
+        # Construct file path
+        file_path = f"./{prefix}/epw/{filename}"
+        if not os.path.isfile(file_path):
+            raise FileNotFoundError(f"File not found: {file_path}")
+
+        # Read file and extract relevant lines
+        with open(file_path, 'r') as f:
+            lines = f.readlines()
+
+        temp_vs_eig_lines = []
+        for index, line in enumerate(lines):
+            if "Temp." in line and "Max." in line:  # Identify the header
+                temp_vs_eig_lines = lines[index + 2 : index + 2 + nstemp]  # Extract data lines
+                break
+
+        if not temp_vs_eig_lines:
+            raise ValueError(f"Could not find 'Temp.' and 'Max.' section in {file_path}")
+
+        # Parse temperature and eigenvalue data
+        temp_vs_maxeigen = []
+        for line in temp_vs_eig_lines:
+            # Skip separator lines or lines with non-numeric data
+            parts = line.split()
+            if len(parts) < 2 or not parts[0].replace('.', '', 1).isdigit():
+                continue
+            temp_vs_maxeigen.append([float(parts[0]), float(parts[1])])
+
+        if not temp_vs_maxeigen:
+            raise ValueError("No valid temperature and eigenvalue data found.")
+
+        temp_vs_maxeigen = np.array(temp_vs_maxeigen)
+
+        # Plot the data
+        fig = plt.figure(figsize=(4.5, 3.0))
+        ax1 = fig.add_subplot(1, 1, 1)
+        ax1.tick_params(axis="y", labelsize=font)
+        ax1.tick_params(axis="x", labelsize=font)
+        ax1.set_xlabel('Temperature (K)', fontsize=font)
+        ax1.set_ylabel('Max. Eigenvalue', fontsize=font)
+        ax1.set_xlim(0, max(temp_vs_maxeigen[:, 0]) + 0.5)
+        ax1.set_ylim(0, max(temp_vs_maxeigen[:, 1]) + 0.5)
+        ax1.axhline(1, c='k', ls=':', label='Threshold')
+        ax1.plot(temp_vs_maxeigen[:, 0], temp_vs_maxeigen[:, 1], c='k', marker='o', label='Max. Eigenvalue')
+        ax1.legend(fontsize=font - 2)
+
+        plt.tight_layout()
+        plot_file = f"./{prefix}_max_eig_value_vs_Temp.pdf"
+        plt.savefig(plot_file)
+        #print#(f"Plot saved as: {plot_file}")
+        plt.show()
+
+    except Exception as e:
+        print(f"Error: {e}")
+
 
 ### plot nesting function ####
 
@@ -908,7 +584,7 @@ def nesting_plot(prefix, xticks, nestData=None, sym_file=None, phononData=None):
     if len(sym_points) != len(xticks):
         raise ValueError("Number of symmetry points does not match number of xticks labels.")
     
-    fig = plt.figure(figsize=(4.5, 3.0))
+    fig = plt.figure(figsize=(4.0, 3.0))
     ax1 = fig.add_subplot(111)
 
     ax1.plot(qPoints, nest, linestyle='-', marker='o', markersize = 2, c='k') # 0.001 is abribtrary
@@ -929,7 +605,7 @@ def nesting_plot(prefix, xticks, nestData=None, sym_file=None, phononData=None):
 
     plot_file = f"./{prefix}_nesting.pdf"
     plt.savefig(plot_file)
-    print(f"Plot saved as: {plot_file}")
+    print#(f"Plot saved as: {plot_file}")
     plt.show()
 
 
@@ -944,9 +620,9 @@ def lambdaq_plot(prefix, xticks, phononData=None, temps=None):
     qPoints = phononData[:, 0]
     if temps is None:
         temps = 1
-    lamq = np.loadtxt(f'./{prefix.lower()}/phselfen/lambda.phself.{temps}.000K', skiprows=4)
+    lamq = np.loadtxt(f'./{prefix.lower()}/epw/lambda.phself.{temps}.000K', skiprows=4)
     
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12, 4.0), sharey=True)
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(10.5, 3.0), sharey=True)
     fig.subplots_adjust(wspace=0.08)
     # Set the axis limits
     windowFactor = 1.05
@@ -988,96 +664,7 @@ def lambdaq_plot(prefix, xticks, phononData=None, temps=None):
     # Show figure
     plt.show()
     plt.close()
-    
- ##combined plot nesting and lamda_q
-def combined_plot(prefix, xticks, phononData=None, nestData=None, temps=None):
-    """
-    Generates a combined plot with 2x2 subplots.
-    First subplot: Nesting function
-    Second, Third, and Fourth subplots: Lambda function for different modes
-    """
-    if phononData is None:
-        phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
-    
-    qPoints = phononData[:, 0]
-    
-    if nestData is None:
-        nestData = np.loadtxt(f'./{prefix.lower()}/nesting/{prefix.lower()}.nesting_fn', skiprows=1)
-    nest = nestData[:, 1] * 0.01
-
-    if temps is None:
-        temps = 1
-    lamq = np.loadtxt(f'./{prefix.lower()}/phselfen/lambda.phself.{temps}.000K', skiprows=4)
-    
-    # Create a 2x2 subplot layout
-    fig, ((ax1, ax2), (ax3, ax4)) = plt.subplots(2, 2, figsize=(12, 10))
-
-    # Plot the nesting function
-    ax1.plot(qPoints, nest, linestyle='-', marker='o', markersize=2, c='k')
-    ax1.set_xlim(0, qPoints[-1])
-    ax1.set_ylim(0, np.max(nest) * 1.05)
-    ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-    ax1.set_ylabel(r'$f_{nest} \,(\mathbf{q})$ (arb. units)')
-    ax1.set_xticks(get_sym_points(prefix))
-    ax1.set_xticklabels(xticks)
-    ax1.grid(visible=True, axis='x')
-    if ax1.get_ylim()[0] != 0:
-        ax1.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-    ax1.set_title('Nesting Function')
-
-    # Plot the lambda function for mode 1
-    ax2.plot(qPoints, lamq[:, 1], linestyle='-', marker='o', markersize=2, c='k')
-    ax2.set_xlim(0, qPoints[-1])
-    ax2.set_ylim(0, 1.5)
-    ax2.yaxis.set_minor_locator(AutoMinorLocator(2))
-    ax2.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
-    ax2.set_xticks(get_sym_points(prefix))
-    ax2.set_xticklabels(xticks)
-    ax2.grid(visible=True, axis='x')
-    if ax2.get_ylim()[0] != 0:
-        ax2.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-    ax2.set_title(r'$\nu = 1$')
-
-    # Plot the lambda function for mode 2
-    ax3.plot(qPoints, lamq[:, 2], linestyle='-', marker='o', markersize=2, c='k')
-    ax3.set_xlim(0, qPoints[-1])
-    ax3.set_ylim(0, 1.5)
-    ax3.yaxis.set_minor_locator(AutoMinorLocator(2))
-    ax3.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
-    ax3.set_xticks(get_sym_points(prefix))
-    ax3.set_xticklabels(xticks)
-    ax3.grid(visible=True, axis='x')
-    if ax3.get_ylim()[0] != 0:
-        ax3.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-    ax3.set_title(r'$\nu = 2$')
-
-    # Plot the lambda function for mode 3
-    ax4.plot(qPoints, lamq[:, 3], linestyle='-', marker='o', markersize=2, c='k')
-    ax4.set_xlim(0, qPoints[-1])
-    ax4.set_ylim(0, 1.5)
-    ax4.yaxis.set_minor_locator(AutoMinorLocator(2))
-    ax4.set_ylabel(r'$\lambda_{\mathbf{q}\nu}$')
-    ax4.set_xticks(get_sym_points(prefix))
-    ax4.set_xticklabels(xticks)
-    ax4.grid(visible=True, axis='x')
-    if ax4.get_ylim()[0] != 0:
-        ax4.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
-    ax4.set_title(r'$\nu = 3$')
-
-    # Set the title for the entire figure
-    #fig.suptitle('Nesting Function and Lambda Function Subplots', fontsize=16)
-    
-    # Adjust layout to prevent overlap
-    plt.tight_layout()
-    plt.subplots_adjust(top=0.9)
-    
-    # Save figure to PDF
-    plt.savefig(f"./{prefix}_combined_plot.pdf")
-
-    # Show figure
-    plt.show()
-    plt.close()
-    
+        
     
 ##anisotropic plots #####
 
@@ -1133,7 +720,7 @@ def plot_lambda(prefix, lambda_pairs_file=None, lambda_k_pairs_file=None, font=8
         plt.tight_layout()
         plot_file = f"./{prefix}_lambda_pairs.pdf"
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1218,7 +805,7 @@ def plot_lambda_aniso_iso(prefix,
         plt.tight_layout()
         plot_file = f"./{prefix}_aniso_iso_e-ph_coupling.pdf"
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1270,7 +857,7 @@ def gap_conv_aniso_imag(prefix, imag_gap_files=None, temp=10, font=8):
         plt.tight_layout()
         plot_file = f"./{prefix}_aniso_Im_gap_conv.pdf"
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1330,7 +917,7 @@ def gap_conv_aniso_real_imag(prefix, imag_gap_files=None, real_gap_files=None, t
         ax1.tick_params(axis="y", labelsize=font)
         ax1.tick_params(axis="x", labelsize=font)
         ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax1.set_title(f"Imaginary Axis: Gap Convergence at T = {temp} K", fontsize=font)
+        ax1.set_title(f"Imaginary Axis: gap Convergence at T = {temp} K", fontsize=font)
 
         # Plot real axis data
         ax2.plot(real_gap_pade_aniso[:, 0], real_gap_pade_aniso[:, 1], ',', c='k')
@@ -1341,13 +928,13 @@ def gap_conv_aniso_real_imag(prefix, imag_gap_files=None, real_gap_files=None, t
         ax2.set_xlim(0, max(real_gap_pade_aniso[:, 0]))
         ax2.set_ylim(-100, 100)
         ax2.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax2.set_title(f"Real Axis: Gap Convergence at T = {temp} K", fontsize=font)
+        ax2.set_title(f"Real Axis: gap Convergence at T = {temp} K", fontsize=font)
 
         # Finalize and save the plot
         plt.tight_layout()
         plot_file = f"./{prefix}_gap_conv_Re_Im_axes.pdf"
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1413,13 +1000,13 @@ def gap_aniso_temp(prefix, directory=None, tempmax=30, font=8):
         ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
         ax1.set_ylim(0, max_y_value * 1.05)
         ax1.yaxis.set_minor_locator(AutoMinorLocator(2))
-        ax1.set_title(f'Imag Supercond. Gap vs Temperature', fontsize=font)
+        ax1.set_title(f'Imag Supercond. gap vs Temperature', fontsize=font)
 
         # Save the plot
         plot_file = f"{original_dir}/{prefix}_gap_aniso_vs_temp.pdf"
         plt.tight_layout()
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1497,56 +1084,12 @@ def plot_qpdos(prefix, qdos_file=None, dos_file=None, temp=10, font=8):
         plot_file = f"./{prefix}_Qpdos_T{temp}K.pdf"
         plt.tight_layout()
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
 
-
-
-def gap_aniso_fsr_fbw(prefix, tempmax=30, font=8):
-    fig = plt.figure(figsize=(4.5, 2.8))
-    ax1 = fig.add_subplot(111)
-
-    types = ['fsr', 'fbw']
-    colors = ['k', 'green']
-    
-    for i, calc_type in enumerate(types):
-        os.chdir(home)
-        if calc_type == 'fbw':
-            os.chdir(f'./{prefix}/fbw')
-        else:
-            os.chdir(f'./{prefix}/epw')
-            
-        dir_list = os.listdir(os.getcwd())
-        
-        gap0_aniso_files = [file for file in dir_list if fnmatch.fnmatch(file, "*.imag_aniso_gap0*") and len(file) == 27]
-        gap0_aniso_files = sorted(gap0_aniso_files)
-        
-        dict_files = {}
-        for file in gap0_aniso_files:
-            dict_files[file] = np.loadtxt(file, skiprows=1)
-        
-        for file in gap0_aniso_files:
-            ax1.plot(dict_files[file][:, 0], dict_files[file][:, 1], color=colors[i])
-
-    ax1.set_xlabel('Temperature (K)', fontsize=font)
-    ax1.set_xlim(0, tempmax)
-    ax1.tick_params(axis="both", labelsize=font)
-    ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
-    ax1.set_ylim(0, 15)
-    ax1.legend(['FSR', 'FBW'])
-    
-    plt.tight_layout()
-    plt.savefig(f"./{prefix}_gap_aniso_fsr_fbw_vs_temp.pdf")
-    plt.show()
-
-
-import os
-import fnmatch
-import numpy as np
-import matplotlib.pyplot as plt
 
 def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429, font=8):
     """
@@ -1597,7 +1140,7 @@ def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429
 
         for file in gap0_aniso_files:
             data = dict_files[file]
-            ax1.plot(data[:, 0], data[:, 1], label=file)  # Default colors used
+            ax1.plot(data[:, 0], data[:, 1], color='k', label=file) 
 
         # Customize the plot
         ax1.set_xlabel('Temperature (K)', fontsize=font)
@@ -1609,9 +1152,9 @@ def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429
 
         # Save and show the plot
         plt.tight_layout()
-        plot_file = os.path.join(original_dir, f"{prefix}_gap_aniso_wo_vs_with_coul.pdf")
+        plot_file = os.path.join(original_dir, f"{prefix}_gap_aniso_with_coul.pdf")
         plt.savefig(plot_file)
-        print(f"Plot saved as: {plot_file}")
+        print#(f"Plot saved as: {plot_file}")
         plt.show()
 
     except FileNotFoundError as e:
@@ -1620,46 +1163,326 @@ def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429
         print(f"An unexpected error occurred: {e}")
     finally:
         # Return to the original directory
-        os.chdir(original_dir)
+        os.chdir(original_dir) 
 
 
-def gap_aniso_fsr_fbw_mu_temp(prefix, tempmax=30, font=8):
-    fig = plt.figure(figsize=(4.5, 3.0))
-    ax1 = fig.add_subplot(111)
+### Shashi: To move to plot_band
+def band_plot(prefix, xticks, band_file=None, sym_file=None, ylim=(-15, 15)):
+    """
+    Plot the electronic band structure.
 
-    types = ['fsr', 'fbw', 'fbw_mu']
-    colors = ['k', 'green', 'red']
-    
-    for i, calc_type in enumerate(types):
-        if calc_type == 'fbw':
-            os.chdir(f'./{prefix}/fbw')
-        elif calc_type == 'fbw_mu':
-            os.chdir(f'./{prefix}/fbw_mu')
-        else:
-            os.chdir(f'./{prefix}/epw')
-            
-        dir_list = os.listdir(os.getcwd())
-        
-        gap0_aniso_files = [file for file in dir_list if fnmatch.fnmatch(file, "*.imag_aniso_gap0*") and len(file) == 27]
-        gap0_aniso_files = sorted(gap0_aniso_files)
-        
-        dict_files = {}
-        for file in gap0_aniso_files:
-            dict_files[file] = np.loadtxt(file, skiprows=1)
-        
-        for file in gap0_aniso_files:
-            ax1.plot(dict_files[file][:, 0], dict_files[file][:, 1], color=colors[i])
+    Parameters:
+    - prefix (str): Prefix for the file.
+    - xticks (list): List of x-axis tick labels for symmetry points.
+    - band_file (str): Path to the band structure data file (optional). Default is './<prefix>/bs/bands.dat.gnu'.
+    - sym_file (str): Path to the symmetry points file (optional).
+    - ylim (tuple): Y-axis limits for the plot.
+    """
 
-    ax1.set_xlabel('Temperature (K)', fontsize=font)
-    ax1.set_xlim(0, tempmax)
-    ax1.tick_params(axis="both", labelsize=font)
-    ax1.set_ylabel(r'$\Delta_{nk}$ (meV)', fontsize=font)
-    ax1.set_ylim(0, 15)
+    # Default data file if not provided
+    if band_file is None:
+        band_file = f'./{prefix.lower()}/bs/bands.dat.gnu'
 
-    ax1.legend(['FSR', 'FBW', r'FBW+$\mu$'])
-    
-    plt.tight_layout()
-    plt.savefig(f"./{prefix}_gap_aniso_fsr_fbw_mu_vs_temp.pdf")
+    # Load data from the specified file
+    bandData = np.loadtxt(band_file)
+    k = np.unique(bandData[:, 0])
+    bands = np.reshape(bandData[:, 1], (-1, len(k)))
+    ef = get_fermi(prefix)
+
+    # Extract symmetry points
+    sym_points = get_sym_points(prefix, out_file=sym_file)
+    if len(sym_points) != len(xticks):
+        raise ValueError("Number of symmetry points does not match number of xticks labels.")
+
+    # Create the plot
+    fig, bnd = plt.subplots(figsize=(4.5, 3))
+
+    # Plot band structure
+    for band in range(len(bands)):
+        bnd.plot(k, bands[band, :] - ef, c='k', lw=0.8)
+
+    # Plot dotted line at Fermi energy
+    bnd.axhline(0, c='red', ls=':')
+
+    # Add x and y-axis labels and grid
+    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
+    bnd.set_xticks(sym_points)
+    bnd.set_xticklabels(xticks)
+    bnd.grid(visible=True, axis='x')
+
+    # Set plot limits
+    bnd.set_xlim(0, k[-1])
+    bnd.set_ylim(ylim)
+    bnd.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+    # Save the figure
+    plt.savefig(f"./{prefix}_band.pdf")
+    #print(f"Plot saved as: {prefix}_band.pdf")
+    # Show the figure
     plt.show()
+    plt.close()
+
+
+def bandos_2plot(prefix, xticks, band_file=None, dos_file=None, sym_file=None, ylim=(-15, 15)):
+    """
+    Plot the electronic band structure and DOS side-by-side.
+
+    Parameters:
+    - prefix (str): Prefix for identifying the project files.
+    - xticks (list): List of x-axis tick labels for symmetry points.
+    - band_file (str): Path to the band structure data file (optional). Default is './<prefix>/bs/bands.dat.gnu'.
+    - dos_file (str): Path to the DOS data file (optional). Default is './<prefix>/<type_run>/<prefix>.dos'.
+    - ylim (tuple): Y-axis limits for the plot.
+    """
+
+    # Default band file if not provided
+    if band_file is None:
+        band_file = f'./{prefix.lower()}/bs/bands.dat.gnu'
+
+    # Default DOS file if not provided
+    if dos_file is None:
+        dos_file = f'./{prefix.lower()}/nscf2/{prefix.lower()}.dos'
+
+    sym_points = get_sym_points(prefix, out_file=sym_file)
+    if len(sym_points) != len(xticks):
+        raise ValueError("Number of symmetry points does not match number of xticks labels.")
+        
+    # Load band data
+    bandData = np.loadtxt(band_file)
+    k = np.unique(bandData[:, 0])
+    bands = np.reshape(bandData[:, 1], (-1, len(k)))
+
+    # Load DOS data
+    dosData = np.loadtxt(dos_file)
+    energy = dosData[:, 0]
+    density = dosData[:, 1]
+
+    # Get Fermi energy
+    ef = get_fermi(prefix)
+
+    # Create the plot
+    fig, (bnd, dos) = plt.subplots(1, 2, sharey=True, gridspec_kw={'width_ratios': [4, 1]}, figsize=(6, 3))
+    fig.subplots_adjust(wspace=0.06, hspace=0.06)
+
+    # Plot band structure 
+    for band in range(len(bands)):
+        bnd.plot(k, bands[band, :] - ef, c='k', lw=0.8)
+
+    # Plot dotted line at Fermi energy
+    bnd.axhline(0, c='red', ls=':')
+
+    # Add x and y-axis labels
+    bnd.set_ylabel('Energy$-$E$_F$ (eV)')
+    bnd.set_xticks(sym_points)
+    bnd.set_xticklabels(xticks)
+    bnd.grid(visible=True, axis='x')
+    bnd.set_xlim(0, k[-1])
+    bnd.set_ylim(ylim)
+    bnd.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+    # Plot DOS 
+    dos.plot(density, energy - ef, c='k', lw=0.8)
+    windowFactor = 1.05
+    dos.set_xlim(0, np.max(density) * windowFactor)
+    dos.yaxis.set_minor_locator(AutoMinorLocator(2))
+    dos.axhline(0, c='red', ls=':')
+    dos.set_xlabel('DOS \n (States/eV)')
+
+    # Save the figure
+    plt.savefig(f"./{prefix}_band_dos.pdf")
+    #print(f"Plot saved as: {prefix}_band_dos.pdf")
+    # Show the figure
+    plt.show()
+    plt.close()
+
+# Phonon band plot
+def phband_plot(prefix, xticks, band_file=None, sym_file=None):
+    """
+    Plot phonon dispersion curves, supporting multiple file formats (e.g., pb.freq.gp, phband.dat).
+    Parameters:
+    - prefix (str): Prefix for identifying the project files.
+    - xticks (list): List of x-axis tick labels for symmetry points.
+    - band_file: Path to the phonon band structure data file.
+    - sym_file:high-symmetry coordinates
+    """
+    try:
+        if band_file is None:
+            band_file = f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp'
+        #print(f"Reading data from: {band_file}")
+        with open(band_file, 'r') as f:
+            first_line = f.readline().strip().split()
+            num_columns = len(first_line)
+
+        # Load the data
+        data = np.loadtxt(band_file)
+
+        if num_columns > 2:
+            q_points = data[:, 0]  # q-points
+            bands = data[:, 1:] * CM2MEV  # cm-1 to meV
+        else:
+            q_points = data[:, 0] 
+            bands = data[:, 1].reshape(-1, 1) # meV
+
+        # Identify breaks in q-points to avoid connecting segments
+        discontinuities = np.where(np.diff(q_points) < 0)[0] + 1
+        segments = np.split(q_points, discontinuities)
+        band_segments = [np.split(bands[:, band], discontinuities) for band in range(bands.shape[1])]
+
+        sym_points = get_sym_points(prefix, out_file=sym_file)
+        if len(sym_points) != len(xticks):
+            raise ValueError("Number of symmetry points does not match number of xticks labels.")
+
+        # Create the plot
+        fig, ax = plt.subplots(figsize=(4.5, 3))
+
+        for band in range(bands.shape[1]):
+            for i, segment in enumerate(segments):
+                ax.plot(segment, band_segments[band][i], c='k', lw=0.8)
+
+        # Set axis limits
+        window_factor = 1.05
+        ax.set_xlim(0, q_points[-1])
+        ax.set_ylim(np.min(bands) * window_factor, np.max(bands) * window_factor)
+        ax.yaxis.set_minor_locator(AutoMinorLocator(2))
+        
+        # Add labels and grid
+        ax.set_ylabel(r'$\omega$ (meV)')
+        ax.set_xticks(sym_points)
+        ax.set_xticklabels(xticks)
+        ax.grid(visible=True, axis='x')
+
+        # Add a horizontal line at 0 for negative frequencies
+        if np.min(bands) < 0:
+            ax.axhline(y=0, color='gray', linestyle='--', linewidth=0.5)
+
+        plt.savefig(f"./{prefix}_phonon_dispersion.pdf")
+        #print(f"Plot saved as: {prefix}_phonon_dispersion.pdf")
+        plt.show()
+        plt.close()
+
+    except Exception as e:
+        print(f"Error while processing {band_file}: {e}")
+        raise
+
+
+# plot both phonon band and DOS
+def phonon_plot(prefix, xticks, band_file=None, dos_file=None):
+    """
+    - xticks (list): List of x-axis tick labels for symmetry points.
+    - band_file (str): Path to the phonon band structure data file (optional). Default is './<prefix>/ph/<prefix>.freq.gp'.
+    - dos_file (str): Path to the phonon DOS data file (optional). Default is './<prefix>/ph/<prefix>.dos'.
+    """
+    # Default file paths if not provided
+    if band_file is None:
+        band_file = f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp'
+    if dos_file is None:
+        dos_file = f'./{prefix.lower()}/ph/{prefix.lower()}.dos'
+
+    # Load data from the band and DOS files
+    phononData = np.loadtxt(band_file)
+    qPoints = phononData[:, 0]
+    bands = phononData[:, 1:] * CM2MEV  # Convert to meV
+
+    dosData = np.loadtxt(dos_file)
+    frequency = dosData[:, 0] * CM2MEV  # Convert to meV
+    density = dosData[:, 1]
+
+    # Set the figure size for consistent height and reduced width
+    fig, (phonon, dos) = plt.subplots(1, 2, sharey=True, gridspec_kw={'width_ratios': [4, 1]}, figsize=(6, 3))
+    fig.subplots_adjust(wspace=0.08)
+
+    # Plot phonon dispersion
+    for band in range(bands.shape[1]):
+        phonon.plot(qPoints, bands[:, band], c='k', lw=0.8)  # Consistent color and line width
+
+    # Set axis limits for phonon band plot
+    windowFactor = 1.05
+    phonon.set_xlim(0, qPoints[-1])
+    phonon.set_ylim(np.min(bands) * windowFactor, np.max(bands) * windowFactor)
+    phonon.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+    # Add y-axis label and grid
+    phonon.set_ylabel(r'$\omega$ (meV)')
+    phonon.set_xticks(get_sym_points(prefix), xticks)
+    phonon.grid(visible=True, axis='x')
+
+    # Add horizontal line at zero frequency if needed
+    if np.min(bands) < 0:
+        phonon.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+        dos.axhline(y=0, color='gray', linestyle='-', linewidth=0.5)
+
+    # Plot phonon DOS
+    dos.plot(density, frequency, c='k', lw=0.8)  # Consistent color and line width
+
+    # Set axis limits for DOS
+    dos.set_xlim(0, np.max(density) * windowFactor)
+    dos.yaxis.set_minor_locator(AutoMinorLocator(2))
+
+    # Add x-axis label for DOS
+    dos.set_xlabel('PhDOS \n (States/meV)')
+
+    # Save the figure
+    plt.savefig(f"./{prefix}_phonons.pdf")
+    #print(f"Plot saved as: {prefix}_phonons.pdf")
+
+    # Show the figure
+    plt.show()
+    plt.close()
+
+
+def plot_decay(prefix, *args, **kwargs):
+    # Load user-provided files or defaults
+    input_files = kwargs.get("input_files", {})
+    valid_files = {
+        "decay_H": f"./{prefix}/epw/decay.H",
+        "decay_D": f"./{prefix}/epw/decay.dynmat",
+        "decay_gRe": f"./{prefix}/epw/decay.epmate",
+        "decay_gRp": f"./{prefix}/epw/decay.epmatp"
+    }
+
+    files_to_plot = {key: input_files.get(key, None) or valid_files[key] for key in valid_files if key in input_files or key in valid_files}
+    loaded_data = {key: np.loadtxt(filepath, comments="#") for key, filepath in files_to_plot.items()}
     
+    # Determine the number of plots
+    num_files = len(loaded_data)
+    if num_files > 4:
+        raise ValueError("This function supports a maximum of four input files for plotting.")
+
+    # Determine layout
+    if num_files == 1:
+        fig, ax = plt.subplots(1, 1, figsize=kwargs.get("figsize", (3.5, 3.5)))
+        axes = [ax]
+    elif num_files == 2:
+        fig, axes = plt.subplots(1, 2, figsize=kwargs.get("figsize", (7.5, 3.5)))
+    elif num_files <= 4:
+        fig, axes = plt.subplots(2, 2, figsize=kwargs.get("figsize", (7.5, 7.0)))
+        axes = axes.flatten()
+
+    # Plot each dataset
+    labels = {
+        "decay_H": (r"$|R_e|$ ($\AA$)", r"H (0, $R_e$)", r'Decay of $H_{R_e, 0}^{el}$'),
+        "decay_D": (r"$|R_p|$ ($\AA$)", r"D (0, $R_p$)", r'Decay of $D_{R_p, 0}^{ph}$'),
+        "decay_gRe": (r"$|R_e|$ ($\AA$)", r"g ($R_e$, 0)", r'Decay of $g (0, R_p)$'),
+        "decay_gRp": (r"$|R_p|$ ($\AA$)", r"g (0, $R_p$)", r'Decay of $g (0, R_e)$')
+    }
+
+    for ax, (key, data) in zip(axes, loaded_data.items()):
+        xlabel, ylabel, title = labels[key]
+        ax.scatter(data[:, 0], data[:, 1], color=kwargs.get("color", 'b'), s=kwargs.get("size", 21))
+        ax.grid(axis="both", linewidth=kwargs.get("linewidth", 0.6), linestyle=kwargs.get("linestyle", "-"))
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+        ax.set_yscale('log')
+        ax.set_ylim(kwargs.get(f"ylim_{key}", (0.00001, 1.0)))
+        ax.set_title(title)
+
+    # Hide any unused axes
+    for ax in axes[len(loaded_data):]:
+        ax.axis('off')
+
+    # Adjust layout and save
+    fig.tight_layout()
+    plt.savefig(kwargs.get("savefile", "decay_plots.pdf"), bbox_inches='tight')
+    plt.show()
+
 
