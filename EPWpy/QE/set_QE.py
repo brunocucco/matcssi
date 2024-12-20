@@ -187,7 +187,7 @@ class set_QE:
         """
         Preparing EPW/ZG calculation
         """
-        zg_inputzg['fildyn']=f'\'{self.prefix}.dyn\''
+        #zg_inputzg['fldyn']=f'\'{self.prefix}.dyn\''
         zg_inputzg['flfrc']=f'\'{self.prefix}.fc\''
 
         for key in inputzg.keys():
