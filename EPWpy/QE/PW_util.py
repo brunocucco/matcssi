@@ -192,6 +192,16 @@ def band_scf(fname):
     Band=np.array(Band)
     return(Band)
 
+def get_conduction_min(Band_scf,E_f,thr = 0.1,gap=10):
+    # Assumption is that no material with a gap larger than 10 and smaller than 0.1 is used
+    _,Bnd_scf  = obtain_bands([E_f+thr,E_f+gap],file=' ', arr=Band_scf.T, type_c = 2)
+    return(Bnd_scf[0],np.argmin(Band_scf[:,Bnd_scf[0]]))
+
+def get_valence_max(Band_scf,E_f,thr = 0.1, gap = 1):
+    # Assumption is that no material with a gap larger than 10 and smaller than 0.1 is used
+    _,Bnd_scf  = obtain_bands([E_f-gap,E_f+thr],file=' ', arr=Band_scf.T, type_c = 2)
+    return(Bnd_scf[-1],np.argmax(Band_scf[:,Bnd_scf[-1]]))
+
 def read_scf(filename):
     """ 
     Reads the SCF file 

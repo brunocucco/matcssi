@@ -119,6 +119,19 @@ class set_QE:
         for key in qpoints:
             self.ph_qpoints[key] = qpoints[key] 
 
+    def set_matdyn(self,matdyn, kpoints):
+        """
+        setting matdyn attributes
+        """
+        self.matdyn_input['mass']=self.pw_atomic_species['mass']
+        self.matdyn_input['flfrc']=f'\'{self.prefix}.fc\''
+        self.matdyn_input['flfrq']=f'\'{self.prefix}.freq\'',
+        for key in kpoints.keys():
+            self.matdyn_kpoints[key]=kpoints[key]
+
+        for key in matdyn.keys():
+            self.matdyn_input[key]=matdyn[key]
+
     def set_eps(self, inputpp, energy_grid):
         """
         setup eps

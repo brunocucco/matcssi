@@ -292,11 +292,10 @@ class py_QE(set_dir, set_QE, write_QE_files):#(py_prepare,py_run,py_analysis):
 
     def matdyn(self,matdyn={},kpoints={},name='matdyn'):
         self.set_work()
-        for key in kpoints.keys():
-            self.matdyn_kpoints[key]=kpoints[key]
+        self.set_matdyn(matdyn,kpoints)
         self.write_matdyn(matdyn=matdyn,name=name)
         self.set_home()
-        
+       
     def phdos(self,phdos={},name='phdos'):
         self.set_work()
         self.write_phdos(phdos=phdos,name=name)
