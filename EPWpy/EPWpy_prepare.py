@@ -207,8 +207,8 @@ class py_prepare(set_dir):
         self.run(str(self.prefix)+'.pw2wan',f'./{name}')
 
 
-    def prepare_new(self):
-        """ Prepares a new run on any type """
+    def prepare_dummy(self):
+        """ Prepares a dummy run on any type """
         self.makedir(self.folder_name)
         self.run_transfer(self.outfile)
         self.run(self.infile,self.outfile)
@@ -241,6 +241,13 @@ class py_prepare(set_dir):
         self.run(f'./{self.epw_fold}/{self.prefix}.ukk', f'{name}')
         self.run(f'./{self.ph_fold}/{self.prefix}._band.kpt', f'{name}')
         self.run(f'{filename}', f'{name}')        
+
+    def prepare_abinit(self, name='abinit', filename = 'abi.abi'):
+        """ 
+        Prepares an Abinit calculation 
+        """
+        self.makedir(f'{name}')
+        self.run(f'{filename}',f'./{name}')
  
     def run_transfer(self, name):
         """ Runner for file transfer """
