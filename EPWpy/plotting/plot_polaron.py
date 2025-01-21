@@ -25,6 +25,8 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
             Ak[i][ibnd]=AbsAnk[i*nbnd+ibnd]
             ek[i][ibnd]=ek0[i*nbnd+ibnd]
             iklist[i][ibnd]=i
+    ## normalize Ank for visulatization only
+    Ak = 200*Ak/np.max(Ak)
 
     # Get vbm and bandwidth
     vbm=max(ek[:,nbnd-1])
@@ -41,9 +43,13 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
         scatterlabel = r'$|B_{\mathbf{q}\nu}|$'
     #
     if (mode=='Ank'):
-        ax.scatter(iklist, ek, 100*Ak, color='gold', edgecolors='gray', alpha=0.8, label=scatterlabel)
-    else:
-        ax.scatter(iklist, ek, 50*Ak, color='gold', edgecolors='gray', alpha=0.8, label=scatterlabel)
+        ax.scatter(iklist, ek, Ak, \
+                color='gold', edgecolors='gray', alpha=0.8, label=scatterlabel)
+    elif (mode=='Bqv'):
+        ax.scatter(iklist, ek, Ak, \
+                color='gold', edgecolors='gray', alpha=0.8, label=scatterlabel)
+    else: print('the allowed mode is either Ank or Bqv!')
+
 
     # Define high-symmetry points
     W=[0.5,0.75,0.25]
@@ -53,7 +59,7 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
     K=[0.375,0.75,0.375]
     sympoints=[W,L,G,X,W,K]
     # Plot high-symmetry points
-    
+
     if (mode=='Ank'):
         for i in range(len(kpath)):
             for k in sympoints:
@@ -71,7 +77,7 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
                         ax.text(iklist[i][0]-3.0,-bandwidth-0.2*bandwidth,r'$\mathrm{X}$',fontsize=25)
                     if (k == K):
                         ax.text(iklist[i][0]-3.0,-bandwidth-0.2*bandwidth,r'$\mathrm{K}$',fontsize=25)
-    else:
+    elif (mode=='Bqv'):
         for i in range(len(kpath)):
             for k in sympoints:
                 if (np.linalg.norm(kpath[i][0:3]-k)<1E-6):
@@ -79,22 +85,24 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
                     ax.plot([iklist[i][0],iklist[i][0]],[0.0,vbm+0.1*vbm],'--',color='gray',linewidth=0.7)
                     # Name the symmetry point
                     if (k == W):
-                        ax.text(iklist[i][0]-3.0,-0.1*vbm,r'$\mathrm{W}$',fontsize=25)
+                        ax.text(iklist[i][0]-3.0,-0.2*vbm,r'$\mathrm{W}$',fontsize=25)
                     if (k == L):
-                        ax.text(iklist[i][0]-3.0,-0.1*vbm,r'$\mathrm{L}$',fontsize=25)
+                        ax.text(iklist[i][0]-3.0,-0.2*vbm,r'$\mathrm{L}$',fontsize=25)
                     if (k == G):
-                        ax.text(iklist[i][0]-3.0,-0.1*vbm,r'$\Gamma$',fontsize=25)
+                        ax.text(iklist[i][0]-3.0,-0.2*vbm,r'$\Gamma$',fontsize=25)
                     if (k == X):
-                        ax.text(iklist[i][0]-3.0,-0.1*vbm,r'$\mathrm{X}$',fontsize=25)
+                        ax.text(iklist[i][0]-3.0,-0.2*vbm,r'$\mathrm{X}$',fontsize=25)
                     if (k == K):
-                        ax.text(iklist[i][0]-3.0,-0.1*vbm,r'$\mathrm{K}$',fontsize=25)
+                        ax.text(iklist[i][0]-3.0,-0.2*vbm,r'$\mathrm{K}$',fontsize=25)
+    else: print('the allowed mode is either Ank or Bqv!')
         
 
     # Set tick params etc.
     if (mode=='Ank'):
         ax.set_ylim(-bandwidth-0.1*bandwidth,0.1*bandwidth)
-    else:
-        ax.set_ylim(0.0,vbm+0.1*vbm)
+    elif (mode=='Bqv'):
+        ax.set_ylim(-0.1*vbm,vbm+0.1*vbm)
+    else: print('the allowed mode is either Ank or Bqv!')
     #
     ax.set_xlim((min(iklist[:,0]),max(iklist[:,0])))
     ax.set_xticklabels([])
@@ -103,8 +111,9 @@ def plot_Ank_Bqv(mode, pathfile, sympoints, file):
     #
     if (mode=='Ank'):
         ax.set_ylabel(r'$E-E_{\mathrm{VBM}} ~ (\mathrm{eV})$', fontsize=25, labelpad=10)
-    else:
+    elif (mode=='Bqv'):
         ax.set_ylabel(r'$\omega_{\mathbf{q}\nu} ~ (\mathrm{meV})$', fontsize=25, labelpad=10)
+    else: print('the allowed mode is either Ank or Bqv!')
     #
     ax.legend(loc='upper right', fontsize=25)
     
