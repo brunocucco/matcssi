@@ -187,6 +187,14 @@ class flow_manager(py_prepare, py_run):
         if ('mp_mesh_k' in self.epw_params.keys()):
             data['mp_mesh_k'] = self.epw_params['mp_mesh_k']
             del self.epw_params['mp_mesh_k']
+        if ('temps' in self.epw_params.keys()):
+            data['temps'] = self.epw_params['temps']
+            del self.epw_params['temps']
+ 
+        if ('nstemp' in self.epw_params.keys()):
+            data['nstemp'] = self.epw_params['nstemp']
+            del self.epw_params['nstemp']
+ 
         return(data)
 
     def _set_fine_optics(self):

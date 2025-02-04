@@ -52,13 +52,9 @@ class set_default_vals:
         self.cards = cards
 
     def default_checks(self, type_input):
-        print(len(self.pw_atomic_species['mass']))
-     #   if (len(self.pw_atomic_species['mass']) == 0):
-      #      mass=[]
-       #     for _ in range(len(self.pw_atomic_species['atomic_species'])):
-        #        mass.append(1.0)
-         #   self.pw_atomic_species['mass'] = mass
-          #  print('mass',self.pw_atomic_species['mass'])
+        #if (self.verbosity > 2):
+         #   print('Mass length: ', len(self.pw_atomic_species['mass']))
+
         if (len(self.pw_atomic_species['pseudo']) == 0):
             type_input.update({'pseudo_auto': True})
 
@@ -142,7 +138,8 @@ class set_default_vals:
                 self.pdos_input[key]=type_input[key]
 
         self.prefix=self.pw_control['prefix']
-       
+        self.prefix=self.prefix.replace('\'','')
+ 
         if ('structure' in type_input.keys()):
             self.structure = type_input['structure'] 
             self.import_struct(type_input)
@@ -156,20 +153,22 @@ class set_default_vals:
         type_input = self.default_checks(type_input)
         self.pseudo_typ = 'PBE-FR-PDv0.4'
         self.pseudo_orbitals = ['','_r','-sp_r','-d_r','-s_r','-sp','-d','-s']
-
+        self.pseudo_end = 'upf'
         if ('pseudo_auto' in type_input.keys()):
             if ('pseudo_type' in type_input.keys()):
                 print('setting pseudo type to:', type_input['pseudo_type'])
                 self.pseudo_typ = type_input['pseudo_type']
             if ('pseudo_orbitals' in type_input.keys()):
                 self.pseudo_orbitals = type_input['pseudo_orbitals']
-
+            
             self.atomic_species = self.pw_atomic_species['atomic_species']
             pseudo, pseudo_dir = self.get_pseudo()
             self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
             self.pw_atomic_species['pseudo'] = pseudo
         self.pseudo = self.pw_atomic_species['pseudo'] 
-        self.prefix = self.pw_control['prefix']
+
+
+
 
     def read_config(self, type_input):
         """
