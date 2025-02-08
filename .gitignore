@@ -8,6 +8,7 @@
 ipynb_checkpoints
 notebooks_basic/*/.ipynb_checkpoints/*
 notebooks_basic/si.*
+notebooks_basic/*.pdf
 examples/si.*
 */.ipynb_checkpoints/*
 examples/*.txt
