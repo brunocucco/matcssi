@@ -234,21 +234,13 @@ class set_QE:
 
         if 'filkf' in epwin.keys():
             self.filkf_file = epwin['filkf'].replace('\'', '')
-            if (self.verbosity > 1):
-                print(f"Using user-defined filkf file: {self.filkf_file}")
         else:
             self.filkf_file = 'filkf.txt'
-            if (self.verbosity > 1):
-                print(f"No user-defined filkf file. Using default: {self.filkf_file}")
 
         if 'filqf' in epwin.keys():
             self.filqf_file = epwin['filqf'].replace('\'', '')
-            if (self.verbosity > 1):
-                print(f"Using user-defined filqf file: {self.filqf_file}")
         else:
             self.filqf_file = 'filkf.txt'  # Default to the same as filkf
-            if (self.verbosity > 1):
-                print(f"No user-defined filqf file. Using default: {self.filqf_file}")
 
         self.transfer_file = [self.filkf_file, self.filqf_file]
 

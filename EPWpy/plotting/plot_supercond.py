@@ -558,9 +558,84 @@ def max_eig_temp(prefix, filename="epw2.out", nstemp=21, font=8):
     except Exception as e:
         print(f"Error: {e}")
 
+### plot phonon linewidth ####
+def phlinewidth_plot(prefix, xticks, filename=None, sym_file=None, phononData=None):
+    # Load phonon data to get q-points
+    if phononData is None:
+        phononData = np.loadtxt(f'./{prefix.lower()}/ph/{prefix.lower()}.freq.gp')
+
+    qPoints = phononData[:, 0]  # Extract q-points
+
+    # Construct file path for EPW output
+    file_path = f"./{prefix}/epw/{filename}"
+    if not os.path.isfile(file_path):
+        raise FileNotFoundError(f"File not found: {file_path}")
+
+    # Read file and extract relevant lines
+    with open(file_path, 'r') as f:
+        data = f.readlines()
+
+    # Regular expression to match "gamma___=" followed by a floating point number
+    pattern = r"gamma___=\s*([\d\.]+)"
+
+    # Extract all gamma values
+    gamma_values = []  
+    temp_gamma = []  
+
+    for line in data:
+        match = re.search(pattern, line)
+        if match:
+            temp_gamma.append(float(match.group(1)))  # Extract gamma value
+        
+        # Once we collect 3 values (modes per q-point), store and reset
+        if len(temp_gamma) == 3:
+            gamma_values.append(temp_gamma)
+            temp_gamma = []
+
+    if not gamma_values:
+        raise ValueError(f"Could not find 'gamma___' values in {file_path}")
+
+    # Convert to NumPy array
+    gamma_values = np.array(gamma_values)  # Shape: (num_qpoints, 3)
+
+    # Ensure q-points and gamma data align
+    if gamma_values.shape[0] != len(qPoints):
+        raise ValueError("Mismatch between qPoints and extracted gamma values.")
+
+    sym_points = get_sym_points(prefix, out_file=sym_file)
+    if len(sym_points) != len(xticks):
+        raise ValueError("Number of symmetry points does not match number of xticks labels.")
+
+    # Plotting
+    fig, axes = plt.subplots(1, 3, figsize=(9.0, 3.2), sharey=True)
+    fig.subplots_adjust(wspace=0.1)
+
+    windowFactor = 1.05  # Scaling factor for y-limits
+
+    for i, ax in enumerate(axes):
+        ax.plot(qPoints, gamma_values[:, i], linestyle='-', c='k')  # Plot gamma for mode i+1
+        ax.set_xlim(0, qPoints[-1])
+        ax.set_ylim(0, np.max(gamma_values) * windowFactor)
+        ax.yaxis.set_minor_locator(AutoMinorLocator(2))
+        ax.set_title(r'$\nu = {}$'.format(i + 1))  # Mode number
+        #ax.set_xlabel("q-points")
+        
+        # Label high-symmetry points
+        ax.set_xticks(sym_points)
+        ax.set_xticklabels(xticks)
+        ax.grid(visible=True, axis='x', linestyle='--')
+
+    axes[0].set_ylabel(r'$\gamma_{\mathbf{q}\nu}$(meV)')  # Set y-label only on the first subplot
+
+    plt.tight_layout()
+    
+    plot_file = f"./{prefix}_phlinewidth.pdf"
+    plt.savefig(plot_file)
+    #print(f"Plot saved as: {plot_file}")
+    plt.show()
+
 
 ### plot nesting function ####
-
 def nesting_plot(prefix, xticks, nestData=None, sym_file=None, phononData=None):
     # Load data from file
     ## get the x-coordinates from phonon freq data
@@ -1117,13 +1192,13 @@ def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429
         
         # List all relevant files
         dir_list = os.listdir(os.getcwd())
-        gap0_aniso_files = [file for file in dir_list if fnmatch.fnmatch(file, "*.imag_aniso_gap0*")]
-        if not gap0_aniso_files:
-            print(f"No matching files found in directory: {input_dir}")
-            return
+        gap0_aniso_files = sorted([
+            filename for filename in dir_list
+            if fnmatch.fnmatch(filename, "*.imag_aniso_gap0*") 
+            and not filename.endswith('.frmsf') 
+            and not filename.endswith('.cube')
+        ])
 
-        # Sort the files for consistency
-        gap0_aniso_files = sorted(gap0_aniso_files)
 
         # Load data from files
         dict_files = {}
@@ -1135,7 +1210,7 @@ def gap_aniso_outerwin(prefix, input_dir=None, ylim=(0, 5), tempmax=30, mu=0.429
                 continue
 
         # Create the plot
-        fig = plt.figure(figsize=(5.0, 4.0))
+        fig = plt.figure(figsize=(4.5, 3.5))
         ax1 = fig.add_subplot(111)
 
         for file in gap0_aniso_files:

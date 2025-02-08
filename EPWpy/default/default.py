@@ -12,7 +12,7 @@ pw_system={'ibrav':2,'celldm(1)':10.8,'celldm(2)':None,'celldm(3)':None, 'nat':2
 pw_electrons={'conv_thr':'1E-12','diagonalization':'\'david\'' }
 pw_ions={'ion_dynamics':'\'bfgs\''}
 pw_cell={'cell_dynamics':'\'bfgs\'','press':0.0}
-pw_bands={'prefix':'\'si\'',
+pw_bands={'prefix':None,
                   'outdir':pw_control['outdir'],
                    'filband': '\'bands.dat\'',
                    'lsym': '.false.'}

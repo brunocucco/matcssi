@@ -199,8 +199,8 @@ class py_prepare(set_dir):
 
 
     def run(self,infile,outfile):
-
-        sp.Popen('cp -r '+str(infile)+'  '+str(outfile), shell=True).wait()
+        if os.path.exists(infile):
+            sp.Popen('cp -r '+str(infile)+'  '+str(outfile), shell=True).wait()
 
     def pp(self):
         try:
