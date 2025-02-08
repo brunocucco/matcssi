@@ -27,6 +27,13 @@ def shuffle_ar(atom_pos,natoms,ntot):
     atom_pos[ntot-N:ntot,:]=atom_pos2[:,:]
     return(atom_pos)
 
+def unit2prim(lattice_vec):
+
+    a = np.sqrt(lattice_vec[0,0]**2 + lattice_vec[0,1]**2 + lattice_vec[0,2]**2)
+
+    return(a,lattice_vec[:,:]/a)
+
+
 def add_atoms(atom_pos,pos_new):
     pos_new=pos_new.astype('int')
     N=len(atom_pos[:,0])

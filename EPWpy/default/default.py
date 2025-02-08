@@ -98,6 +98,7 @@ phdos_input={'asr': '\'crystal\'',
                       'flfrc':q2r_params['flfrc'],
                       'flfrq':str(pw_control['prefix'][:-1])+'.freq\'',
                       'dos': '.true.'}
+abinit_params = {}
 
 dos_input={'prefix':pw_control['prefix']}
 cards = {}

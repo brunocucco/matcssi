@@ -115,6 +115,18 @@ class py_run:
         self.fileout=name+'.out'
         self.util='epw.x -nk '+str(nk)+' -in '
         self.runner()
+
+    @decorated_progress
+    def run_abinit(self,folder='./abinit',name='abi'):
+        """ 
+        Runner for abinit 
+        """
+        self.dir=folder 
+        nk=int(self.procs)
+        self.filein=name+'.abi'
+        self.fileout=name+'.log'
+        self.util='abinit '
+        self.runner()
     
     @decorated_progress
     def run_epw2(self,folder='./epw',name='epw2'):
@@ -367,13 +379,23 @@ class py_run:
 #    @decorated_progress
     def runner(self):
         """ 
-        Main runner 
+        Main runner for executing executables..
+        
+        Uses subprocess 
+ 
         """
         os.chdir(self.dir)
         cmd = None
 
         if self.env:
-            cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            if (self.env == 'mpirun'):
+                cmd = f'{self.env} -np {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            elif (self.env == 'srun'):
+                cmd = f'{self.env} -n {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            elif (self.env == 'ibrun'):
+                cmd = f'{self.env} {self.code}/{self.util} {self.filein} > {self.fileout}'
+            else:
+                cmd = f'{self.env} {self.procs} {self.code}/{self.util} {self.filein} > {self.fileout}'
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 

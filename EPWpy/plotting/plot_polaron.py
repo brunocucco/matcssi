@@ -168,7 +168,7 @@ def plot_dtau(x,y,z,u,v,w,mat,connections):
     #tube.filter.vary_radius = 'vary_radius_by_scalar'
     mlab.pipeline.surface(tube, color=(0.8, 0.8, 0))
     mlab.quiver3d(x, y, z, u, v, w)
-    mlab.show()
+    #mlab.show()
 
 def plot_psir_plrn(Data):
     """
@@ -188,9 +188,14 @@ def plot_psir_plrn(Data):
     connections = Data['connections']
 
     if ('in_notebook' in Data.keys()):
-        mlab.init_notebook()
+        if('backend' in Data.keys()):
+            mlab.init_notebook(backend = Data['backend'])
+        else:
+            mlab.init_notebook()
+ 
     mlab.figure('EPWpy', bgcolor=(0, 0, 0), size=(650, 650))
-    mlab.clf()
+    #mlab.clf()
+ 
     prev_mat = mat[0]
     n=2
     colr=[(1,0,0),(0,1,1),(1,1,1)]
@@ -232,7 +237,9 @@ def plot_psir_plrn(Data):
                )
 
     mlab.outline(ax1)
-
-    mlab.quiver3d(x, y, z, u, v, w)
-    mlab.show()
+    if ('in_notebook' in Data.keys()):
+        return(mlab.quiver3d(x, y, z, u, v, w))
+    else:
+        mlab.quiver3d(x, y, z, u, v, w)
+        mlab.show()
 

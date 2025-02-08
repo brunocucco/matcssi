@@ -33,24 +33,24 @@ silicon=EPWpy.EPWpy({'prefix':prefix,'restart_mode':'\'from_scratch\'','ibrav':2
                   'atomic_species':['Si'],'mass':[28.0855],
                   'atoms':['Si','Si'],'ntyp':1,'pseudo':['Si.upf'],'ecutwfc':'40','ecutrho':'160',
                   'celldm(1)':'10.262','verbosity':'high','pseudo_auto':True,                 
-                 },code=QE,env='mpirun')
+                 },env='mpirun')
 
 silicon.run_serial = True
 
 silicon.scf(control={'calculation':'\'scf\''},
             electrons={'conv_thr':'1E-13'},
-            kpoints={'kpoints':[[6,6,6]],'kpoints_type':'automatic'},name='scf')
+            kpoints={'kpoints':[[3,3,3]],'kpoints_type':'automatic'},name='scf')
 
 silicon.ph(phonons={'fildyn':'\'si.dyn\'',
-                    'nq1':3,
-                    'nq2':3,
-                    'nq3':3,
+                    'nq1':2,
+                    'nq2':2,
+                    'nq3':2,
                     'fildvscf':'\'dvscf\''})
 
 silicon.nscf(system={'nbnd':12},
-             kpoints={'grid':[6,6,6],'kpoints_type': 'crystal'})
+             kpoints={'grid':[4,4,4],'kpoints_type': 'crystal'})
 
-#silicon.dont_do = ['scf','nscf','ph']#,'epw1']
+silicon.dont_do = ['ph']#,'epw1']
 
 silicon.epw(epwin={'wdata':['guiding_centres = .true.',
                             'dis_num_iter = 500',
@@ -68,6 +68,7 @@ silicon.epw(epwin={'wdata':['guiding_centres = .true.',
                             'nkf3':10,
                             'nqf1':10,
                             'nqf2':10,
-                            'nqf3':10},name='epw1')
+                            'nqf3':10,
+                            'calc_nelec_wann':'.false.'},name='epw1')
 
-silicon.run(16,type_run='transport')
+silicon.run(4,type_run='transport')
