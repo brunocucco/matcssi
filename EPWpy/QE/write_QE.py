@@ -265,11 +265,12 @@ class write_QE_files:
                 f.write(str(key)+' = '+str(self.zg_inputzg[key]))
                 f.write('\n')
             f.write('/\n')
-            f.write('&A_ZG\n')
-            for key in self.zg_inputazg.keys():
-                f.write(str(key)+' = '+str(self.zg_inputazg[key]))
-                f.write('\n')
-            f.write('/')
+            if (len(self.zg_inputazg) > 0):
+                f.write('&A_ZG\n')
+                for key in self.zg_inputazg.keys():
+                    f.write(str(key)+' = '+str(self.zg_inputazg[key]))
+                    f.write('\n')
+                f.write('/')
 
         f.close()
 

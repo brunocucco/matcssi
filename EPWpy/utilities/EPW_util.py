@@ -35,7 +35,7 @@ class EPW_properties:
         return(get_gkk(self.file))
 
 
-def get_connections(x,y,z):
+def get_connections(x,y,z, bond_leng = 3.5):
 
     connections = list()
 
@@ -43,7 +43,7 @@ def get_connections(x,y,z):
         for j in range(len(x)):
 
             dist = np.sqrt((x[i]-x[j])**2+(y[i]-y[j])**2+(z[i]-z[j])**2)
-            if(dist < 2.5):
+            if(dist < bond_leng):
                 connections.append((i,j))
     return(connections)
 
@@ -90,7 +90,7 @@ def read_dtau(filein):
    
     return(x,y,z,u,v,w,connections,mat)
 
-def read_psir_plrn(filein):
+def read_psir_plrn(filein, bond_leng = 2.5):
     """
     reads the psir_plrn
     """
@@ -171,7 +171,7 @@ def read_psir_plrn(filein):
                 t +=1
 
             
-    connections = np.array(get_connections(x,y,z))
+    connections = np.array(get_connections(x,y,z, bond_leng = bond_leng))
     Data = {'mat':mat,
             'x':x,
             'y':y,
@@ -227,6 +227,88 @@ def read_wfc(filein):
     mat = np.array(mat)
     connections = np.array(get_connections(x,y,z))
     return(x,y,z,u,v,w,connections,mat)
+
+def read_cube_file(filein, bond_leng = 3.5):
+    """
+    Read a .cube file and return the scalar field data, grid dimensions, 
+    atomic positions, origin, and axis vectors.
+    """
+    Data = {}
+    with open(filein, 'r') as f:
+        lines = f.readlines()
+
+    # Skip the first two comment lines
+    i = 2
+    num_atoms, origin_x, origin_y, origin_z = map(float, lines[i].split())  # Number of atoms and origin
+    num_atoms = int(num_atoms)
+    i += 1
+
+    # Read the grid dimensions and voxel information
+    grid_info = []
+    for _ in range(3):
+        grid_info.append(list(map(float, lines[i].split())))
+        i += 1
+
+    # Extract grid dimensions and axis vectors
+    n_points_x, n_points_y, n_points_z = abs(int(grid_info[0][0])), abs(int(grid_info[1][0])), abs(int(grid_info[2][0]))
+    spacing_x, spacing_y, spacing_z = grid_info[0][1], grid_info[1][1], grid_info[2][1]
+    axis_x = np.array(grid_info[0][1:4])  # Axis vector for X
+    axis_y = np.array(grid_info[1][1:4])  # Axis vector for Y
+    axis_z = np.array(grid_info[2][1:4])  # Axis vector for Z
+    
+    # Atoms data
+    atomic_positions = []
+    for _ in range(num_atoms):
+        parts = lines[i].split()
+        atom_number = int(parts[0])   # Atom number
+        charge = float(parts[1])      # Atom charge
+        x, y, z = map(float, parts[2:])  # Atomic position
+        atomic_positions.append((atom_number, charge, x, y, z))
+        i += 1
+
+    # Bonds
+    connections = np.array(get_connections(np.array(atomic_positions)[:,2],np.array(atomic_positions)[:,3],np.array(atomic_positions)[:,4], bond_leng))
+ 
+    # Read the scalar field data
+    scalar_data = []
+    expected_num_values = n_points_x * n_points_y * n_points_z
+
+    # Collect scalar data in a list of lists
+    while i < len(lines):
+        line = lines[i].split()
+        if len(line) > 0:
+            scalar_data.append(line)
+        i += 1
+
+    # Flatten the scalar data and ensure correct number of values
+    scalar_data = [float(value) for sublist in scalar_data for value in sublist]
+
+    # Check if the scalar data contains the expected number of values
+    scalar_data_size = len(scalar_data)
+    if scalar_data_size != expected_num_values:
+        print(f"Warning: Expected {expected_num_values} scalar data points, but found {scalar_data_size}.")
+        # Pad the data with NaN if it is smaller than expected
+        if scalar_data_size < expected_num_values:
+            padding = [np.nan] * (expected_num_values - scalar_data_size)
+            scalar_data.extend(padding)
+        # Truncate if there are more values than expected
+        elif scalar_data_size > expected_num_values:
+            scalar_data = scalar_data[:expected_num_values]
+    
+    # Reshape the scalar data into a 3D grid
+    scalar_data = np.array(scalar_data).reshape((n_points_z, n_points_y, n_points_x))
+
+    # Return all extracted data
+    Data = {'scalar_data': scalar_data,
+            'grid_shape': (n_points_x, n_points_y, n_points_z),
+            'spacing':  (spacing_x, spacing_y, spacing_z),
+            'origin':  (origin_x, origin_y, origin_z),
+            'atomic_positions': atomic_positions,
+            'connections': connections,
+            'axis_x': axis_x, 'axis_y': axis_y, 'axis_z': axis_z}
+
+    return Data
+
 def read_gkk(filn, nbnd, nq, nk, nmode):
     """ Read the g matrix """
     G=np.zeros((nbnd,nbnd,nmode,nk,nq),dtype=float)
