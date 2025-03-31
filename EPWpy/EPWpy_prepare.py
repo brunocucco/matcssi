@@ -14,6 +14,7 @@ import subprocess as sp
 from EPWpy.utilities.set_files import*
 from EPWpy.utilities.epw_pp import *
 from EPWpy.utilities.printing import *
+from EPWpy.utilities.write_job import *
 
 class py_prepare(set_dir):
     """
@@ -248,6 +249,31 @@ class py_prepare(set_dir):
         """
         self.makedir(f'{name}')
         self.run(f'{filename}',f'./{name}')
+
+    def prepare_vasp(self, name='vasp', filename = 'INCAR', structure = 'POSCAR'):
+        """ 
+        Prepares an Abinit calculation 
+        """
+        self.makedir(f'{name}')
+        self.run(f'{filename}',f'./{name}')
+        self.run(f'KPOINTS',f'./{name}')
+        self.run(f'{self.pseudo}',f'./{name}/POTCAR')
+        self.run(f'{structure}',f'./{name}/POSCAR')
+
+    def prepare_vasp_nscf(self, name='bands', filename = 'INCAR',
+                    name_vasp = 'vasp', structure ='POSCAR'):
+        """ 
+        Prepares an Abinit calculation 
+        """
+        fold = f'{name_vasp}/{name}'
+        self.makedir(f'{fold}')
+        self.run(f'{filename}',f'./{fold}')
+        self.run(f'KPOINTS',f'./{fold}')
+        self.run(f'{name_vasp}/WAVECAR',f'./{fold}')
+        self.run(f'{name_vasp}/CHGCAR',f'./{fold}')
+        self.run(f'{name_vasp}/POTCAR',f'./{fold}')
+        self.run(f'{structure}',f'./{fold}/POSCAR')
+        self.run_transfer(f'{fold}')
  
     def run_transfer(self, name):
         """ Runner for file transfer """
@@ -260,15 +286,23 @@ class py_prepare(set_dir):
         sp.Popen('ln -sf '+str(infile)+'  '+str(outfile), shell=True).wait()
 
 
+#        sp.Popen('ln -sf '+str(infile)+'  '+str(outfile), shell=True).wait()
+
+
     def run(self,infile,outfile):
-
-        sp.Popen('cp -r '+str(infile)+'  '+str(outfile), shell=True).wait()
-
+        cmd = 'cp -r '+str(infile)+'  '+str(outfile)
+        if (self.writer.script_params['write_script'] == True):
+            self.writer.write_execute(cmd)
+        else:
+            sp.Popen(cmd, shell=True).wait()
+    
     def pp(self):
         try:
             prefix=self.prefix.replace('\'','')
-            
-            run_pp(prefix)
+            if (self.writer.script_params['write_script'] == True):
+                self.writer.write_pp(prefix)
+            else: 
+                run_pp(prefix)
         except FileNotFoundError:
             prefix='\''+str(prefix)+'\''
             run_pp(prefix)

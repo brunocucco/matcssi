@@ -13,6 +13,7 @@ import numpy as np
 import os
 import subprocess as sp
 from EPWpy.utilities.printing import *
+from EPWpy.utilities.write_job import *
 
 class py_run:
     """ 
@@ -35,7 +36,8 @@ class py_run:
         self.env=env
         self.code=code
         self.serial=True
-
+        self.write=False
+        
     @decorated_progress
     def run_scf(self,folder='./scf',name='scf'):
         """ Run scf calculation
@@ -51,6 +53,7 @@ class py_run:
         self.dir=folder 
         self.filein=name+'.in'
         self.fileout=name+'.out'
+        print("EPWpy_run.py: run_scf()")
         self.runner()
 
     @decorated_progress
@@ -126,6 +129,18 @@ class py_run:
         self.filein=name+'.abi'
         self.fileout=name+'.log'
         self.util='abinit '
+        self.runner()
+
+    @decorated_progress
+    def run_vasp(self,folder='./vasp',name=' ',flavor='std'):
+        """ 
+        Runner for abinit 
+        """
+        self.dir=folder 
+        nk=int(self.procs)
+        self.filein=name#+'.abi'
+        self.fileout='output'#+'.log'
+        self.util=f'vasp_{flavor}'
         self.runner()
     
     @decorated_progress
@@ -256,6 +271,7 @@ class py_run:
         #print("running electron DOS calculation")
         p1 = self.runner()
         
+       
     @decorated_progress        
     def run_pdos(self,type_run='nscf_tetra',folder='./nscf_tetra',name='pdos'):
         if type_run=='nscf':
@@ -431,7 +447,6 @@ class py_run:
         Main runner for executing executables..
         
         Uses subprocess 
- 
         """
         os.chdir(self.dir)
         cmd = None
@@ -448,21 +463,32 @@ class py_run:
         else:
             cmd = f'{self.code}/{self.util} {self.filein} > {self.fileout}'
 
-        if (self.verbosity > 1):
-            print('running: ',cmd)
+        """
+        Runner will not execute run command if type(self.script==dict)
 
-        if (self.verbosity > 2):
-            cmd +=f'{cmd}| tail -f {self.fileout}' 
+        Checking if self.script==dict
+        """
+        if (self.writer.script_params['write_script'] == True):
+            print("EPWpy_run.py runner(): Script is writing")
+            write_cmd = cmd.replace(self.code, '$QE')
+            self.writer.write_execute(f'cd {os.getcwd()}') 
+            self.writer.write_execute(write_cmd)
+        else:
+            print("EPWpy_run.py runner(): Executing instead")
+            if (self.verbosity > 1):
+                print('running: ',cmd)
+
+            if (self.verbosity > 2):
+                cmd +=f'{cmd}| tail -f {self.fileout}' 
  
-        p1=sp.Popen(cmd, shell=True)
+            p1=sp.Popen(cmd, shell=True)
 
-        if (self.env == 'serial'):
+            if (self.env == 'serial'):
+                p1=sp.Popen('/'+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout, shell=True)
 
-            p1=sp.Popen('/'+self.code+'/'+self.util+' '+self.filein+' > '+self.fileout, shell=True)
-
-        if(self.serial):
-            p1.wait()
-        return(p1)
+            if(self.serial):
+                p1.wait()
+            return(p1)
 
     def set_processors(self,procs):
         if(np.sqrt(procs)%2==0):

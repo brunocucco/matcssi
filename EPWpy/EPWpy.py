@@ -1,5 +1,6 @@
 #
 from __future__ import annotations
+from datetime import datetime
 
 __author__= "Sabyasachi Tiwari"
 __copyright__= "Copyright 2024, EPWpy project"
@@ -115,23 +116,53 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
         self.set_values(type_input)
 
         self.Run = py_run(1,self.env,self.code)
-        self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])      
+        self.Prepare = py_prepare(self.prefix,self.pseudo, files=[])
         self.verbosity = 1
         self.state = {'epwpy_params':None}
         self.run_serial = True
 
+        self.writer.script_params['dir_to_QE'] = self.code
+        self.create_writer()
+        self.writer.home = self.home
+        if (self.writer.script_params['rewrite_script'] == False):
+            self.update_script_date()
     def epwpy_logo(self):
         """
         Print EPWpy logo
         """
         plot_logo()
+      
+    def create_writer(self):
+        self.writer = self.writer
+        #self.writer.script_params=self.script_params
+        #self.writer.write = self.write_script
+        self.writer.dir_to_QE = self.code
+
+    def update_script_date(self):
+        name = self.writer.script_params['job_name']
+        date_is_found = False
+        for index, char in enumerate(name):
+            if char.isdigit():
+                if name[index:index+6].isdigit() and name[index+6:index+7]=='_' and name[index+7:index+15].isdigit(): # find timestamp substring
+                    name = name[:index] + name[index+15:]
+                    date_is_found = True
+                    break
+        if (date_is_found) == False:
+            index = name.find('.')
+        self.writer.script_params['job_name'] = name[:index] + datetime.today().strftime('%H%M%S_%Y%m%d') + name[index:]
+
+        if (self.writer.write_script == True):
+            self.write_sbatch_statements()
+
+    def write_sbatch_statements(self):
+        self.writer.write_precondition()        
+
        
     def prepare(self, procs = 1, type_run = 'scf', name = None, 
                 infile = None, transfer_file = []):
         """ 
         This function prepares various runs for EPWpy 
         """
-
         if(len(transfer_file) != 0):
             for file in transfer_file:
                 self.transfer_file.append(file)
@@ -144,6 +175,9 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
 
         self.prep=py_prepare(self.prefix,self.pseudo,self.transfer_file)
         self.set_folds(name,type_run,self.prep)
+        #if (self.write_script):
+        self.prep.writer = self.writer
+
         self.set_work()
         self._save_json('epwpy_save',self.state)#self.pw_system) 
         self.set_home()
@@ -272,9 +306,12 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
             self.set_work()
             self.prep.prepare_outerbands()
             self.set_home()
+        elif(type_run==''):
+            self.set_home()
+            self.prep.prepare_script()
 
     def run(self,procs, type_run = 'scf', infile = None , name = None, 
-                parallelization = None, flow_parallelization=[], flavor = 'cplx'):
+        parallelization = None, flow_parallelization=[], flavor = 'cplx'):
         """ 
         Run utility of EPWpy
         """
@@ -289,10 +326,17 @@ class EPWpy(set_default_vals,flow_manager, py_BGW, py_QE,  py_analysis, job_stat
                 print('parallelization chosen: ', parallelization)
             self.run_QE.proc_set = parallelization
         
-
+        #if (self.write_script):
+        self.run_QE.writer = self.writer
+        print(f"EPWpy.py def runner(): self.writer.script_params: {self.writer.script_params}")
+#        self.run_QE.writer = write_job()
+#        self.run_QE.writer.script_params=self.script_params
+#        self.run_QE.write_script=self.write_script
+#        self.run_QE.writer.dir_to_QE=self.code
+        
         if (infile == None):
             infile = type_run 
-
+        
         if(type_run=='scf'):
             self.set_work()
             self.run_QE.run_scf(name = infile, folder = self.scf_fold)

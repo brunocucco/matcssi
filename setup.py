@@ -11,6 +11,7 @@ parser.add_argument('--cores', type=str, default= '1', required = False)
 parser.add_argument('--withQE', type=bool,default = False, required = False)
 parser.add_argument('install', type=None)
 parser.add_argument('--installed', type=bool,default = False, required = False)
+parser.add_argument('--Release', type=bool, default = False, required = False)
 args = parser.parse_args()
 print(args.configs)
 cmd = None
@@ -35,5 +36,9 @@ with open('EPWpy/default/code_loc.py','w') as f:
     else:
         f.write(f'code_set = \'{cmd}/bin\'')
 
-os.system('python setup_EPWpy.py install')
+if (args.Release):
+    os.system('python setup_EPWpy.py sdist bdist_wheel')
+else:
+    os.system('python setup_EPWpy.py install')
+
 

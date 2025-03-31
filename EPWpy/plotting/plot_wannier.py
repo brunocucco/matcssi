@@ -1,7 +1,14 @@
 import numpy as np
-from mayavi import mlab
-from mayavi.modules.iso_surface import IsoSurface
-from tvtk.api import tvtk
+from EPWpy.error_handling import error_handler
+try:
+    from mayavi import mlab
+    from mayavi.modules.iso_surface import IsoSurface
+    from tvtk.api import tvtk
+except ModuleNotFoundError:
+    error_handler.error_mayavi()    
+    #print('The mayavi package not found\nTo visualize polarons in EPWpy, install mayavi')
+    #print('Perform')
+
 
 
 def plot_isosurface_from_cube_file(Data):

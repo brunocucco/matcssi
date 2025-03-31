@@ -12,8 +12,6 @@ import pytest
 def test_scf():
     benchmark=-16.87986980
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'  
     system = 'scf' 
     try:
         silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},

@@ -1,10 +1,15 @@
 import numpy as np
 import requests
 import os
-from .position_atoms import *
+from EPWpy.structure.position_atoms import *
 from EPWpy.utilities.printing import *
-from EPWpy.utilities.display_struct import display_molecule
-from mp_api.client import MPRester
+from EPWpy.utilities.display_struct import display_crystal
+from EPWpy.error_handling import error_handler
+try:
+    from mp_api.client import MPRester
+except ImportError:
+    error_handler.error_mp()
+#    print('The mp-api not found\n, To directly use the mp-api ID for structure download, install mp-api')
 
 
 class lattice:
@@ -38,13 +43,32 @@ class lattice:
             atom_pos2,natoms,mat = get_supercell(atom_pos2,natoms,mat,lattice_vec,a,supercell)
         gen_xyz(atom_pos2,natoms,mat)
        
-
-    def display_lattice(self,supercell=[],view={}):
+    def get_supercell(self,supercell=[]):
+        """
+        returns the co-ordinates for supercell
+        """
+        atom_pos,lattice_vec,mat,materials,natoms,a = self.get_atom()   
+        atom_pos2 = self.atom_cart()
+        if(len(supercell) !=0):
+            atom_pos2,natoms,mat = get_supercell(atom_pos2,natoms,mat,lattice_vec,a,supercell)
+        return(atom_pos2,natoms,mat)
+ 
+    def display_lattice_legacy(self,supercell=[],view={}):
         """
         Display lattice
         """ 
         self.get_xyz(supercell)
         return(display_molecule(view))#self.atom_cart())
+
+    def display_lattice(self,supercell=[],view={},bond_length = 3.5):
+        """
+        Display lattice
+        """ 
+        atom_pos2, natoms, mat = self.get_supercell(supercell)
+        Data= {'positions':atom_pos2,'mat':mat}
+     #   print ('supercell: ',supercell) 
+        return(display_crystal(Data, view = view, bond_length=bond_length))#self.atom_cart())
+
 
     def get_poscar(self):
         """
@@ -68,14 +92,16 @@ class lattice:
             pass
             #print('pseudo folder found')
         cwd=os.getcwd()
-        pseudos=[]                  
+        pseudos=[] 
+        resp = []                 
         for atoms in self.atomic_species:
             response = self.get_response(atoms) 
             with open(f'./pseudo/{atoms}_r.{self.pseudo_end}', 'w') as f:
                 for line in response.text:
                     f.write(line)
             pseudos.append(f'{atoms}_r.{self.pseudo_end}')
-        return(pseudos, str(cwd)+'/pseudo/')
+            resp.append(response.ok)
+        return(pseudos, str(cwd)+'/pseudo/', resp)
 
     def get_ecutwfc(self):
         atom_list = ["H","He","Li","Be","B","C","N","O","F","Ne","Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca","Sc","Ti","V",

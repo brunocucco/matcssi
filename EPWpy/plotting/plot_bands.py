@@ -162,7 +162,8 @@ def plot_band_eig(fname):
                     Band.append(AA)
                     AA=[]
                     KK=[]
-
+        if (len(AA) > 0):
+            Band.append(AA)
     Band=np.array(Band)
     return(Band)
 

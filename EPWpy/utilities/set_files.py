@@ -1,23 +1,31 @@
 import numpy as np
 import os
+from EPWpy.utilities.write_job import write_job
 
-class set_dir:
+class set_dir(write_job):
     "class to set the directories"
     def __init__(self,data):
         self.data=data
 
-    def set_home(self):
+    def set_home(self, write=False):
+        if (self.writer.script_params['write_script'] == True):
+            self.write_cd(self.home)
         os.chdir(self.home)
-
-    def set_work(self):
+    def set_work(self, write=False):
+        #cmd = 
+        #if write: 
+        if self.writer.script_params['write_script'] == True:
+            self.write_cd(self.home+'/'+self.system)
+        #else:
         os.chdir(self.home+'/'+self.system)
-
     def makedir(self,filein):
         try:
             os.mkdir(filein)
         except OSError:
             pass 
     def changedir(self,directory):
+        if self.writer.script_params['write_script'] == True:
+            self.write_cd(directory)
         os.chdir(directory)
 
     def set_folds(self, name, type_run, ins):
@@ -48,6 +56,8 @@ class set_dir:
             self.state.update({'ph_fold':self.ph_fold})
 
         if (type_run == 'epw1'):
+            if (name == 'epw1'):
+                name = 'epw'
             self.epw_fold = name
             ins.scf_fold = self.scf_fold
             ins.nscf_fold = self.nscf_fold

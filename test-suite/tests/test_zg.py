@@ -2,7 +2,6 @@ import os
 import sys
 import subprocess
 sys.path.insert(0,str(os.getcwd())+'/../')
-print(str(os.getcwd())+'../EPWpy/')
 from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
@@ -11,10 +10,8 @@ import pytest
 
 def test_ZG():
 
-    benchmark= 0.015
+    benchmark= 0.00775
     cwd=os.getcwd()
-#    QE='/home1/07369/mzach/codes/q-e_dev_2024/bin/'
-    QE='/mnt/storage/sabya/For_video/epwpy/build/q-e-EPW-5.9s/bin'  # path_to_qe/bin 
     prefix = 'ZG_si'
     T = 300
     dim1=3
@@ -22,8 +19,9 @@ def test_ZG():
     dim3=3
     flfrc='\'ZG_si.fc\''
 # prepare input
+    print(os.getcwd())
     silicon=EPWpy.EPWpy({'prefix':f'\'{prefix}\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':20,'ecutrho':80,'verbosity':'\'high\''},
-            code=QE,env='mpirun', system = prefix)
+    env='mpirun', system = prefix)
 #   scf
     silicon.run_serial=True
     silicon.scf(electrons={'conv_thr':'1E-11'},
@@ -43,7 +41,7 @@ def test_ZG():
 #   ZG
     silicon.zg(zg={'flfrc':flfrc,'T':T,'dim1':dim1,'dim2':dim2,'dim3':dim3,'error_thresh':'0.2','niters':'4000'},azg={})
     silicon.prepare(1,type_run='zg')
-    silicon.run(2,type_run='zg')
+    silicon.run(1,type_run='zg')
 #   Benchmark
     os.chdir('./'+str(prefix)+'/zg/')
 #
@@ -69,4 +67,4 @@ def test_ZG():
         print('ZG run data',abs(ZG_anis_displ))
     assert(T_F)==True
 
-test_ZG()
+#test_ZG()

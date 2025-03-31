@@ -7,18 +7,14 @@ from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
 import pytest
-
-
     
 def test_ph():
     benchmark=33.887168940
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
     system = 'ph' 
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
-            env='mpirun ', system = 'ph')
-
+            env='mpirun', system = 'ph')
+    silicon.verbosity = 2
     silicon.run_serial=True 
  
     silicon.scf(electrons={'conv_thr':'1E-11'},
@@ -36,7 +32,6 @@ def test_ph():
     del silicon    
     T_F=match_benchmark(benchmark,eps)
     assert(T_F)==True
-
 
 
 

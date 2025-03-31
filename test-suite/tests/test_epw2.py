@@ -2,7 +2,6 @@ import numpy as np
 import os
 import sys
 sys.path.insert(0,str(os.getcwd())+'/../')
-print(str(os.getcwd())+'../EPWpy/')
 from EPWpy import EPWpy
 from EPWpy import *
 from test_extract import *
@@ -16,7 +15,6 @@ def test_epw():
     cwd=os.getcwd()
     system_n = 'epw_indabs'
     cwd=os.getcwd()
-    QE='/workspace/Sabya/codes/q-e_fix/bin'   
  
     silicon=EPWpy.EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
             env='mpirun', system = system_n)

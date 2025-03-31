@@ -3,7 +3,6 @@ from __future__ import annotations
 import numpy as np
 import os
 from EPWpy.utilities.check_util import datatyp
-from EPWpy.structure.lattice import lattice
 
 class write_QE_files:
     """
