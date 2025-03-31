@@ -58,7 +58,7 @@ epw_params={'prefix':pw_control['prefix'],'mass':pw_atomic_species['mass'],
         'outdir':pw_control['outdir'],'elph':'.true.','epbwrite':'.false.','epbread':'.false.',
         'epwwrite':'.true.','epwread':'.false.','etf_mem':1,'nbndsub':8,
         'use_ws':'.true.','wannierize':'.true.','num_iter':5000,'iprint': 2,'dis_win_max':None,'dis_froz_max':None,
-        'fsthick':1.2, 'temps':1,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
+        'fsthick':1.2, 'temps':300,'degaussw':0.005,'dvscf_dir':'\'./save\'','band_plot':'.false.','nk1': nk1,
         'nk2':nk2,'nk3':nk3,'nq1':nq1,'nq2':nq2,'nq3':nq3}
 card_params = {}
 
@@ -102,6 +102,23 @@ phdos_input={'asr': '\'crystal\'',
                       'dos': '.true.'}
 abinit_params = {}
 
+vasp_params = {'ENCUT':500, 'ISMEAR':0,'SIGMA':0.01,'PREC':'accurate'}
+vasp_kpoint_params = {'len':0,'center':'Gamma','grid':['4 4 4']}
+
 dos_input={'prefix':pw_control['prefix']}
 pdos_input={'prefix':pw_control['prefix']}
 cards = {}
+
+script_params = {'job_name':'script.sh',    # Name of .sh file
+                'write_script':False,        # Determines whether or not script will be written. If False, runs will not be executed and instead be written down
+                'rewrite_script':False,      # If True, rewrites pre-existing script if it shares the same name. If False, writes a new script with time tag.
+                '-J':'Job',                   # Job name
+                '-o':'Job.o%j',               # Name of stdout output file
+                '-e':'Job.e%j',               # Name of stderr error file
+                '-p':'development',           # Queue (partition) name
+                '-N':'1',                     # Total # of nodes (must be 1 for serial)
+                '-n':'56',                    # Total # of mpi tasks (should be 1 for serial)
+                '-t':'00:10:00',              # Run time (hh:mm:ss)
+                '-A':'DMR21002',              # Project/Allocaiton name (req'd if you have more than 1)
+                '--mail-type':'all',          # Send email at begin and end of job
+                '--mail-user':'None'}         # Email

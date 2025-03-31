@@ -1,10 +1,15 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
-from mayavi import mlab
-from mayavi.mlab import *
-from tvtk.api import tvtk
-
+from EPWpy.error_handling import error_handler
+try:
+    from mayavi import mlab
+    from mayavi.mlab import *
+    from tvtk.api import tvtk
+except ModuleNotFoundError:
+    error_handler.error_mayavi()    
+    #print('The mayavi package not found\nTo visualize polarons in EPWpy, install mayavi')
+    #print('Perform')
 
 def plot_Ank_Bqv(mode, pathfile, sympoints, file):
 

@@ -3,6 +3,13 @@ import os
 """ For bandstructure related properties """
 
 def extract_band_eig(fname):
+    """
+    Extract the bandstructure from  .eig file
+    Input
+        fname (str): filename of .eig file
+    Output
+        Band (array): Bandstructre with first index k and second band (Band(k,n))
+    """
     Band=[]
     t=0
     Band_tmp=[]
@@ -11,7 +18,6 @@ def extract_band_eig(fname):
         KK=[]
         for line in f:
             if(len(line.split())>1):    
-
                 if((len(line.split())>3) & (line.split()[0] !='k') & (line.split()[0] !='&plot')):
                     for i in range(len(line.split())):
                         try: 
@@ -22,10 +28,19 @@ def extract_band_eig(fname):
                     Band.append(AA)    
                     AA=[]
                     KK=[]
+        if (len(AA) > 0):
+            Band.append(AA)
     Band=np.array(Band)
     return(Band)
 
 def extract_band_scf(fname):
+    """
+    Extract the bandstructure from  scf.out file 
+    Input
+        fname (str): filename of .out file
+    Output
+        Band (array): Bandstructre with first index k and second band (Band(k,n))
+    """
     Band=[]
     t=0
     Band_tmp=[]
@@ -65,6 +80,13 @@ def extract_band_scf(fname):
     return(Band)
 
 def extract_band_dat(fname):
+    """
+    Extract the bandstructure from  .dat file (usually Wannier90)
+    Input
+        fname (str): filename of .dat file
+    Output
+        Band (array): Bandstructre with first index band and second k (Band(n,k))
+    """
     Band=[]
     t=0
     Band_tmp=[]

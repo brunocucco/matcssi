@@ -1,8 +1,7 @@
 import numpy as np
 import os
 import sys
-sys.path.insert(0,str(os.getcwd())+'/../EPWpy/')
-print(str(os.getcwd())+'../EPWpy/')
+sys.path.insert(0,str(os.getcwd())+'/../')
 from EPWpy import *
 from test_extract import *
 import pytest
@@ -11,7 +10,6 @@ def test_epw():
 
     benchmark = 66807.8920# 34652.30946664826 
     cwd=os.getcwd()
-    QE=cwd+'/build/q-e/bin'
     system = 'epw'
     silicon=EPWpy({'prefix':'\'si\'','structure':'silicon.poscar','pseudo_auto': True,'ecutwfc':40,'ecutrho':160,'verbosity':'\'high\''},
         env='mpirun -np', system='epw')

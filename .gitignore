@@ -1,13 +1,19 @@
 *.txt
 *.in
 *.pyc
+*info
 /EPW_py/*.pyc
 /EPW_py/*.in
 /EPW_py/*.txt
 /build/*
 ipynb_checkpoints
 notebooks_basic/*/.ipynb_checkpoints/*
-notebooks_basic/si.*
+notebooks_basic/si*
+notebooks_basic/lif*
+notebooks_basic/POSCAR*
+notebooks_basic/*.pdf
+notebooks_basic/*.png
+notebooks_basic/xyz
 examples/si.*
 */.ipynb_checkpoints/*
 examples/*.txt
@@ -23,3 +29,5 @@ test-suite/scf/*
 test-suite/nscf/*
 test-suite/epw_indabs/*
 EPWpy/utilities/plot*
+/dist/*
+

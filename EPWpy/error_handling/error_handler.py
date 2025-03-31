@@ -60,6 +60,25 @@ class job_status:
             for line in f:
                 print(line)
 
-    
-        
+@decorated_info
+def error_mayavi():
+    print('Mayavi not found')
+    print('To Visualize structure, Wannier functions, and Polaron wavefunctions, install mayavi')
+    print('Mayavi can be installed with EPWpy using\npip install EPWpy-basic[visualization]')
+
+@decorated_info
+def error_dash():
+    print('Dash-bio and plotly not found')
+    print('To Visualize molecules, install dash-bio')
+    print('Dash-bio is optional for EPWpy')
+
+
+@decorated_info
+def error_mp():
+    print('Materials project API (mp-api) not found')
+    print('To directly use the mp-api ID for structure download, install mp-api')
+    print('To build EPWpy with mp-api\npip install EPWpy-basic[materials-project]')
+
+
+
 

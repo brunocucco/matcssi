@@ -1,6 +1,7 @@
 import numpy as np
 from EPWpy.default.default import *
 from EPWpy.utilities.printing import *
+from EPWpy.utilities.write_job import *
 
 class set_default_vals:
 
@@ -50,6 +51,11 @@ class set_default_vals:
         self.pw2wann_params = pw2wann_params
         self.card_params = card_params
         self.cards = cards
+
+        self.writer = write_job()
+        self.writer.write_script = False
+        self.writer.rewrite_script = False
+        self.writer.script_params = script_params
 
     def default_checks(self, type_input):
         #if (self.verbosity > 2):
@@ -137,6 +143,19 @@ class set_default_vals:
             if key in self.pdos_input:
                 self.pdos_input[key]=type_input[key]
 
+        for key1 in type_input.keys(): 
+            if (key1 == 'write_script'):
+                self.writer.write_script = type_input[key1]
+                self.writer.script_params[key1] = type_input[key1]
+            if (key1 == 'rewrite_script'):
+                self.writer.script_params[key1] = type_input[key1]
+                self.writer.rewrite_script = type_input[key1]
+            if (key1 == 'script_params'):
+                for key2 in type_input[key1].keys():
+                    self.writer.script_params[key2] = type_input[key1][key2]
+        job_name = self.writer.script_params['job_name'] 
+        self.writer.script_params['job_name'] = os.getcwd()+f'/{job_name}'
+
         self.prefix=self.pw_control['prefix']
         self.prefix=self.prefix.replace('\'','')
  
@@ -152,23 +171,32 @@ class set_default_vals:
 
         type_input = self.default_checks(type_input)
         self.pseudo_typ = 'PBE-FR-PDv0.4'
-        self.pseudo_orbitals = ['','_r','-sp_r','-d_r','-s_r','-sp','-d','-s']
+        self.pseudo_typs = ['PBE-FR-PDv0.4','PBE-SR','LDA-FR-PDv0.4','LDA-SR','PBE-SR-noCCv0.4']
+
+
+        self.pseudo_orbitals = ['','_r','-sp_r','-d_r','-s_r','-sp','-d','-s','_std','_str']
         self.pseudo_end = 'upf'
-        if ('pseudo_auto' in type_input.keys()):
-            if ('pseudo_type' in type_input.keys()):
-                print('setting pseudo type to:', type_input['pseudo_type'])
-                self.pseudo_typ = type_input['pseudo_type']
-            if ('pseudo_orbitals' in type_input.keys()):
-                self.pseudo_orbitals = type_input['pseudo_orbitals']
+        if ('pseudo_auto' not in type_input.keys()):
+            resp = [True]
+        for i in range(len(self.pseudo_typs)):
+            if ('pseudo_auto' in type_input.keys()):
+                if ('pseudo_type' in type_input.keys()):
+                    print('setting pseudo type to:', type_input['pseudo_type'])
+                    self.pseudo_typ = type_input['pseudo_type']
+                else:
+                    print('setting pseudo type to:', self.pseudo_typs[i])                    
+                    self.pseudo_typ = self.pseudo_typs[i]
+
+                if ('pseudo_orbitals' in type_input.keys()):
+                    self.pseudo_orbitals = type_input['pseudo_orbitals']
             
-            self.atomic_species = self.pw_atomic_species['atomic_species']
-            pseudo, pseudo_dir = self.get_pseudo()
-            self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
-            self.pw_atomic_species['pseudo'] = pseudo
+                self.atomic_species = self.pw_atomic_species['atomic_species']
+                pseudo, pseudo_dir, resp = self.get_pseudo()
+                self.pw_control['pseudo_dir']='\''+pseudo_dir+'\''
+                self.pw_atomic_species['pseudo'] = pseudo
+            if (all(resp) == True):
+                break
         self.pseudo = self.pw_atomic_species['pseudo'] 
-
-
-
 
     def read_config(self, type_input):
         """
